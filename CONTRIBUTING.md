@@ -171,7 +171,9 @@ A one-line pointer comment may sit between the header and the note; nothing else
 ## Inline VFPU asm (LBP project rule)
 
 Project rule (2026-10-27): where LittleBigPlanet's original source clearly used inline VFPU assembly, the matched
-source reproduces it as inline asm. Requirements (checked by `tools/lbpgate.py`): the header has `asm=vfpu`; every
+source reproduces it as inline asm. LittleBigPlanet's sources used inline VFPU assembly (about 33,600 VFPU
+instructions in GCC-built code; the PSP compilers emit few VFPU instructions themselves). Requirements (checked by
+`tools/lbpgate.py`): the header has `asm=vfpu`; every
 `asm` template holds only VFPU instructions (`lv.q`, `sv.q`, `vadd.q`, `vdot.q`, `mtv`, `mfv`, `vsync`, ...); a comment
 line in the source starts `Original inline VFPU asm:` and says what in the retail code shows it (for example a block of
 VFPU instructions with the compiler's own register moves around it that no C construct produces). General-register

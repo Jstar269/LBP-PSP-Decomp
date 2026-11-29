@@ -25,6 +25,16 @@ decomp; this file says which document to read for which task and lists the rules
 | Compiler behaviour and the compiler builds | [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md), [toolchain/gcc4/README.md](toolchain/gcc4/README.md) |
 | Licences | [THIRD_PARTY.md](THIRD_PARTY.md), `REUSE.toml` (`python tools/lbpreuse.py check`) |
 
+## Publishing
+
+- This repository is generated from the maintainers' tree by `tools/lbppublic.py sync`, which replaces the files
+  here, so an accepted pull request is applied there first (CONTRIBUTING.md).
+- Only the maintainers' publish step pushes to the public repository, after every check it runs has passed; the
+  maintainer's own agents run it without asking for a publish after a verified harvest or of a change to instruction
+  and documentation files, and may push branches to the maintainers' private backup remote without asking. Lane
+  agents never push, and a contributor's agent pushes only to its own fork for a pull request. Nobody force-pushes,
+  rewrites published history, tags or releases.
+
 ## Matching rules
 
 - **Starter functions are for new contributors.** `data/starter-issues.json` lists the functions that an open
@@ -38,8 +48,8 @@ decomp; this file says which document to read for which task and lists the rules
 - **Typed struct members, never fixed-offset pointer casts.** Reach a field through a member of a declared struct or
   class, never through a pointer plus a constant offset cast to another type. Every new match must do so, or it is
   not accepted. A source accepted before 2026-11-23 that uses such a cast stays counted in the byte-match figure
-  (that figure is never lowered) but is not clean: a separate clean figure, to come with the tools, leaves it out,
-  and a standing lane retypes these sources.
+  (that figure is never lowered) but is not clean: the separate clean figure leaves it out (no tool here computes
+  that figure yet), and these sources are queued for retyping.
 - **One home per type.** A type that several sources use is declared in one header under `include/lbp/` and nowhere
   else. To change or extend it, edit the header that owns it; never declare it again in a source or in a second
   header. A cleanup pass merges the duplicates that exist.
