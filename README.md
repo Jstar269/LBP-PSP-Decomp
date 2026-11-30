@@ -43,7 +43,7 @@ the work of [Nakagawa Recomp](https://github.com/Jstar269/nakagawa-recomp), whic
 | **Functions matched** (T1) | **48.9%** | 5,731 of the 11,713 functions of the public scope. |
 | **Built from source** (T2) | not measured | No whole-module build of the current accepted proofs yet (`python tools/lbpbuild.py`). |
 
-Code and functions matched are the figures the trackers ([bytematch.dev](https://bytematch.dev/Jstar269/lbp-psp-decomp), [recomp.fyi](https://recomp.fyi)) show. The public scope is the game's own code and the open-source libraries it links; Sony SDK code the game links is not published and not counted here, but stays in the project's strict finish line ([`docs/COMPLETION.md`](docs/COMPLETION.md)). Measured from the maintainer's private ledger of accepted proofs of 2026-11-22 by `tools/lbppublish.py`, which needs that ledger.
+Code and functions matched are the figures the trackers ([bytematch.dev](https://bytematch.dev/Jstar269/lbp-psp-decomp), [recomp.fyi](https://recomp.fyi)) show. The public scope is the game's own code and the open-source libraries it links; Sony SDK code the game links is not published and not counted here, but stays in the project's strict finish line ([`docs/COMPLETION.md`](docs/COMPLETION.md)). Measured from the maintainer's private ledger of accepted proofs of 2026-11-30 by `tools/lbppublish.py`, which needs that ledger.
 
 <!-- lbpfigures:end -->
 
@@ -89,7 +89,7 @@ output of the game to web tools such as decomp.me, pastebins or public issues.
 
 <!-- lbpfigures:begin readme-progress -->
 
-**5,731 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-11-22 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the public scope:
+**5,731 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-11-30 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the public scope:
 
 | Module | Matched / functions | Matched / code bytes | Share of bytes |
 |---|---|---|---|

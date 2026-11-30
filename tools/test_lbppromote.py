@@ -642,7 +642,7 @@ class ToolchainMutations(GateCase):
         # (a) the promoter never reads them: every run has a fresh directory
         self.assertRefused(self.sb.promote(G171), r"LOST EBOOT\.BIN \[0x08b1526c", "mismatch")
         # (b) a matcher changed to reuse an existing object is a toolchain change
-        self.sb.edit("tools/lbpmatch.py", "        for f in out.glob(\"*\"):\n            f.unlink()\n", "")
+        self.sb.edit("tools/lbpmatch.py", "            for f in out.glob(\"*\"):\n                f.unlink()\n", "")
         self.assertRefused(self.sb.promote(G171), "toolchain-drift")
 
     def test_stale_artifact_is_refused_below_the_cli(self) -> None:

@@ -16,7 +16,9 @@ Two kinds of path exist, because the tools run on the host and drive the compile
 
     python tools/lbpconfig.py list          every key with its value and where the value came from
     python tools/lbpconfig.py get <key>     print one value (for shell scripts); exit 1 if unset
-    python tools/lbpconfig.py check         list, then test that every configured path exists (WSL ones via wsl.exe)
+    python tools/lbpconfig.py check         list, then test that every configured path exists (WSL ones via wsl.exe);
+                                            exit 1 if a required key is unset or a set path is missing (an
+                                            unset optional key is listed as `optional`)
 """
 from __future__ import annotations
 
@@ -37,6 +39,7 @@ class Key(NamedTuple):
     kind: str   # "host" (must exist), "host-new" (host path that may be created by the tool) or "wsl"
     probe: str  # path below the value that `check` looks for ("" = the value itself)
     doc: str
+    optional: bool = False  # `check` reports it unset without failing; a set value must still exist
 
 
 KEYS: dict[str, Key] = {
@@ -62,11 +65,11 @@ KEYS: dict[str, Key] = {
                            "\\\\wsl.localhost\\<distribution>\\home\\<user>\\...\\obj."),
     "ext_root": Key("host-new", "",
                     "Maintainers only: host directory for the isolated workspaces of external agent lanes "
-                    "(not needed to build or verify)."),
+                    "(not needed to build or verify).", optional=True),
     "gcc4_home": Key("wsl", "",
                      "WSL directory holding the open-source GCC 4.x PSP cross compilers this project builds from the "
-                     "GNU and pspdev sources (docs/TOOLCHAIN.md): psp-gcc-4.0.4x/ (the primary profile) and the "
-                     "comparison builds (psp-gcc-4.1.0s/, psp-gcc-4.3.2/, ...)."),
+                     "GNU and pspdev sources (toolchain/gcc4/README.md): psp-gcc-4.0.4c/ (the primary profile), "
+                     "psp-gcc-4.0.2x/, psp-gcc-4.0.2h/, psp-gcc-4.1.0s/ and the others the profiles name."),
     "decryptor": Key("host", "",
                      "Host path of the PSP game decryptor script that tools/lbpintake.py runs on your own disc image "
                      "(it decrypts the game's modules into the gitignored inputs/; never firmware)."),
@@ -75,14 +78,17 @@ KEYS: dict[str, Key] = {
                     "helpers). Sources with cc=snc127-* compile with it, natively on Windows."),
     "hst_root": Key("host", "tools/hstmatch.py",
                     "Optional, read-only: a checkout of the Hot Shots Tennis: Get a Grip decomp (hst-decomp). "
-                    "lbpxclone.py uses its exact sources as exemplars for code both games share (SDK, libraries)."),
+                    "lbpxclone.py uses its exact sources as exemplars for code both games share (SDK, libraries).",
+                    optional=True),
     "hst_campaign_root": Key("host", "ledger/campaign.json",
                              "Optional, read-only: hst-decomp's campaign directory (its ledger/campaign.json and "
-                             "inputs/revision-selection.json), from which lbpxclone.py reads HST's retail bytes."),
+                             "inputs/revision-selection.json), from which lbpxclone.py reads HST's retail bytes.",
+                             optional=True),
     "nakagawa_root": Key("host", "tools/import_audit_baseline.json",
                          "Optional: a checkout of Nakagawa Recomp (github.com/Jstar269/nakagawa-recomp), whose runtime is "
                          "the platform layer of the port milestones. lbpmilestones.py reads its reviewed import audit "
-                         "(tools/import_audit_baseline.json) to measure the platform-layer milestone."),
+                         "(tools/import_audit_baseline.json) to measure the platform-layer milestone.",
+                         optional=True),
     "mwcc_builds_dir": Key("host", "",
                            "Host directory with the decomp.me mwccpsp builds, <build>/mwccpsp.exe "
                            "(lbpsample.py records its digest)."),
@@ -183,7 +189,11 @@ def wsl_path(key: str) -> str:
 def _wsl_exists(path: str) -> bool:
     if '"' in path:
         return False
-    r = subprocess.run(["wsl.exe", "-e", "sh", "-c", f'test -e "{path}"'], capture_output=True)
+    try:
+        r = subprocess.run(["wsl.exe", "-e", "sh", "-c", f'test -e "{path}"'], capture_output=True)
+    except FileNotFoundError:
+        raise ConfigError("wsl.exe was not found, so the 'wsl' settings cannot be checked. The tools run on a Windows "
+                          "host and reach the compilers inside WSL (docs/GUIDE.md, Requirements).") from None
     return r.returncode == 0
 
 
@@ -205,7 +215,7 @@ def main() -> int:
         value = get(key)
         status = ""
         if value is None:
-            status = "UNSET"
+            status = "optional" if spec.optional else "UNSET"
         elif check:
             target = value.rstrip("/\\") + ("/" + spec.probe if spec.probe else "")
             if spec.kind == "wsl":
