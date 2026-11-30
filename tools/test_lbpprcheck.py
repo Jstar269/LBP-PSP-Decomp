@@ -67,6 +67,16 @@ class PrCheckTests(unittest.TestCase):
         kinds = sorted(r.split()[0] for r in self.refusals())
         self.assertEqual(kinds, ["binary", "binary", "place", "place", "place", "place", "place"])
 
+    def test_fingerprint_catalogues_are_never_versioned(self) -> None:
+        catalogue = '{"format": "psp-decomp.sdk-fingerprints.v1", "masking": "clone-analyse.v1", "entries": []}\n'
+        self.write("data/sdk-fingerprints-lbp-psp-decomp.json", catalogue)
+        self.write("docs/renamed.json", catalogue)
+        self.write("docs/proposals.JSON", catalogue.replace("v1", "v1.proposals"))
+        self.write("docs/format.md", "The catalogue starts with " + catalogue)
+        self.commit("catalogue")
+        kinds = sorted(r.split()[0] for r in self.refusals())
+        self.assertEqual(kinds, ["catalogue", "catalogue", "place"])
+
     def test_paths_the_ignore_rules_keep_out(self) -> None:
         self.write(".gitignore", "/docs/history/\n/HANDOFF-*.md\n/data/functions-*.txt\n!/data/functions-EBOOT.BIN.txt\n"
                                  "__pycache__/\n")
@@ -261,6 +271,31 @@ class PrCheckTests(unittest.TestCase):
         import lbplint
         self.assertEqual(lbplint.provenance_note(HEADER + zlib + body)[0], "library")
         self.assertEqual(lbplint.provenance_note(HEADER + "int x;\n" + NOTE), (None, ""))
+
+
+class PrivatePatternTests(unittest.TestCase):
+    """Personal paths and secrets the `private` check must refuse (each fixture is assembled at run time, so this file
+    holds none of them)."""
+    REFUSED = ("see c:" + "\\users\\someone\\game",              # Windows paths are case-insensitive
+               "see /mnt/c/" + "users/someone/game", "see C:/" + "USERS/someone",
+               "see /" + "Users/alice/lbp-psp-decomp/try",       # macOS home directory
+               "cd /c/" + "Users/alice/lbp-psp-decomp",          # Git for Windows (MSYS) form
+               "gh" + "o_" + "a1" * 18, "gh" + "s_" + "b2" * 18, "gh" + "u_" + "c3" * 18, "gh" + "r_" + "d4" * 18,
+               "sk-" + "proj-" + "Ab1_-x" * 8, "sk-" + "svcacct-" + "Zz9-_y" * 8, "AS" + "IA" + "Q7" * 8,
+               "-----BEGIN PGP " + "PRIVATE KEY BLOCK-----")
+    ALLOWED = ("/" + "Users/Shared/lbp", "/" + "Users/<you>/lbp", "src/" + "Users/list.c",
+               "https://example.invalid/" + "users/alice", "C:" + "\\Users\\<you>\\x", "/home/<user>/x",
+               "task-list-of-things-to-do-here", "the disk-based sk-learn style", "ASIAN_FONT_TABLE")
+
+    def test_refused(self) -> None:
+        for text in self.REFUSED:
+            with self.subTest(text=text[:16]):
+                self.assertIsNotNone(P.PRIVATE.search(text))
+
+    def test_allowed(self) -> None:
+        for text in self.ALLOWED:
+            with self.subTest(text=text):
+                self.assertIsNone(P.PRIVATE.search(text))
 
 
 if __name__ == "__main__":

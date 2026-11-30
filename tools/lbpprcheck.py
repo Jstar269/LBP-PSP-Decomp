@@ -11,8 +11,10 @@ adds or changes:
   place           a path that is never versioned: build/, try/, keys/, inputs/, campaign/, Ghidra projects and caches, lbp-config.json,
                   the disc-derived files tools/lbppublish.py keeps private (DISC_DERIVED); also a change to the
                   published function boundary list (FUNCTION_LISTS: the maintainers decide boundaries) or the
-                  translation-unit map (UNIT_MAPS, tools/lbptu.py); and any path the base branch's .gitignore
+                  translation-unit map (UNIT_MAPS, tools/lbptu.py); an SDK fingerprint catalogue
+                  (sdk-fingerprints-*.json, tools/lbpfingerprint.py); and any path the base branch's .gitignore
                   rules keep out (added by force: maintainer-only notes, other modules' function lists, ...)
+  catalogue       a JSON file that holds such a catalogue under another name: fingerprints derive from retail code
   size            a changed file over 1 MiB (sources are a few kilobytes; nothing a contribution needs is that big); the
                   generated objdiff report (docs/objdiff-report.json, one unit per function) has a 32 MiB limit
   report          that report when its units do not add up to its module figures (tools/lbpreport.py unit_problems)
@@ -61,10 +63,19 @@ REPORT_MAX_BYTES = 32 << 20
 BINARY_SUFFIXES = {".o", ".obj", ".elf", ".bin", ".prx", ".pbp", ".iso", ".cso", ".exe", ".dll", ".so", ".a", ".zip",
                    ".7z", ".gz", ".tar", ".gzf", ".rep", ".img", ".dat", ".sfo", ".at3", ".pmf"}
 NEVER = (re.compile(r"^(build|try|keys|inputs|campaign|analysis)/"), re.compile(r"^ghidra/(projects|out|cache|settings)/"),
-         re.compile(r"(^|/)[^/]*keyfile[^/]*$", re.I), re.compile(rf"^{re.escape(CONFIG)}$"))
-PRIVATE = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+(?!<)\w|/home/(?!<|user\b)\w|/mnt/[a-z]/Users/(?!<)\w|"
-                     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bghp_[A-Za-z0-9]{20}|\bgithub_pat_\w{20}|"
-                     r"\bsk-[A-Za-z0-9]{20}|\bAKIA[0-9A-Z]{16}\b")
+         re.compile(r"(^|/)[^/]*keyfile[^/]*$", re.I), re.compile(rf"^{re.escape(CONFIG)}$"),
+         re.compile(r"(^|/)sdk-fingerprints-[^/]*\.json$"))
+# the format marker of tools/lbpfingerprint.py catalogues and proposals (shared with hst-decomp)
+FINGERPRINTS = re.compile(rb'"format"\s*:\s*"psp-decomp\.sdk-fingerprints\.')
+# Home directories in any letter case (Windows paths are case-insensitive), with the macOS /Users/<name> and Git for
+# Windows' /<drive>/Users/<name> at the start of an absolute path; tokens in their current forms (GitHub ghp_/gho_/ghu_/
+# ghs_/ghr_ and github_pat_, OpenAI sk- and sk-proj-/sk-svcacct-/sk-admin-, AWS AKIA and ASIA key ids); PEM and PGP
+# private key blocks.
+PRIVATE = re.compile(r"(?i:[a-z]:[\\/]+Users[\\/]+(?!<)\w|/home/(?!<|user\b)\w|/mnt/[a-z]/Users/(?!<)\w|"
+                     r"(?<![\w.~:-])/(?:[a-z]/)?Users/(?!<|(?:Shared|Default|Public|test|user|you)\b)\w)|"
+                     r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|\bgh[pousr]_[A-Za-z0-9]{20}|\bgithub_pat_\w{20}|"
+                     r"\bsk-(?:[A-Za-z0-9]{20}|(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20})|"
+                     r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")
 DUMP_LINE = re.compile(r"^\W*(0x)?[0-9a-fA-F]{6,8}:?\s+(0x)?[0-9a-fA-F]{8}\s+[a-z][a-z0-9.]{1,9}\b")
 DUMP_LIMIT = 16
 HEADER = re.compile(rf"^/\* {MATCH} (?=.*\bmodule=\S)(?=.*\bstart=0x[0-9a-fA-F]+)(?=.*\bend=0x[0-9a-fA-F]+)"
@@ -257,6 +268,9 @@ def check(repo: Path, base: str) -> list[str]:
             continue
         if b"\0" in data:
             refusals.append(f"binary   {path}: holds NUL bytes")
+            continue
+        if path.lower().endswith(".json") and FINGERPRINTS.search(data):
+            refusals.append(f"catalogue {path}: an SDK fingerprint catalogue (derived from retail code) is never versioned")
             continue
         added = added_lines(repo, base, path)
         for line in added:

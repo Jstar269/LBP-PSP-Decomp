@@ -31,14 +31,14 @@ import lbpgate
 import lbpmatch as M
 
 # The note kinds the campaign importer accepts (campaign reports/import_hst_sources_v14.py KIND_PATTERNS; keep
-# them identical): a note the importer cannot classify keeps the source out of the ledger.
+# them identical): a note the importer cannot classify keeps the source out of the ledger. hst-decomp's template kind
+# (hsttmpl.py) is left out: this project has no template tool, and CONTRIBUTING.md lists exactly these kinds.
 NOTE_KINDS = (("clone", re.compile(r"Clone of src/\S+ \(lbpclone\.py tag [\w./-]+\)")),
               ("xclone", re.compile(r"Clone of hst-decomp src/\S+ \(lbpxclone\.py tag [\w./-]+\)")),
               ("corrected", re.compile(r"Ghidra pseudocode \(lbpgen\.py tag [^)]+\) corrected by hand")),
               ("generated", re.compile(r"Mechanical translation of Ghidra pseudocode \(lbpgen\.py tag [\w./-]+\)")),
               ("m2c", re.compile(r"Mechanical translation of the disassembly \(m2c [0-9a-f]{7,40}, lbpm2c\.py tag [\w./-]+\)")),
               ("library", re.compile(r"Library source: newlib |^\s*zlib \d+\.\d+\.\d+ \(zlib\.net, ")),
-              ("template", re.compile(r"[^.;]*\(template instance, lbptmpl\.py tag [\w./-]+\)")),
               ("hand", re.compile(r"Hand-written reconstruction\b")))
 # One-line comments that may sit between the header and the note (pointers such as a docs/ reference), as in
 # hst-decomp (hstlint.provenance_note).
@@ -112,6 +112,7 @@ def main() -> int:
         except FileNotFoundError:  # renamed by a concurrent agent while scanning
             continue
         lines = text.splitlines()
+        h = None
         try:
             h = M.parse_header(p)
             if not lines[0].startswith("/* LBPMATCH ") and rel not in flags["header"]:
@@ -142,9 +143,9 @@ def main() -> int:
             flags["selfassign"].append(rel)
         if re.search(r"\bgoto\b", body):
             flags["goto"].append(rel)
-        if kind == "clone":
-            continue  # clones repeat their exemplar's declarations
-        module = M.parse_header(p)["module"]
+        if kind == "clone" or h is None:
+            continue  # clones repeat their exemplar's declarations; a header that does not parse is flagged above
+        module = h["module"]
         for m in DECL.finditer(body):
             ret, name, tail = m.group(1), m.group(2), m.group(3) or ""
             if ret.strip() in ("return", "else", "goto"):

@@ -161,7 +161,7 @@ source that started from a generated candidate names the generator tag.
   `/* Ghidra pseudocode (lbpgen.py tag <tag>) corrected by hand: <what you changed>; exact match verified; names and types await human review. */`
 - The tools write the other kinds themselves: `Mechanical translation of Ghidra pseudocode (lbpgen.py tag X)`,
   `Mechanical translation of the disassembly (m2c <commit>, lbpm2c.py tag X)`,
-  `Clone of src/... (lbpclone.py tag X)` and
+  `Clone of src/... (lbpclone.py tag X)`, `Clone of hst-decomp src/... (lbpxclone.py tag X)` and
   `Library source: newlib <release> <dir>/<file>.c function <name>, ...`; the zlib sources name their release first
   (`zlib 1.2.3 (zlib.net, <archive> md5 <digest>), <file>.c; ...`).
 
@@ -209,6 +209,10 @@ If a function ends within about six differing words but not exact, save your bes
 comments: what differs and what you ruled out. Files
 in `wip/` are not built by `--all` and are not verified; they are leads for the next person.
 
+To see whether a near miss already computes what retail computes, run `python tools/lbpmatch.py <file>` and then
+`python tools/lbpcheck.py <file>`, and put its verdict in the trailing comments. `SAME_RESULTS` ("behaves like the
+original on N states") is a lead, not a match: only EXACT counts (docs/GUIDE.md, "Behavioural check of a near miss").
+
 ## Compiler notes
 
 Read [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) first: which compiler and flags built each part of LittleBigPlanet, with
@@ -226,11 +230,12 @@ python tools/lbpprcheck.py --base origin/main                  # what CI checks 
 ```
 
 `lbpprcheck.py` needs no game or compiler: it refuses binary files, game data, never-versioned paths (`build/`,
-`try/`, `inputs/`, `campaign/`, `lbp-config.json`), personal paths and tokens, disassembly-like listings, changed lines
-in `symbols/`, sources without a valid header or note, and anything the fake-match gate refuses. When a change adds
-files, `python tools/lbpreuse.py check` confirms that every tracked file is covered by the licence map (`REUSE.toml`);
-new library sources need `python tools/lbpreuse.py generate --write` first. `ORIGINS.json` is a snapshot made by
-`python tools/lbporigin.py`; refresh it before a release (`lbppublish.py` classifies afresh).
+`try/`, `inputs/`, `campaign/`, `lbp-config.json`, SDK fingerprint catalogues), personal paths and tokens,
+disassembly-like listings, changed lines in `symbols/`, sources without a valid header or note, and anything the
+fake-match gate refuses. When a change adds files, `python tools/lbpreuse.py check` confirms that every tracked file
+is covered by the licence map (`REUSE.toml`); new library sources need `python tools/lbpreuse.py generate --write`
+first. `ORIGINS.json` is a snapshot made by `python tools/lbporigin.py`; refresh it before a release (`lbppublish.py`
+classifies afresh).
 
 CI also runs these game-free checks. Run them before you push.
 
