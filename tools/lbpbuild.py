@@ -46,6 +46,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -661,7 +662,7 @@ def duplicate_globals(prepared: list[Prepared], report: dict) -> list[Prepared]:
 
 def run_link(out: Path, entry: int) -> Path | None:
     pspdev = M.pspdev_bin()
-    w = M.to_wsl(out)
+    w = shlex.quote(M.to_wsl(out))   # the build directory may sit under a path with a space or quote
     (out / "linked.elf").unlink(missing_ok=True)
     M.run_wsl([f"cd {w}/obj && {pspdev}/psp-ld -EL -nostdlib --no-warn-mismatch -e 0x{entry:08x} -T {w}/link.ld -Map {w}/linked.map "
                f"-o {w}/linked.elf @{w}/objs.rsp > {w}/link.log 2>&1"], "lbpbuild")

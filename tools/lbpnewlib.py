@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -59,11 +60,13 @@ def preprocess_file(ver: str, gcc: str, rel_dir: str, base: str, out: Path) -> b
     newlib, gcc_home = lbpconfig.wsl_path("newlib_home"), M.gcc_home()
     src = f"{newlib}/{ver}/newlib-{ver}/newlib"
     b = (f"-B {gcc_home}/psp-gcc-1.7.1/lib/gcc-lib/psp/3.3.3+allegrex-2.2.2-psp-1.7.1/" if gcc == "171" else "")
-    inc = M.to_wsl(M.ROOT / "include")
+    # the checkout's own paths are quoted (a checkout under C:\\Users\\<name with a space>); the settings are pasted
+    # verbatim, as everywhere (they may hold $HOME)
+    inc, dest = shlex.quote(M.to_wsl(M.ROOT / "include")), shlex.quote(M.to_wsl(out))
     cmd = (f"t=$(mktemp -d /tmp/lbppp.XXXXXX) && mkdir $t/inc && cp {inc}/*.h $t/inc/ && "
            f"{gcc_home}/psp-gcc-1.3.1/bin/psp-gcc {b} -E -C -P -G0 -nostdinc "
            f"-I{newlib}/inc-{ver} -I{src}/libc/include -I{src}/{rel_dir} -I{src}/libm/common -I$t/inc "
-           f"{src}/{rel_dir}/{base}.c -o $t/pp.c 2>$t/err && cp $t/pp.c {M.to_wsl(out)}; r=$?; rm -rf $t; exit $r")
+           f"{src}/{rel_dir}/{base}.c -o $t/pp.c 2>$t/err && cp $t/pp.c {dest}; r=$?; rm -rf $t; exit $r")
     return wsl(cmd).returncode == 0 and out.exists()
 
 

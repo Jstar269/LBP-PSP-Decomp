@@ -7,7 +7,10 @@ link, compare, promotion, refusal of a mismatching helper) is in tools/test_lbpp
 """
 from __future__ import annotations
 
+import os
+import shlex
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -257,6 +260,120 @@ class BuildKey(unittest.TestCase):
             if f.name == "lbpmatch.py":
                 text = text.replace('return f"{p.parent.name}__{p.stem}__{digest}"', "")
             self.assertNotRegex(text, r"parent\.name\}__\{", f"{f.name} builds a build-dir key; use lbpmatch.build_key")
+
+
+def shell_words(line: str) -> list[str]:
+    """`line` split the way sh splits it into words: quotes removed, operators (; && | > ( )) as their own tokens."""
+    lex = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lex.whitespace_split = True
+    return list(lex)
+
+
+class HeaderShellSafety(unittest.TestCase):
+    """A source header comes from a pull request; the maintainer runs this tool on it. No header value may run a
+    command in WSL or put build products outside build/ (lang=, extra= and module= reach a sh command line or a path)."""
+
+    HEAD = "/* LBPMATCH module=EBOOT.BIN start=0x08804764 end=0x08804770 symbol=FUN_08804764 {} */\nint FUN_08804764(void) {{ return 0; }}\n"
+
+    def write(self, d: Path, keys: str) -> Path:
+        p = d / "FUN_08804764.c"
+        p.write_text(self.HEAD.format(keys), encoding="utf-8")
+        return p
+
+    def test_header_values_that_are_not_plain_are_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for keys in ('lang="c99; touch /tmp/x; true" cc=mwcc219',
+                         'lang=c99 cc=gcc410-Os extra="-O2; touch /tmp/x; true"',
+                         'lang=c99 cc=gcc410-Os extra="-O2 $(touch${IFS}/tmp/x)"',
+                         'lang=c99 cc=gcc410-Os extra=-I/etc',
+                         'module=../../outside lang=c99'):
+                text = self.HEAD.format(keys)
+                if keys.startswith("module="):
+                    text = text.replace("module=EBOOT.BIN ", "")
+                p = Path(tmp) / "FUN_08804764.c"
+                p.write_text(text, encoding="utf-8")
+                with self.subTest(keys=keys), self.assertRaises(ValueError):
+                    M.parse_header(p)
+
+    def test_plain_header_values_are_kept(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            h = M.parse_header(self.write(Path(tmp), 'lang=c++ cc=gcc410-Os extra="-fno-common -mno-gpopt"'))
+            self.assertEqual((h["module"], h["lang"]), ("EBOOT.BIN", "c++"))
+            self.assertEqual(M.extra_args(h), "-fno-common -mno-gpopt")
+
+    @unittest.skipIf(os.name == "nt", "runs the compile script with the host's sh")
+    def test_compile_step_runs_no_header_command(self) -> None:
+        """The whole compile step, with `sh` standing in for wsl.exe: an injected header command leaves no marker."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            marker = tmp / "marker"
+            for name in ("a", "b"):
+                (tmp / name).mkdir()
+            srcs = [self.write(tmp / name, keys) for name, keys in (
+                ("a", f'lang=c99 cc=gcc410-Os extra="-O2; touch {marker}; true"'),
+                ("b", f'lang="c99; touch {marker}; true" cc=mwcc219'))]
+
+            def run_local(lines, name, native=None):
+                script = tmp / f"{name}.sh"
+                script.write_text("\n".join(["#!/bin/sh"] + ([f"export N={native}"] if native else []) + lines) + "\n")
+                return subprocess.run(["sh", str(script)], capture_output=True).returncode
+
+            env = {"LBPMATCH_BUILD_ROOT": str(tmp / "build"), "LBP_GCC_HOME": str(tmp / "none"),
+                   "LBP_GCC4_HOME": str(tmp / "none"), "LBP_MWCC_NATIVE": str(tmp / "none")}
+            for p in srcs:
+                with self.subTest(source=p.parent.name), patch.dict(os.environ, env), \
+                        patch.object(M, "to_wsl", lambda q: str(Path(q).resolve())), \
+                        patch.object(M, "run_wsl", run_local), patch.object(M, "_gcc_profiles", None), \
+                        patch.object(sys, "argv", ["lbpmatch.py", "--quiet", str(p)]):
+                    try:
+                        M.main()
+                    except (Exception, SystemExit):
+                        pass   # no toolchain here: the run stops at the header (fixed) or after the compile step
+                    self.assertFalse(marker.exists(), f"header of {p.parent.name} ran a command in the compile step")
+
+    def test_source_file_name_with_shell_characters_reaches_the_shell_as_one_word(self) -> None:
+        """A source named with a space, a quote, `;` and `$(...)`: every compile and link line keeps each path that
+        carries the name one shell word (before this check the link line pasted the build directory unquoted, so the
+        name ran `touch` when the link step ran)."""
+        import os
+        name = "it's a ;x$(touch MARKER).c"
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            src = tmp / "src" / name
+            src.parent.mkdir(parents=True)
+            src.write_text("/* LBPMATCH module=EBOOT.BIN start=0x08100000 end=0x08100008 symbol=f */\n", encoding="utf-8")
+            (tmp / "symbols").mkdir()
+            (tmp / "symbols" / "EBOOT.BIN.txt").write_text("", encoding="utf-8")
+            build_root = tmp / "build"
+            seen: dict = {}
+
+            class LinkSeen(Exception):
+                pass
+
+            def fake_run_wsl(lines, step, native=None):
+                if step == "compile":
+                    seen["compile"] = next((tmp / "build").glob("compile.*.jobs")).read_text(encoding="utf-8").splitlines()
+                    seen["out"] = out = next((build_root / "EBOOT.BIN").iterdir())
+                    (out / "obj.o").write_bytes(tiny_object([("f", b"\x08\x00\xe0\x03\x00\x00\x00\x00")]))
+                    return 0
+                seen["link"] = list(lines)
+                raise LinkSeen
+
+            with patch.dict(os.environ, {"LBP_GCC_HOME": "/fixture/gcc", "LBP_GCC4_HOME": "/fixture/gcc4",
+                                         "LBPMATCH_BUILD_ROOT": str(build_root)}), \
+                    patch.object(M, "_gcc_profiles", None), patch.object(M, "ROOT", tmp), \
+                    patch.object(M, "pspdev_bin", return_value="/fixture/pspdev"), \
+                    patch.object(M, "run_wsl", side_effect=fake_run_wsl), \
+                    patch.object(sys, "argv", ["lbpmatch.py", "--quiet", str(src)]):
+                with self.assertRaises(LinkSeen):
+                    M.main()
+            self.assertEqual(len(seen["compile"]), 1)
+            self.assertIn(name, shell_words(seen["compile"][0]))
+            self.assertIn(M.to_wsl(src), shell_words(seen["compile"][0]))
+            link, out = shell_words(seen["link"][0]), seen["out"]
+            self.assertTrue(out.name.startswith("src__it's a ;x$(touch MARKER)__"), out.name)
+            for f in ("linked.elf", "obj.o", "syms.ld", "link.log", "text.bin"):
+                self.assertIn(M.to_wsl(out / f), link, f)
 
 
 if __name__ == "__main__":
