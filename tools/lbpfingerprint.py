@@ -10,16 +10,17 @@ libraries, so a function matched in one is often byte-identical apart from reloc
 `export` reads the accepted ledger (tools/lbpproof.py; maintainers' tree) and, for each proof, the retail bytes of its
 claimed range from your campaign, and writes one entry per proof: instruction count, relocation-masked SHA-256, the
 source's path, its licence (the effective REUSE.toml annotation) and, for orientation, its module, start and compiler
-profile. The masking is tools/lbpclone.py's `analyse` (call targets, `lui` immediates and the low halves that use them
-masked), the same signature `lbpclone.py` and `lbpfamilies.py` use inside this title, so in-title and cross-title
-fingerprints agree. The format is documented in docs/GUIDE.md ("SDK fingerprint catalogue") and is shared with
-hst-decomp's tools/hstfingerprint.py: either project's export can be read by the other's lookup. (When hst-decomp's
-tree and campaign are on this machine, tools/lbpxclone.py ports and verifies its sources directly; a catalogue needs
-neither the other project's tree nor its game.)
+profile. The masking (`clone-analyse.v2`) is tools/lbpclone.py's `analyse` (call targets, `lui` immediates and the
+low halves that use them masked), the same signature `lbpclone.py` and `lbpfamilies.py` use inside this title, so
+in-title and cross-title fingerprints agree. The format is documented in docs/GUIDE.md ("SDK fingerprint catalogue")
+and is shared with hst-decomp's tools/hstfingerprint.py: either project's export can be read by the other's lookup.
+(When hst-decomp's tree and campaign are on this machine, tools/lbpxclone.py ports and verifies its sources directly;
+a catalogue needs neither the other project's tree nor its game.)
 
-`lookup` computes the same fingerprint for every function of this title with a usable boundary (as lbpclone.py) that
-no source covers yet (`--all`: every such function) and prints each one whose instruction count and masked SHA-256
-equal a catalogue entry.
+`lookup` computes the fingerprint for every function of this title with a usable boundary (as lbpclone.py) that no
+source covers yet (`--all`: every such function) and prints each one whose instruction count and masked SHA-256 equal
+a catalogue entry. It also reads a catalogue written with `clone-analyse.v1`, the masking before hst-decomp #88, and
+fingerprints this title's functions with each catalogue's own masking.
 
 The catalogue lists identities only and authorises nothing. A proposal is a lead: the source it names still has to
 be ported with this title's addresses and pass `python tools/lbpmatch.py` (EXACT) and the fake-match gate
@@ -48,9 +49,12 @@ import lbpmatch as M  # noqa: E402
 
 ROOT = M.ROOT
 PROJECT = "lbp-psp-decomp"
-# Shared with hst-decomp (tools/hstfingerprint.py): change both together, and the version with any change.
+# Shared with hst-decomp (tools/hstfingerprint.py): change both together, and the version with any change. The
+# shared fixture tools/testdata/clone-analyse-masking.json pins every masking's fingerprints in both projects.
 FORMAT = "psp-decomp.sdk-fingerprints.v1"
-MASKING = "clone-analyse.v1"  # lbpclone.analyse == lbpclone.analyse
+MASKING = "clone-analyse.v2"     # what export writes: lbpclone.analyse == hstclone.analyse (hst-decomp #88)
+MASKING_V1 = "clone-analyse.v1"  # the masking before hst-decomp #88 (signature_v1), still read
+MASKINGS = (MASKING_V1, MASKING)  # what lookup reads
 DEFAULT_OUT = ROOT / "try" / f"sdk-fingerprints-{PROJECT}.json"
 MIN_INSTRUCTIONS = 4  # shorter functions (stubs, `jr ra`) collide by chance
 ENTRY_KEYS = ("instructions", "masked_sha256", "source", "licence", "module", "start", "cc")
@@ -65,9 +69,50 @@ def signature_sha256(sig: Iterable[int]) -> str:
     return hashlib.sha256(b"".join((w & 0xFFFFFFFF).to_bytes(4, "little") for w in sig)).hexdigest()
 
 
-def fingerprint(code: bytes) -> tuple[int, str]:
+# clone-analyse.v1 frozen: I-type opcodes that end a high half in rt (lbpclone.GPR_WRITE_RT when v1 was frozen)
+V1_WRITE_RT = frozenset(range(0x08, 0x0F)) | frozenset(range(0x20, 0x27))
+
+
+def signature_v1(ws: list[int]) -> tuple[int, ...]:
+    """The `clone-analyse.v1` masked signature, frozen: lbpclone.analyse (and hst-decomp's hstclone.analyse) before
+    hst-decomp #88, kept so that a catalogue written with it can still be read. It differs from v2 in two ways. Every
+    word with a primary opcode of 8 or more whose rs names a register holding a high half keeps only its upper 16 bits
+    (v2: only the opcodes in lbpclone.LO_HALF_OPS). Fewer writes end a high half: SPECIAL3 always ends rd's (v2: seb/
+    seh/wsbh/bitrev end rd's, ext/ins rt's), COP1 only for mfc1 (v2: cfc1 too), and ll/sc and jal end none (v2: rt,
+    ra)."""
+    sig: list[int] = []
+    hi: set[int] = set()
+    for w in ws:
+        op, rs, rt = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+        if op in (2, 3):
+            sig.append(op << 26)
+        elif op == 0x0F:
+            sig.append(w & 0xFFFF0000)
+            hi.add(rt)
+            continue
+        elif op >= 8 and rs in hi:
+            sig.append(w & 0xFFFF0000)
+        else:
+            sig.append(w)
+        if op in (0x00, 0x1C, 0x1F):
+            hi.discard((w >> 11) & 31)
+        elif op in V1_WRITE_RT or (op == 0x11 and rs == 0):
+            hi.discard(rt)
+    return tuple(sig)
+
+
+def masked_signature(ws: list[int], masking: str = MASKING) -> tuple[int, ...]:
+    """One function's masked signature under `masking` (one of MASKINGS)."""
+    if masking == MASKING:
+        return C.analyse(ws)[0]
+    if masking == MASKING_V1:
+        return signature_v1(ws)
+    raise ValueError(f"masking {masking!r}: this tool reads {', '.join(MASKINGS)}")
+
+
+def fingerprint(code: bytes, masking: str = MASKING) -> tuple[int, str]:
     """(instruction count, relocation-masked SHA-256) of one function's code."""
-    sig, _refs = C.analyse(C.words(code))
+    sig = masked_signature(C.words(code), masking)
     return len(sig), signature_sha256(sig)
 
 
@@ -114,8 +159,8 @@ def build_catalogue(proofs: Iterable[dict], code_of: Callable[[str, int, int], b
 def validate_catalogue(cat: object, where: str = "catalogue") -> dict:
     if not isinstance(cat, dict) or cat.get("format") != FORMAT:
         raise ValueError(f"{where}: not a {FORMAT} catalogue")
-    if cat.get("masking") != MASKING:
-        raise ValueError(f"{where}: masking {cat.get('masking')!r}, this tool computes {MASKING!r}")
+    if cat.get("masking") not in MASKINGS:
+        raise ValueError(f"{where}: masking {cat.get('masking')!r}, this tool reads {', '.join(MASKINGS)}")
     if not isinstance(cat.get("project"), str) or not isinstance(cat.get("entries"), list):
         raise ValueError(f"{where}: needs a project name and an entries list")
     for i, e in enumerate(cat["entries"]):
@@ -132,24 +177,27 @@ def read_catalogue(path: Path) -> dict:
     return validate_catalogue(json.loads(path.read_text(encoding="utf-8")), str(path))
 
 
-def propose(targets: Iterable[tuple[str, int, int, tuple]], catalogues: Iterable[dict],
+def propose(targets: Iterable[tuple[str, int, int, list[int]]], catalogues: Iterable[dict],
             min_instructions: int = MIN_INSTRUCTIONS, covered: set[tuple[str, int]] | None = None) -> list[dict]:
-    """targets: (module, start, end, masked signature) of this title's functions. Every one whose fingerprint equals a
-    catalogue entry gives one proposal per entry; `covered` marks the ones a source already covers."""
-    index: dict[tuple[int, str], list[dict]] = defaultdict(list)
+    """targets: (module, start, end, instruction words) of this title's functions. Each is fingerprinted with the
+    masking of every catalogue, and every catalogue entry equal to it gives one proposal; `covered` marks the ones a
+    source already covers."""
+    index: dict[str, dict[tuple[int, str], list[dict]]] = {}
     for cat in catalogues:
+        by_fingerprint = index.setdefault(cat["masking"], defaultdict(list))
         for e in cat["entries"]:
-            index[(e["instructions"], e["masked_sha256"])].append({**e, "project": cat["project"]})
+            by_fingerprint[(e["instructions"], e["masked_sha256"])].append({**e, "project": cat["project"]})
     out = []
-    for module, start, end, sig in targets:
-        if len(sig) < min_instructions:
+    for module, start, end, ws in targets:
+        if len(ws) < min_instructions:
             continue
-        hits = index.get((len(sig), signature_sha256(sig)))
-        for e in hits or ():
-            out.append({"module": module, "start": f"0x{start:08x}", "end": f"0x{end:08x}",
-                        "instructions": len(sig), "masked_sha256": e["masked_sha256"],
-                        "covered": bool(covered and (module, start) in covered),
-                        "exemplar": {k: e[k] for k in ("project", "source", "licence", "module", "start", "cc")}})
+        for masking in sorted(index):
+            sig = masked_signature(list(ws), masking)
+            for e in index[masking].get((len(sig), signature_sha256(sig)), ()):
+                out.append({"module": module, "start": f"0x{start:08x}", "end": f"0x{end:08x}",
+                            "instructions": len(sig), "masked_sha256": e["masked_sha256"], "masking": masking,
+                            "covered": bool(covered and (module, start) in covered),
+                            "exemplar": {k: e[k] for k in ("project", "source", "licence", "module", "start", "cc")}})
     out.sort(key=lambda r: (r["module"], r["start"], r["exemplar"]["project"], r["exemplar"]["source"]))
     return out
 
@@ -186,6 +234,13 @@ def write_private(path: Path, obj: object, root: Path = ROOT) -> None:
 # --------------------------------------------------------------------------------------------------------------
 # commands
 
+def module_code(cache: dict, module: str, start: int, end: int) -> bytes:
+    """The retail bytes of [start, end) in `module`, read as tools/lbpmatch.py reads the module."""
+    data, seg = M.module_bytes(cache, module)
+    off = seg["file_offset"] + start - seg["start"]
+    return data[off:off + end - start]
+
+
 def export_command(args) -> int:
     import lbpproof
     require_private(args.out)
@@ -193,14 +248,9 @@ def export_command(args) -> int:
         raise SystemExit("no accepted ledger (data/accepted-ledger.jsonl): export runs in the maintainers' tree")
     proofs = [p for p in lbpproof.accepted_proofs() if not args.module or p["module"] in args.module]
     cache: dict = {}
-
-    def code_of(module: str, start: int, end: int) -> bytes:
-        data, seg = M.module_bytes(cache, module)
-        off = seg["file_offset"] + start - seg["start"]
-        return data[off:off + end - start]
-    cat = build_catalogue(proofs, code_of, licence_lookup())
+    cat = build_catalogue(proofs, lambda module, start, end: module_code(cache, module, start, end), licence_lookup())
     write_private(args.out, cat)
-    print(f"{FORMAT}: {len(cat['entries'])} fingerprints from {len(proofs)} accepted proofs -> {args.out}")
+    print(f"{FORMAT} ({MASKING}): {len(cat['entries'])} fingerprints from {len(proofs)} accepted proofs -> {args.out}")
     return 0
 
 
@@ -216,10 +266,11 @@ def lookup_command(args) -> int:
             h = M.parse_header(p)
             covered.add((h["module"], h["start"]))
     targets = []
+    cache: dict = {}
     for module in modules:
-        for start, (end, (sig, _refs)) in C.load_functions(ledger, module).items():
+        for start, (end, _analysed) in C.load_functions(ledger, module).items():
             if args.all or (module, start) not in covered:
-                targets.append((module, start, end, sig))
+                targets.append((module, start, end, C.words(module_code(cache, module, start, end))))
     rows = propose(targets, catalogues, args.min_instructions, covered)
     for r in rows:
         e = r["exemplar"]

@@ -2,12 +2,17 @@
 """Tests for the cross-title SDK fingerprint catalogue (lbpfingerprint.py). Synthetic code only, no game data."""
 from __future__ import annotations
 
+import argparse
+import contextlib
+import hashlib
+import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpclone as C  # noqa: E402
@@ -55,8 +60,19 @@ OBJECT_B = function(hi=0x0034, lo=-0x10, callee=0x0001F000)
 # A third with one changed instruction (a larger frame slot for ra).
 OBJECT_C = list(OBJECT_A)
 OBJECT_C[1] = i_type(0x2B, SP, RA, 8)
-# The same fingerprint is pinned in hst-decomp's tools/test_hstfingerprint.py: both projects mask alike.
-GOLDEN_A = (12, "103002ac21bca9384839a164bfc4369914e9697de6e5a4e58a5b5ce566f45207")
+
+# The fixture shared with hst-decomp (the same bytes at the same path there, pinned by the same digest in its
+# tools/test_hstfingerprint.py): synthetic streams and their fingerprints under every masking both projects read.
+FIXTURE = Path(__file__).resolve().parent / "testdata" / "clone-analyse-masking.json"
+FIXTURE_SHA256 = "34c917c2e392a4e0b7cc1ca80fc266f97dad57eef9e582b5dbff1fa9e9cc9b3e"
+
+
+def fixture() -> dict:
+    return json.loads(FIXTURE.read_text(encoding="ascii"))
+
+
+def stream_words(stream: dict) -> list[int]:
+    return [int(word, 16) for word, _text in stream["words"]]
 
 
 class AcceptanceTests(unittest.TestCase):
@@ -64,7 +80,8 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_relocated_copies_have_equal_fingerprints(self) -> None:
         self.assertNotEqual(code(OBJECT_A), code(OBJECT_B))
-        self.assertEqual(F.fingerprint(code(OBJECT_A)), F.fingerprint(code(OBJECT_B)))
+        for masking in F.MASKINGS:
+            self.assertEqual(F.fingerprint(code(OBJECT_A), masking), F.fingerprint(code(OBJECT_B), masking))
 
     def test_one_changed_instruction_does_not_match(self) -> None:
         self.assertEqual(F.fingerprint(code(OBJECT_A))[0], F.fingerprint(code(OBJECT_C))[0])
@@ -74,8 +91,38 @@ class AcceptanceTests(unittest.TestCase):
         sig, _refs = C.analyse(OBJECT_A)
         self.assertEqual(F.fingerprint(code(OBJECT_A)), (len(sig), F.signature_sha256(sig)))
 
-    def test_golden_fingerprint_shared_with_lbp(self) -> None:
-        self.assertEqual(F.fingerprint(code(OBJECT_A)), GOLDEN_A)
+
+class SharedFixtureTests(unittest.TestCase):
+    """Issue #58: one masking version that both projects compute alike, after hst-decomp #88 changed the masking."""
+
+    def test_fixture_is_the_file_shared_with_hst(self) -> None:
+        self.assertEqual(hashlib.sha256(FIXTURE.read_bytes()).hexdigest(), FIXTURE_SHA256)
+
+    def test_the_maskings_read_are_the_fixtures(self) -> None:
+        self.assertEqual(fixture()["maskings"], list(F.MASKINGS))
+        self.assertEqual(F.MASKING, "clone-analyse.v2")
+
+    def test_every_masking_gives_the_shared_fingerprints(self) -> None:
+        for stream in fixture()["streams"]:
+            for masking, expected in stream["fingerprints"].items():
+                with self.subTest(stream=stream["name"], masking=masking):
+                    self.assertEqual(F.fingerprint(code(stream_words(stream)), masking),
+                                     (expected["instructions"], expected["masked_sha256"]))
+
+    def test_v2_is_lbpclone_analyse(self) -> None:
+        for stream in fixture()["streams"]:
+            ws = stream_words(stream)
+            self.assertEqual(F.masked_signature(ws), C.analyse(ws)[0], stream["name"])
+
+    def test_the_masking_change_needs_its_own_version(self) -> None:
+        differ = {s["name"] for s in fixture()["streams"]
+                  if s["fingerprints"][F.MASKING_V1] != s["fingerprints"][F.MASKING]}
+        self.assertEqual(differ, {"branch-likely-on-high-half", "cop1-format-field", "ext-writes-rt", "ll-writes-rt",
+                                  "cfc1-writes-rt", "jal-writes-ra"})
+
+    def test_unknown_masking_is_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            F.masked_signature(OBJECT_A, "clone-analyse.v3")
 
 
 def images() -> dict[str, tuple[int, bytes]]:
@@ -121,7 +168,9 @@ class CatalogueTests(unittest.TestCase):
             path = Path(tmp) / "cat.json"
             path.write_text(json.dumps(cat), encoding="utf-8")
             self.assertEqual(F.read_catalogue(path), cat)
+        self.assertEqual(F.validate_catalogue({**cat, "masking": "clone-analyse.v1"})["masking"], "clone-analyse.v1")
         for broken in ({**cat, "format": "other"}, {**cat, "masking": "other-v9"},
+                       {**cat, "masking": "clone-analyse.v3"},
                        {**cat, "entries": [{**cat["entries"][0], "masked_sha256": "xyz"}]},
                        {**cat, "entries": [{k: v for k, v in cat["entries"][0].items() if k != "licence"}]}):
             with self.assertRaises(ValueError):
@@ -129,10 +178,11 @@ class CatalogueTests(unittest.TestCase):
 
     def test_lookup_proposes_the_relocated_copy_and_not_the_changed_one(self) -> None:
         cat = F.build_catalogue(PROOFS[:1], code_of, lambda path: "CC0-1.0", project="title-a")
-        targets = [("EBOOT.BIN", 0x00200000, 0x00200030, C.analyse(OBJECT_B)[0]),
-                   ("EBOOT.BIN", 0x00300000, 0x00300030, C.analyse(OBJECT_C)[0])]
+        targets = [("EBOOT.BIN", 0x00200000, 0x00200030, OBJECT_B),
+                   ("EBOOT.BIN", 0x00300000, 0x00300030, OBJECT_C)]
         rows = F.propose(targets, [cat])
         self.assertEqual([r["start"] for r in rows], ["0x00200000"])
+        self.assertEqual(rows[0]["masking"], F.MASKING)
         self.assertEqual(rows[0]["exemplar"], {"project": "title-a", "source": "src/eboot/sdk_thing_00010010.c",
                                                "licence": "CC0-1.0", "module": "EBOOT.BIN", "start": "0x00010010",
                                                "cc": "gcc171-O2"})
@@ -144,9 +194,105 @@ class CatalogueTests(unittest.TestCase):
         stub = [JR_RA, NOP]
         cat = F.build_catalogue([{**PROOFS[0], "end": "0x00010018"}],
                                 lambda m, s, e: code(stub), lambda path: "CC0-1.0")
-        targets = [("EBOOT.BIN", 0x00200000, 0x00200008, C.analyse(stub)[0])]
+        targets = [("EBOOT.BIN", 0x00200000, 0x00200008, stub)]
         self.assertEqual(F.propose(targets, [cat]), [])
         self.assertEqual(len(F.propose(targets, [cat], min_instructions=2)), 1)
+
+
+class SharedFormatTests(unittest.TestCase):
+    """The writer emits clone-analyse.v2; the reader takes v1 and v2 catalogues, each with its own masking."""
+
+    def streams(self) -> list[dict]:
+        return fixture()["streams"]
+
+    def proofs_and_image(self) -> tuple[list[dict], dict[tuple[int, int], bytes]]:
+        proofs, image, at = [], {}, 0x00100000
+        for s in self.streams():
+            ws = stream_words(s)
+            end = at + 4 * len(ws)
+            image[(at, end)] = code(ws)
+            proofs.append({"module": "EBOOT.BIN", "start": f"0x{at:08x}", "end": f"0x{end:08x}",
+                           "source": f"src/eboot/{s['name'].replace('-', '_')}_{at:08x}.c", "cc": "gcc171-O2"})
+            at = end
+        return proofs, image
+
+    def fixture_catalogue(self, masking: str) -> dict:
+        """The catalogue either project writes for the fixture's streams, its fingerprints taken from the fixture."""
+        proofs, _image = self.proofs_and_image()
+        entries = [{**s["fingerprints"][masking], "source": p["source"], "licence": "CC0-1.0", "module": "EBOOT.BIN",
+                    "start": p["start"], "cc": "gcc171-O2"} for s, p in zip(self.streams(), proofs)]
+        entries.sort(key=lambda e: (e["masked_sha256"], e["instructions"], e["source"]))
+        return {"format": F.FORMAT, "masking": masking, "project": "title-b", "entries": entries}
+
+    def test_export_writes_the_shared_v2_catalogue(self) -> None:
+        proofs, image = self.proofs_and_image()
+        cat = F.build_catalogue(proofs, lambda m, s, e: image[(s, e)], lambda path: "CC0-1.0", project="title-b")
+        self.assertEqual(cat, self.fixture_catalogue(F.MASKING))
+
+    def test_lookup_reads_v1_and_v2_catalogues_each_with_its_masking(self) -> None:
+        proofs, _image = self.proofs_and_image()
+        source = {s["name"]: p["source"] for s, p in zip(self.streams(), proofs)}
+        start = {s["name"]: f"0x{0x00400000 + 0x100 * i:08x}" for i, s in enumerate(self.streams())}
+        targets = [("EBOOT.BIN", int(start[s["name"]], 16), int(start[s["name"]], 16) + 4 * len(stream_words(s)),
+                    stream_words(s)) for s in self.streams()]
+        # every stream finds its own entry, and the two leaf callers (relocated copies) each other's too
+        expected = {(start[name], source[name]) for name in source}
+        expected |= {(start["leaf-caller"], source["leaf-caller-relocated"]),
+                     (start["leaf-caller-relocated"], source["leaf-caller"])}
+        for masking in F.MASKINGS:
+            cat = F.validate_catalogue(json.loads(json.dumps(self.fixture_catalogue(masking))))
+            rows = F.propose(targets, [cat])
+            with self.subTest(masking=masking):
+                self.assertEqual({r["masking"] for r in rows}, {masking})
+                self.assertEqual({(r["start"], r["exemplar"]["source"]) for r in rows}, expected)
+                self.assertEqual(len(rows), len(expected))
+
+    def test_a_v1_fingerprint_is_never_compared_under_v2(self) -> None:
+        v1 = self.fixture_catalogue(F.MASKING_V1)
+        mislabelled = {**v1, "masking": F.MASKING}
+        targets = [("EBOOT.BIN", 0x00400000, 0x00400000 + 4 * len(stream_words(s)), stream_words(s))
+                   for s in self.streams() if s["name"] == "cop1-format-field"]
+        self.assertEqual(len(F.propose(targets, [v1])), 1)
+        self.assertEqual(F.propose(targets, [mislabelled]), [])
+
+
+class LookupCommandTests(unittest.TestCase):
+    """`lookup` fingerprints this title's own words (not lbpclone's signature) with each catalogue's masking."""
+
+    def test_lookup_command_proposes_from_a_v1_and_a_v2_catalogue(self) -> None:
+        stream = next(s for s in fixture()["streams"] if s["name"] == "cop1-format-field")
+        ws = stream_words(stream)
+        base = 0x00010000
+        data = code([NOP] * 4 + ws)
+        start, end = base + 16, base + 16 + 4 * len(ws)
+        ledger = {"modules": [{"name": "EBOOT.BIN", "functions": [
+            {"start": start, "end": end, "boundary_status": "reviewed"}]}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            campaign, root = Path(tmp) / "campaign", Path(tmp) / "repo"
+            (campaign / "ledger").mkdir(parents=True)
+            (campaign / "ledger" / "campaign.json").write_text(json.dumps(ledger), encoding="utf-8")
+            (root / "src").mkdir(parents=True)
+            paths = []
+            for masking in F.MASKINGS:
+                fp = stream["fingerprints"][masking]
+                cat = {"format": F.FORMAT, "masking": masking, "project": f"title-{masking[-2:]}",
+                       "entries": [{**fp, "source": "src/eboot/x_00100000.c", "licence": "CC0-1.0",
+                                    "module": "EBOOT.BIN", "start": "0x00100000", "cc": "gcc171-O2"}]}
+                paths.append(Path(tmp) / f"{masking}.json")
+                paths[-1].write_text(json.dumps(cat), encoding="utf-8")
+            out = io.StringIO()
+            # CAMPAIGN is a lazy module attribute (it reads the configuration): set it in the module's namespace
+            with mock.patch.dict(F.M.__dict__, {"CAMPAIGN": campaign}), mock.patch.object(F, "ROOT", root), \
+                    mock.patch.object(F.M, "module_bytes",
+                                      lambda cache, module: (data, {"file_offset": 0, "start": base})), \
+                    contextlib.redirect_stdout(out):
+                args = argparse.Namespace(catalogues=paths, module=None, all=False,
+                                          min_instructions=F.MIN_INSTRUCTIONS, json=None)
+                self.assertEqual(F.lookup_command(args), 0)
+        proposals = [line for line in out.getvalue().splitlines() if line.startswith("PROPOSE")]
+        self.assertEqual(len(proposals), 2, out.getvalue())
+        self.assertTrue(any("title-v1" in line for line in proposals))
+        self.assertTrue(any("title-v2" in line for line in proposals))
 
 
 class LicenceTests(unittest.TestCase):

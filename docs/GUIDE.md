@@ -206,7 +206,7 @@ The catalogue is one JSON object:
 ```json
 {
  "format": "psp-decomp.sdk-fingerprints.v1",
- "masking": "clone-analyse.v1",
+ "masking": "clone-analyse.v2",
  "project": "lbp-psp-decomp",
  "entries": [
   {"instructions": 12, "masked_sha256": "<64 hex digits>", "source": "src/eboot/<name>_<addr8>.c",
@@ -219,16 +219,32 @@ The catalogue is one JSON object:
   32-bit words in the proof's claimed range; `source`, `module`, `start` and `cc` (the effective compiler profile)
   are the proof's; `licence` is the SPDX expression of the source's effective `REUSE.toml` annotation (the last one
   whose path matches, as `lbpreuse.py check` decides).
-- `masked_sha256` is the SHA-256 of the masked signature that `tools/lbpclone.py`'s `analyse` computes from the
-  retail words, each word written as four little-endian bytes, in order. The masking (`clone-analyse.v1`, identical
-  in `lbpclone.py` and hst-decomp's `hstclone.py`): a `j`/`jal` keeps only its opcode bits; a `lui` keeps its
-  upper 16 bits (opcode and register) and marks its register as holding a high half until an instruction writes that
-  register; a word with a primary opcode of 8 or more whose `rs` field names such a register (the `%lo` half: an
-  `addiu`, `ori`, load or store) keeps its upper 16 bits; every other word is kept whole (branch offsets are
-  PC-relative and stay). In-title clone families and cross-title fingerprints are therefore the same relation.
+- `masked_sha256` is the SHA-256 of the masked signature computed from the retail words, each signature word written
+  as four little-endian bytes, in order. Export writes the masking `clone-analyse.v2`, which is what
+  `tools/lbpclone.py`'s `analyse` computes (identical in hst-decomp's `hstclone.py`), so in-title clone families and
+  cross-title fingerprints are the same relation:
+  - a `j`/`jal` keeps only its opcode bits;
+  - a `lui` keeps its upper 16 bits (opcode and register) and marks its register as holding a high half;
+  - a word whose `rs` field names such a register keeps only its upper 16 bits when its immediate is the `%lo` half:
+    an ALU immediate (`addi` to `xori`), an integer or FPU load or store, `cache`, `ll`/`sc`, or a VFPU load or
+    store (`lv.s`, `lvl.q`/`lvr.q`, `lv.q`, `sv.s`, `svl.q`/`svr.q`, `sv.q`);
+  - every other word is kept whole: branch offsets (branch-likely too) are PC-relative, and in COP1, COP2, VFPU,
+    SPECIAL2 and SPECIAL3 words the `rs` field is a format or sub-opcode, not a base register;
+  - a high half ends when an instruction writes its register: an ALU immediate or integer load (`rt`), a SPECIAL or
+    SPECIAL2 instruction (`rd`), `seb`/`seh`/`wsbh`/`bitrev` (`rd`), `ext`/`ins` (`rt`), `ll`/`sc` (`rt`),
+    `mfc1`/`cfc1` (`rt`) or `jal` (`ra`); another `lui` replaces it.
+- `clone-analyse.v1` is the masking before hst-decomp #88, still read. It differs in two ways: every word with a
+  primary opcode of 8 or more whose `rs` names a high-half register keeps only its upper 16 bits, and fewer writes end
+  a high half (any SPECIAL3 instruction ends `rd`'s, of COP1 only `mfc1` ends one, and `ll`/`sc` and `jal` end none).
+  Some functions therefore have different v1 and v2 fingerprints.
+- Export writes `clone-analyse.v2`. Lookup reads `clone-analyse.v1` and `clone-analyse.v2` catalogues and
+  fingerprints this title's functions with each catalogue's own masking, so a mix of catalogues compares like with
+  like; it refuses any other `format` or `masking`. A change to either is a new version, made in both projects
+  together: `tools/testdata/clone-analyse-masking.json`, the same file in both repositories, holds synthetic
+  instruction streams with their fingerprints under every masking read, and each project's tests check those
+  fingerprints and the file's SHA-256.
 - A lookup matches on the pair (`instructions`, `masked_sha256`) and skips functions shorter than four instructions
-  (`--min-instructions`), which collide by chance. A reader refuses another `format` or `masking`; a change to
-  either is a new version, made in both projects together.
+  (`--min-instructions`), which collide by chance.
 
 The catalogue lists identities only and authorises no reuse. A proposed clone is a lead: port the named source with
 this title's addresses (for an hst-decomp source, `lbpxclone.py` does that where its tree is available), then it must

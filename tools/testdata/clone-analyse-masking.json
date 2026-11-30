@@ -1,0 +1,176 @@
+{
+ "about": [
+  "Shared test fixture of the SDK fingerprint catalogue (docs/GUIDE.md, \"SDK fingerprint catalogue\"). The same",
+  "bytes are tools/testdata/clone-analyse-masking.json in hst-decomp (read by tools/test_hstfingerprint.py) and in",
+  "lbp-psp-decomp (read by tools/test_lbpfingerprint.py); change it in both repositories together, with the",
+  "digest both tests pin. Synthetic instruction words written for the tests, no game code: each stream lists its",
+  "words (32-bit values in hex, stored little-endian, with the instruction each encodes) and its fingerprint",
+  "under every masking the two projects read."
+ ],
+ "maskings": ["clone-analyse.v1", "clone-analyse.v2"],
+ "streams": [
+  {
+   "name": "leaf-caller",
+   "about": "A leaf caller: a lui/addiu address, a jal and a branch. Same fingerprint under both maskings.",
+   "words": [
+    ["27bdfff0", "addiu sp, sp, -16"],
+    ["afbf000c", "sw ra, 12(sp)"],
+    ["3c040012", "lui a0, 0x0012"],
+    ["24843450", "addiu a0, a0, 0x3450"],
+    ["0c0226af", "jal 0x00089abc"],
+    ["00000000", "nop"],
+    ["8c450010", "lw a1, 16(v0)"],
+    ["10a00002", "beq a1, zero, +2"],
+    ["00000000", "nop"],
+    ["8fbf000c", "lw ra, 12(sp)"],
+    ["03e00008", "jr ra"],
+    ["27bd0010", "addiu sp, sp, 16"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 12, "masked_sha256": "103002ac21bca9384839a164bfc4369914e9697de6e5a4e58a5b5ce566f45207"},
+    "clone-analyse.v2": {"instructions": 12, "masked_sha256": "103002ac21bca9384839a164bfc4369914e9697de6e5a4e58a5b5ce566f45207"}
+   }
+  },
+  {
+   "name": "leaf-caller-relocated",
+   "about": "leaf-caller linked elsewhere (other lui/addiu halves and jal target): the fingerprints equal leaf-caller's.",
+   "words": [
+    ["27bdfff0", "addiu sp, sp, -16"],
+    ["afbf000c", "sw ra, 12(sp)"],
+    ["3c040034", "lui a0, 0x0034"],
+    ["2484fff0", "addiu a0, a0, -0x10"],
+    ["0c007c00", "jal 0x0001f000"],
+    ["00000000", "nop"],
+    ["8c450010", "lw a1, 16(v0)"],
+    ["10a00002", "beq a1, zero, +2"],
+    ["00000000", "nop"],
+    ["8fbf000c", "lw ra, 12(sp)"],
+    ["03e00008", "jr ra"],
+    ["27bd0010", "addiu sp, sp, 16"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 12, "masked_sha256": "103002ac21bca9384839a164bfc4369914e9697de6e5a4e58a5b5ce566f45207"},
+    "clone-analyse.v2": {"instructions": 12, "masked_sha256": "103002ac21bca9384839a164bfc4369914e9697de6e5a4e58a5b5ce566f45207"}
+   }
+  },
+  {
+   "name": "vfpu-load-low-half",
+   "about": "lv.s takes the lui's low half: masked under both.",
+   "words": [
+    ["3c040012", "lui a0, 0x0012"],
+    ["c8800040", "lv.s S000, 0x40(a0)"],
+    ["03e00008", "jr ra"],
+    ["00000000", "nop"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 4, "masked_sha256": "eb507dac0dffc0282cd767b8e1ca4106eb5831e64316b4129bffe89bc6279215"},
+    "clone-analyse.v2": {"instructions": 4, "masked_sha256": "eb507dac0dffc0282cd767b8e1ca4106eb5831e64316b4129bffe89bc6279215"}
+   }
+  },
+  {
+   "name": "seb-writes-rd",
+   "about": "seb overwrites the high half in a0 (both clear rd), so the addiu is kept whole under both.",
+   "words": [
+    ["3c040012", "lui a0, 0x0012"],
+    ["7c052420", "seb a0, a1"],
+    ["24820004", "addiu v0, a0, 4"],
+    ["03e00008", "jr ra"],
+    ["00000000", "nop"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 5, "masked_sha256": "7a22802e6f0ca93bca444c5567958c7767282175a212fe5d7965deb3011049df"},
+    "clone-analyse.v2": {"instructions": 5, "masked_sha256": "7a22802e6f0ca93bca444c5567958c7767282175a212fe5d7965deb3011049df"}
+   }
+  },
+  {
+   "name": "branch-likely-on-high-half",
+   "about": "v1 masks the low half of any opcode from 8 up whose rs holds a high half, so the beql offset; v2 keeps it.",
+   "words": [
+    ["3c040012", "lui a0, 0x0012"],
+    ["50800002", "beql a0, zero, +2"],
+    ["00000000", "nop"],
+    ["03e00008", "jr ra"],
+    ["00000000", "nop"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 5, "masked_sha256": "a27dafc691be3a15a589db295bbf1bb40f0dd7136de5f39f019f7cdfbbaca618"},
+    "clone-analyse.v2": {"instructions": 5, "masked_sha256": "3a0600c388e7066f454678d8a1330c275c79c04a8e25b45af23fe502f95e8d1c"}
+   }
+  },
+  {
+   "name": "cop1-format-field",
+   "about": "add.s has 16 (s0) in its rs field, which is the format, not a base register: v1 masks it, v2 keeps it.",
+   "words": [
+    ["3c100012", "lui s0, 0x0012"],
+    ["460e6000", "add.s f0, f12, f14"],
+    ["03e00008", "jr ra"],
+    ["00000000", "nop"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 4, "masked_sha256": "e68a0a7cd9cea4c7169a44fa7ced1292e44739d5cf300bc0489c539be913e5a1"},
+    "clone-analyse.v2": {"instructions": 4, "masked_sha256": "37e72a8d79dfecc4c04ac9b29a2fb3d03bb6b37a5200f73329a47b439fb37edf"}
+   }
+  },
+  {
+   "name": "ext-writes-rt",
+   "about": "ext overwrites t0 (rt): v2 ends the high half, v1 clears the rd field's register (a3) instead and masks the addiu.",
+   "words": [
+    ["3c080012", "lui t0, 0x0012"],
+    ["7ca83800", "ext t0, a1, 0, 8"],
+    ["25020010", "addiu v0, t0, 16"],
+    ["03e00008", "jr ra"],
+    ["00000000", "nop"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 5, "masked_sha256": "4c12710d184331ba7643abc8a42e670e1e267b2045851421260d44185b2caf90"},
+    "clone-analyse.v2": {"instructions": 5, "masked_sha256": "5291903c8f7bd382341b76c010e6d54eeb9ebffcf4ed08d1cd7bdac3c7968a28"}
+   }
+  },
+  {
+   "name": "ll-writes-rt",
+   "about": "ll overwrites a0: v2 ends the high half, v1 masks the lw.",
+   "words": [
+    ["3c040012", "lui a0, 0x0012"],
+    ["c0a40000", "ll a0, 0(a1)"],
+    ["8c820004", "lw v0, 4(a0)"],
+    ["03e00008", "jr ra"],
+    ["00000000", "nop"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 5, "masked_sha256": "2e2f9dc541e14a1a6caa7e730bbcc5b156503b505001fc14ab6cb087aa798644"},
+    "clone-analyse.v2": {"instructions": 5, "masked_sha256": "1cdf82ae97a3c103d1d4d61448a137899daf529c7f94b6ae086e42259e8937f9"}
+   }
+  },
+  {
+   "name": "cfc1-writes-rt",
+   "about": "cfc1 overwrites a0: v2 ends the high half, v1 (only mfc1) masks the ori.",
+   "words": [
+    ["3c040012", "lui a0, 0x0012"],
+    ["4444f800", "cfc1 a0, $31"],
+    ["34840003", "ori a0, a0, 3"],
+    ["03e00008", "jr ra"],
+    ["00000000", "nop"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 5, "masked_sha256": "51b59c951d875e3e3b021358f3c3574d5d009b7f51454c66263d2a956e93fd35"},
+    "clone-analyse.v2": {"instructions": 5, "masked_sha256": "f2405275a6565258b19def7945e6ace3b2d1a7c7a54229b0118ac07395d93692"}
+   }
+  },
+  {
+   "name": "jal-writes-ra",
+   "about": "jal links into ra: v2 ends the high half there, v1 masks the addiu.",
+   "words": [
+    ["3c1f0012", "lui ra, 0x0012"],
+    ["0c0226af", "jal 0x00089abc"],
+    ["00000000", "nop"],
+    ["27e20008", "addiu v0, ra, 8"],
+    ["03e00008", "jr ra"],
+    ["00000000", "nop"]
+   ],
+   "fingerprints": {
+    "clone-analyse.v1": {"instructions": 6, "masked_sha256": "9a93e2d0634452c442970cc459f41e7508ba8df9ed203da3fa6a9519e066d6e0"},
+    "clone-analyse.v2": {"instructions": 6, "masked_sha256": "65d46b3fd55500d8e475b94844d102c7b4a1f806dac12f7eced91efb70d2eafb"}
+   }
+  }
+ ]
+}
