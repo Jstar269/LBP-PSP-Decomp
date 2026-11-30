@@ -264,6 +264,32 @@ def build_key(path: Path) -> str:
     return f"{p.parent.name}__{p.stem}__{digest}"
 
 
+# Header values that reach a shell command line or a build path are checked here (as hst-decomp's hstmatch.parse_header),
+# so that no header can run a command or write outside build/: `lang` is one of the languages the compilers take,
+# `module` is a plain file name (no path separator, no shell metacharacter, not `.`/`..`), and every `extra=` token is a
+# single compiler option with no path and no shell metacharacter (it is still shell-quoted where it is used).
+LANGS = ("c", "c99", "c++")
+MODULE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*")
+EXTRA_FLAG = re.compile(r"-[A-Za-z0-9][A-Za-z0-9_+=,.:-]*")
+
+
+def extra_flags(value: str, path: Path | str = "") -> list[str]:
+    """The `extra=` header value as a list of compiler options; ValueError for anything that is not one."""
+    try:
+        tokens = shlex.split(value)
+    except ValueError as e:
+        raise ValueError(f"{path}: bad extra= value {value!r} ({e})") from None
+    for t in tokens:
+        if not EXTRA_FLAG.fullmatch(t):
+            raise ValueError(f"{path}: extra= token {t!r} is not a plain compiler option")
+    return tokens
+
+
+def extra_args(h: dict) -> str:
+    """The header's `extra=` options for a shell command line, each one quoted."""
+    return " ".join(shlex.quote(t) for t in extra_flags(h.get("extra", "")))
+
+
 def parse_header(path: Path) -> dict:
     m = HEADER.search(path.read_text(encoding="utf-8", errors="replace")[:2000])
     if not m:
@@ -273,9 +299,15 @@ def parse_header(path: Path) -> dict:
     for key in ("module", "start", "end", "symbol"):
         if key not in fields:
             raise ValueError(f"{path}: header lacks {key}")
+    if not MODULE_NAME.fullmatch(fields["module"]):
+        raise ValueError(f"{path}: module={fields['module']!r} is not a module file name")
     fields["start"] = int(fields["start"], 16)
     fields["end"] = int(fields["end"], 16)
     fields.setdefault("lang", "c++" if path.suffix == ".cpp" else "c99")
+    if fields["lang"] not in LANGS:
+        raise ValueError(f"{path}: lang={fields['lang']!r} is not one of {', '.join(LANGS)}")
+    if "extra" in fields:
+        extra_flags(fields["extra"], path)
     if "helpers" in fields:
         fields["helpers"] = parse_helpers(fields["helpers"], fields, path)
     return fields
@@ -756,7 +788,7 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
     cmds = []
     native = None
     for p, h, out in jobs:
-        extra = h.get("extra", "")
+        extra = extra_args(h)
         log = shlex.quote(to_wsl(out / 'compile.log'))
         obj = shlex.quote(to_wsl(out / 'obj.o'))
         cc = h.get("cc", PRIMARY_PROFILE)
@@ -774,7 +806,7 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
             # SN Systems SNC (pspsnc.exe, a Windows program): compiled natively here, before the WSL batch
             snc = snc_exe()
             sflags = (args.flags if args.flags is not None else SNC_PROFILES[cc]).split()
-            r = subprocess.run([str(snc), "-c", *sflags, *shlex.split(extra), f"-I{ROOT / 'include'}",
+            r = subprocess.run([str(snc), "-c", *sflags, *extra_flags(h.get("extra", "")), f"-I{ROOT / 'include'}",
                                 "-o", str(out / "obj.o"), p.name], cwd=str(p.parent), capture_output=True, text=True)
             (out / "compile.log").write_text(r.stdout + r.stderr, encoding="utf-8")
             continue
@@ -782,7 +814,7 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
             raise SystemExit(f"{p}: unknown compiler profile cc={cc}")
         native = native_dir()
         cmds.append(f"cd {shlex.quote(to_wsl(p.parent))} && MWCIncludes={shlex.quote(to_wsl(ROOT / 'include'))} "
-                    f"$N/wibo $N/builds/{PROFILE['build']}/mwccpsp.exe {flags} -lang {h['lang']} {extra} "
+                    f"$N/wibo $N/builds/{PROFILE['build']}/mwccpsp.exe {flags} -lang {shlex.quote(h['lang'])} {extra} "
                     f"-o {obj} {shlex.quote(p.name)} > {log} 2>&1")
     jobfile = ROOT / "build" / f"compile.{os.getpid()}.jobs"
     jobfile.write_text("\n".join(cmds) + "\n", encoding="utf-8", newline="\n")
@@ -885,15 +917,17 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
         expected_sections[p] = [sec for sec in PLACED_WITH_CONTENTS if sec in sections and sections[sec][5]
                                 and sec.strip(".") in h]
         pspdev = pspdev_bin()
-        extract = "".join(f" && {pspdev}/psp-objcopy -O binary -j {sec} {to_wsl(out / 'linked.elf')} "
-                          f"{to_wsl(out / (sec.strip('.') + '.bin'))}" for sec in expected_sections[p])
-        extract += "".join(f" && {pspdev}/psp-objcopy -O binary -j {shlex.quote(sec)} {to_wsl(out / 'linked.elf')} "
-                           f"{to_wsl(out / f'linkonce{k}.bin')}" for k, (sec, _a) in enumerate(linkonce_expected[p]))
+        # every path on the link lines is quoted: the build directory's name carries the source's folder and stem
+        q = lambda path: shlex.quote(to_wsl(path))  # noqa: E731
+        extract = "".join(f" && {pspdev}/psp-objcopy -O binary -j {sec} {q(out / 'linked.elf')} "
+                          f"{q(out / (sec.strip('.') + '.bin'))}" for sec in expected_sections[p])
+        extract += "".join(f" && {pspdev}/psp-objcopy -O binary -j {shlex.quote(sec)} {q(out / 'linked.elf')} "
+                           f"{q(out / f'linkonce{k}.bin')}" for k, (sec, _a) in enumerate(linkonce_expected[p]))
         # helpers= sources: each function's bytes are read from its own linked section (step 3)
         text_cmd = "" if p in fn_placement else \
-            f" && {pspdev}/psp-objcopy -O binary -j .text {to_wsl(out / 'linked.elf')} {to_wsl(out / 'text.bin')}"
-        link.append(f"{pspdev}/psp-ld -EL -e 0x{h['start']:08x} {' '.join(placed)} -o {to_wsl(out / 'linked.elf')} "
-                    f"{to_wsl(link_obj)} {to_wsl(out / 'syms.ld')} > {to_wsl(out / 'link.log')} 2>&1"
+            f" && {pspdev}/psp-objcopy -O binary -j .text {q(out / 'linked.elf')} {q(out / 'text.bin')}"
+        link.append(f"{pspdev}/psp-ld -EL -e 0x{h['start']:08x} {' '.join(placed)} -o {q(out / 'linked.elf')} "
+                    f"{q(link_obj)} {q(out / 'syms.ld')} > {q(out / 'link.log')} 2>&1"
                     + text_cmd + extract)
     if link:
         run_wsl(link, "link")

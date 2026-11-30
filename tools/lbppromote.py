@@ -304,7 +304,7 @@ class Run:
                 native = M.native_dir()
                 cmds.append(f"cd {q(P.to_wsl(c.path.parent))} && MWCIncludes={q(P.to_wsl(include))} {native}/wibo "
                             f"{native}/builds/{prof['build']}/mwccpsp.exe {prof['flags']} {prof['lang_option']} "
-                            f"{c.header['lang']} -o {q(P.to_wsl(obj))} {q(c.path.name)} > {q(P.to_wsl(log))} 2>&1")
+                            f"{q(c.header['lang'])} -o {q(P.to_wsl(obj))} {q(c.path.name)} > {q(P.to_wsl(log))} 2>&1")
             elif prof["compiler"] == "psp-gcc":
                 lang = "-x c++" if c.header["lang"] == "c++" else "-x c"
                 home = P.kit_home(prof["kit"])
