@@ -15,8 +15,9 @@ uses; they are not ported.)
 
     python tools/test_lbppromote.py [-v] [-k PATTERN]
 
-The sandbox tests need lbp-config.json (toolchain, campaign) and WSL; they are skipped without them. The UnitChecks
-need neither. Takes several minutes (each case hashes the toolchain and most compile).
+The sandbox tests need lbp-config.json (toolchain, campaign), WSL and the maintainer-only files a public checkout lacks
+(SANDBOX_FILES); they are skipped, with the reason, without them. The UnitChecks need none of these. Takes several
+minutes (each case hashes the toolchain and most compile).
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REAL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REAL / "tools"))
@@ -46,7 +48,14 @@ LINKONCE = "src/eboot/map_insert_08805418.cpp"      # a .gnu.linkonce.b object p
 SEEDED = (G171, SNC, ROD, BSS, STATIC, NOCC, LINKONCE)
 NEW = "src/eboot/FUN_08804f1c.c"                    # genuine, not seeded (the function before G171): promoted by controls
 NEW_BIG = "src/eboot/FUN_08b15b58.c"                # genuine SNC source, not seeded
+THUNK_D1 = "src/eboot/obj_dtor_thunk_0886c11c.cpp"     # GCC 4.0.4x C++, -Wa,-g: thunk + D1 in .gnu.linkonce.t
+THUNK_D0 = "src/eboot/obj_deldtor_thunk_0886c1b8.cpp"  # the same file's thunk + deleting destructor (D0)
 ALT_PRIMARY = "gcc404xi-Os"                         # a profile that also matches NOCC (and is not in the sandbox lock)
+# Every file of this checkout that the sandbox copies. A public checkout lacks some of them: the lane tool
+# (tools/lbppublish.py PRIVATE_PATHS) and the seeds whose origin class the publish step holds back (EXCLUDED_CLASSES:
+# the Sony psp-gcc 1.7.1 and SNC sources). Without them the sandbox classes skip and name the missing files.
+SANDBOX_FILES = (*(f"tools/{f}" for f in TOOL_FILES), "data/modules.json", *SEEDED, NEW, NEW_BIG, THUNK_D1, THUNK_D0)
+NO_TOOLCHAIN = "no configured toolchain/campaign (lbp-config.json) or no WSL"
 
 
 def _rmtree(path: Path) -> None:
@@ -142,12 +151,17 @@ def minimal_campaign(dest: Path) -> None:
 
 BASE: Path | None = None
 WORK: Path | None = None
+SKIP_REASON = NO_TOOLCHAIN       # why the sandbox classes skip when BASE is None
 
 
 def setUpModule() -> None:
-    global BASE, WORK
+    global BASE, WORK, SKIP_REASON
     if not have_toolchain():
         return       # the sandbox classes skip themselves; UnitChecks still run
+    missing = [rel for rel in SANDBOX_FILES if not (REAL / rel).is_file()]
+    if missing:      # a public checkout with the compilers configured: the maintainer-only files are not published
+        SKIP_REASON = f"this checkout lacks {len(missing)} file(s) the sandbox copies: {', '.join(missing)}"
+        return
     WORK = Path(tempfile.mkdtemp(prefix="lbppromote-test-"))
     BASE = WORK / "base"
     (BASE / "tools").mkdir(parents=True)
@@ -189,7 +203,7 @@ def tearDownModule() -> None:
 class GateCase(unittest.TestCase):
     def setUp(self) -> None:
         if BASE is None:
-            self.skipTest("no configured toolchain/campaign (lbp-config.json) or no WSL")
+            self.skipTest(SKIP_REASON)
         self.dir = WORK / self.id().split(".")[-1]
         shutil.copytree(BASE, self.dir)
         self.sb = Sandbox(self.dir)
@@ -489,10 +503,6 @@ class SourceMutations(GateCase):
                            "names and types await human review. Original inline VFPU asm: test. */\n"
                            'void FUN_08804f1c(void) { __asm__ volatile ("vzero.s S000"); }\n')
         self.assertCandidateRefused(self.sb.promote(rel), rel, "gate")
-
-
-THUNK_D1 = "src/eboot/obj_dtor_thunk_0886c11c.cpp"     # GCC 4.0.4x C++, -Wa,-g: thunk + D1 in .gnu.linkonce.t
-THUNK_D0 = "src/eboot/obj_deldtor_thunk_0886c1b8.cpp"  # the same file's thunk + deleting destructor (D0)
 
 
 class ThunkPlacement(GateCase):
@@ -939,6 +949,27 @@ class UnitChecks(unittest.TestCase):
     def test_layout_follows_alignment(self) -> None:
         secs = [P.Section(1, ".text", 1, 6, 0, 0, 10, 0, 0, 4), P.Section(2, ".gnu.linkonce.t._Z1fv", 1, 6, 0, 0, 8, 0, 0, 8)]
         self.assertEqual([a for _s, a in P.Elf.layout(secs, 0x100)], [0x100, 0x110])
+
+    def test_a_public_checkout_skips_the_sandbox(self) -> None:
+        # a public checkout with the compilers configured has the published files only: setUpModule must leave the
+        # sandbox classes to skip and name the maintainer-only files (tools/lbplane.py), not fail copying them
+        import lbppublish
+        private = [rel for rel in SANDBOX_FILES if lbppublish.matches(rel, lbppublish.PRIVATE_PATHS)]
+        self.assertIn("tools/lbplane.py", private)
+        mod = sys.modules[__name__]
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for rel in SANDBOX_FILES:
+                if rel not in private:
+                    (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (root / rel).write_text("", encoding="utf-8")
+            with mock.patch.multiple(mod, REAL=root, have_toolchain=lambda: True, BASE=None, WORK=None,
+                                     SKIP_REASON=NO_TOOLCHAIN):
+                setUpModule()
+                self.assertIsNone(mod.BASE)
+                self.assertIsNone(mod.WORK)
+                self.assertEqual(mod.SKIP_REASON,
+                                 f"this checkout lacks {len(private)} file(s) the sandbox copies: {', '.join(private)}")
 
 
 if __name__ == "__main__":
