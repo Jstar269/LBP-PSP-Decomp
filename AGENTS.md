@@ -29,11 +29,12 @@ decomp; this file says which document to read for which task and lists the rules
 
 - This repository is generated from the maintainers' tree by `tools/lbppublic.py sync`, which replaces the files
   here, so an accepted pull request is applied there first (CONTRIBUTING.md).
-- Only the maintainers' publish step pushes to the public repository, after every check it runs has passed; the
-  maintainer's own agents run it without asking for a publish after a verified harvest or of a change to instruction
-  and documentation files, and may push branches to the maintainers' private backup remote without asking. Lane
-  agents never push, and a contributor's agent pushes only to its own fork for a pull request. Nobody force-pushes,
-  rewrites published history, tags or releases.
+- Only the maintainers' publish step pushes to the public repository, after every check it runs has passed. The
+  maintainer's own agents may, without asking, land a pull request in the maintainers' tree once they have
+  re-verified it, run `tools/lbppromote.py migrate-toolchain`, run the publish step for any verified update (a
+  harvest, a toolchain migration, a tool change, instruction or documentation files) and push branches to the
+  maintainers' private backup remote. Lane agents never push, and a contributor's agent pushes only to its own fork
+  for a pull request. Nobody force-pushes, rewrites published history, tags or releases.
 
 ## Matching rules
 
@@ -80,5 +81,9 @@ decomp; this file says which document to read for which task and lists the rules
 - **Relocatable.** Name every address through a symbol (`FUN_`/`DAT_` address names, or a line appended to
   `symbols/<module>.txt`), never through a numeric constant cast to a pointer.
 - **Never edit the verdict.** Do not edit `tools/` as part of a matching change; `symbols/` is append-only.
+- **Toolchain changes.** A change to anything the toolchain lock hashes (a compiler, kit or profile, `include/`, the
+  comparison code in `tools/`) is finished only when `tools/lbppromote.py migrate-toolchain` has reverified every
+  accepted proof the change can affect and written the lock; if any proof fails, the change is wrong, not the proof.
+  Add synthetic, game-free tests.
 - **Never lower a figure.** The 100% definition in `docs/COMPLETION.md` is fixed at its strictest.
 - **Shared resources.** `--parallel 4` at most for `lbpmatch.py` on a shared machine.
