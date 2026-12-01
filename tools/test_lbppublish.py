@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -296,6 +297,33 @@ class PublishTests(unittest.TestCase):
                 (tree / "docs" / "notes.md").write_text(f"notes\n{text}\n", encoding="utf-8")
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(P.audit(tree), want)
+
+    def test_audit_refuses_the_name_of_a_private_repository(self) -> None:
+        # the maintainers' repositories are not public: their names and addresses never go into the public tree
+        name = "LBP-PSP-Decomp-" + "Private"           # spelt apart: this file is published too
+        for text, want in ((f"see github.com/Jstar269/{name}/pull/2", 1),
+                           (f"the backup {name}", 1), ("HST-Decomp-" + "Private#1", 1),
+                           ("https://github.com/Jstar269/LBP-PSP-Decomp", 0),
+                           ("the maintainers' repository (not public)", 0)):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                tree = Path(tmp)
+                (tree / "ORIGINS.json").write_text("{}\n", encoding="utf-8")
+                (tree / "tools").mkdir()
+                (tree / "tools" / "x.py").write_text(f'"""{text}"""\n', encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(P.audit(tree), want)
+
+    def test_no_published_file_names_a_private_repository(self) -> None:
+        # every tracked file the policy publishes, this one and the audit's own included (the audit skips those two,
+        # so the name is spelt apart in both): the build copies them as they are
+        private = re.compile("(?i)decomp-" + "private")
+        published = [p for p in P.git_lines("ls-files")
+                     if not (P.matches(p, P.PRIVATE_PATHS) or P.matches(p, P.DISC_DERIVED))]
+        self.assertIn("tools/test_lbppublish.py", published)
+        self.assertGreater(len(published), 100)
+        found = [p for p in published if (P.ROOT / p).is_file()
+                 and private.search((P.ROOT / p).read_text(encoding="utf-8", errors="replace"))]
+        self.assertEqual(found, [])
 
     def test_public_check_refuses_maintainer_only_files(self) -> None:
         # `lbppublic.py sync` stages the whole public work tree (`git add -A`), untracked files included, and `check`

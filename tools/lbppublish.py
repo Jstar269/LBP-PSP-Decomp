@@ -43,7 +43,8 @@ the code bytes of the public scope that published sources produce in that identi
 counts); the data bytes they produce and their share of the whole image are given beside it. T3 is not measured. The same scope and ledger rules give the function counts: public_scope_functions = the functions
 of the public scope, public_t1_functions = those of them with an accepted proof of a published source (counts only).
 
---audit scans a built tree for: machine or private paths and user names, and any user's home directory; key-like
+--audit scans a built tree for: machine or private paths and user names, the names of the maintainers' private
+repositories, and any user's home directory; key-like
 material and GitHub, OpenAI and AWS tokens; source files whose
 class is not publishable or that ORIGINS.json does not list; files the policy excludes. It also counts, without
 refusing, decompiler-style text (Ghidra typedefs in mechanical translations), disassembly-like lines in docs, and the
@@ -96,13 +97,15 @@ PUBLIC_FILES = {"docs/public/README.md": "README.md", "docs/public/AGENTS.md": "
 MANIFEST = "ORIGINS.json"
 FIGURES = "data/public-figures.json"
 RUN_DATE = re.compile(r"\d{8}T\d{6}Z")      # a proof's run id starts with its UTC time (tools/lbpproof.py)
-# machine paths of the maintainers' PCs and user names; the public repository URLs of the owner's projects
+# machine paths of the maintainers' PCs and user names, and the names of the private repositories (a project name, then
+# `-decomp-`, then `private`, spelt apart here so that this file names none: the maintainers' repositories are not
+# public); the public repository URLs of the owner's projects
 # (github.com/Jstar269/..., the bytematch.dev page of the same name), the public copyright line ("Jstar269 and
 # contributors", as hst-decomp) and the maintainer's public handle in .recomp.json ("name": "Jstar269") are allowed
 PRIVATE_TEXT = re.compile(r"(?i)[a-z]:[\\/]+(?:nk\b|users[\\/]+jstar|psvitabackup|pspzip|all_psp_games)|"
                           r"/mnt/[a-z]/(?:nk\b|users/jstar)|home[\\/]+jstar\b|"
                           r"(?<!github\.com/)(?<!bytematch\.dev/)(?<!\x22name\x22: \x22)\bjstar(?:269)?\b(?! and contributors)|"
-                          r"psp-content-universal|nakagawa-recomp-history-private|"
+                          r"psp-content-universal|nakagawa-recomp-history-private|decomp-privat[e]\b|"
                           r"\bprivate[\\/]+(?:hst-|lbp-|compilers|campaign-builds|regression|worktrees)")
 # Any user's home directory and bare tokens, as hst-decomp's publish scan refuses them (tools/hstpublish.py PRIVATE_PATH
 # and PRIVATE_TOKEN): a contributor's or a second machine's path is as private as the maintainers' own. Windows profiles

@@ -42,7 +42,8 @@ the definition from the start, and the scope never shrinks.
 ## Tiers (how progress is reported)
 
 The headline figure is **strict**: bytes passing all seven gates over all in-scope bytes. Because the gates and the
-scope are fixed, it can only rise. The tiers below explain where the remaining work is; each is a share of the same
+scope are fixed, it can only rise; a published figure goes down only through a recorded correction of a measurement
+error ([Corrections](#corrections)). The tiers below explain where the remaining work is; each is a share of the same
 denominator.
 
 | Tier | A byte is in this tier when |
@@ -87,6 +88,35 @@ the record, `docs/milestones.json`, where the first date a milestone reached 100
 
 Nakagawa Recomp covers what this source cannot yet: its runtime is the platform layer and its recompiled code fills
 unmatched functions in hybrid builds. Game-derived code never moves into Nakagawa Recomp.
+
+## Corrections
+
+The definition above is never changed to lower a figure, but a tool can measure it wrongly, for example by leaving out
+of a denominator bytes that this page counts. The honest figure is then lower than the published one. It is published
+only as a recorded correction:
+
+- the maintainer approves the correction (usually on the pull request that fixes the measurement);
+- an entry is appended to [`data/figure-corrections.json`](../data/figure-corrections.json) with the number of the
+  maintainers' pull request (`pr`), the `reason`, who approved it (`approved_by`) and when (`approved_on`), and every
+  figure it lowers: the figure file, the figure's key as the publish step names it, the published value (`old`) and
+  the corrected value (`new`, or null for a figure that no longer has a value);
+- the publish step (`tools/lbppublic.py sync`) compares every figure of `data/public-figures.json`, `progress.json`,
+  `docs/milestones.json` and `docs/objdiff-report.json` with the published one. The entries that are not published
+  yet must match exactly the figures that go down, with those values; any other drop, and any recorded figure that
+  does not go down to its recorded value, refuses the publish. Published entries are never changed or removed, and no
+  option skips the check;
+- the list below names every correction, so the note is published with the lower figure.
+
+A function that disappears from the objdiff report is never a correction. Neither is a drop caused by missing inputs
+or lost sources (a whole-module build that is no longer current, for example): those are fixed, not recorded.
+
+The recorded corrections (generated from `data/figure-corrections.json`; do not edit by hand):
+
+<!-- lbpprogress:begin corrections -->
+
+No correction has been recorded.
+
+<!-- lbpprogress:end -->
 
 ## What 100% cannot mean
 

@@ -11,7 +11,9 @@ adds or changes:
   place           a path that is never versioned: build/, try/, keys/, inputs/, campaign/, Ghidra projects and caches, lbp-config.json,
                   the disc-derived files tools/lbppublish.py keeps private (DISC_DERIVED); also a change to the
                   published function boundary list (FUNCTION_LISTS: the maintainers decide boundaries) or the
-                  translation-unit map (UNIT_MAPS, tools/lbptu.py); an SDK fingerprint catalogue
+                  translation-unit map (UNIT_MAPS, tools/lbptu.py), or a change to or the deletion of the record
+                  of figure corrections (data/figure-corrections.json: only the maintainer approves a correction and
+                  appends it, docs/COMPLETION.md "Corrections"); an SDK fingerprint catalogue
                   (sdk-fingerprints-*.json, tools/lbpfingerprint.py); and any path the base branch's .gitignore
                   rules keep out (added by force: maintainer-only notes, other modules' function lists, ...)
   catalogue       a JSON file that holds such a catalogue under another name: fingerprints derive from retail code
@@ -51,6 +53,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpgate
 import lbplint
+import lbppublic
 import lbppublish
 
 MATCH = "LBPMATCH"
@@ -234,6 +237,8 @@ def check(repo: Path, base: str) -> list[str]:
             refusals.append(f"symbols  {path}: deleted (the symbol maps are append only)")
         elif path in lbppublish.FUNCTION_LISTS or path in lbppublish.UNIT_MAPS:
             refusals.append(f"place    {path}: deleted (the maintainers' list)")
+        elif path == lbppublic.CORRECTIONS:
+            refusals.append(f"place    {path}: deleted (the record of figure corrections is append only)")
     changed = changed_files(repo, base)
     ignored = ignored_paths(repo, base, [path for _, path in changed])
     for status, path in changed:
@@ -250,6 +255,10 @@ def check(repo: Path, base: str) -> list[str]:
         if path in lbppublish.FUNCTION_LISTS:
             refusals.append(f"place    {path}: the function boundary list is the maintainers' (a list you make "
                             "from your own disc stays local)")
+            continue
+        if path == lbppublic.CORRECTIONS and status != "A":     # "A": the change that introduces the record
+            refusals.append(f"place    {path}: only the maintainer records a figure correction (docs/COMPLETION.md, "
+                            "\"Corrections\")")
             continue
         if path in lbppublish.UNIT_MAPS:
             refusals.append(f"place    {path}: the translation-unit map is the maintainers' (tools/lbptu.py makes it "

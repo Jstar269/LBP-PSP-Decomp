@@ -25,7 +25,11 @@ TIERS, each a share of the strict scope (hst-decomp's tools/hstprogress.py repor
   T4  = STRICT: T3 and the source is reviewed (gate 7). 0: no review is recorded yet. Nothing is estimated
 
 progress.json is the strict figure as a shields.io endpoint badge, in hst-decomp's format. The ladder block is
-`<!-- lbpprogress:begin tiers -->` ... `<!-- lbpprogress:end -->` in docs/COMPLETION.md; do not edit it by hand.
+`<!-- lbpprogress:begin tiers -->` ... `<!-- lbpprogress:end -->` in docs/COMPLETION.md; do not edit it by hand. The
+same page's block `corrections` lists every figure correction recorded in data/figure-corrections.json (the only way
+tools/lbppublic.py publishes a lower figure; docs/COMPLETION.md, "Corrections"), so the note is published with the
+lower figure: --write renders it from the tree's record, --check and tools/lbppublish.py --audit check it, and a
+malformed record stops both.
 
 --check also checks the published figures against the ledger they come from: in a public tree that is
 data/public-functions.txt (one row per function of the public scope, from the accepted ledger; tools/lbpreport.py
@@ -106,8 +110,43 @@ def render_badge(lad: dict) -> str:
     return json.dumps(badge(lad), indent=1) + "\n"
 
 
-def render_blocks(lad: dict) -> dict[str, str]:
-    """{block name: text} for docs/COMPLETION.md, a pure function of the ladder."""
+def corrections(tree: Path) -> list[dict]:
+    """The figure corrections a tree records (data/figure-corrections.json, read and checked by
+    lbppublic.parse_corrections; none without the file). A malformed record raises ValueError."""
+    import lbppublic
+    path = tree / lbppublic.CORRECTIONS
+    try:
+        return lbppublic.parse_corrections(path.read_text(encoding="utf-8") if path.is_file() else None)
+    except ValueError as exc:
+        raise ValueError(f"{lbppublic.CORRECTIONS}: {exc}") from None
+
+
+def render_corrections(entries) -> str:
+    """The docs/COMPLETION.md list of every recorded correction, in the order recorded. Text only, with no link: the
+    pull request lives in the maintainers' repository, which public readers cannot open."""
+    if not entries:
+        return "No correction has been recorded."
+
+    def value(v, exact: bool = False) -> str:
+        if v is None:
+            return "no value"
+        return f"{int(v):,}" if float(v).is_integer() else repr(float(v)) if exact else f"{v:.6g}"
+
+    def change(old, new) -> str:
+        """`from OLD to NEW`, with every digit when six significant digits would show the two values as equal."""
+        exact = value(old) == value(new)
+        return f"from {value(old, exact)} to {value(new, exact)}"
+    items = []
+    for e in entries:
+        lowered = "; ".join(f"`{f['file']}` `{f['figure']}` {change(f['old'], f['new'])}" for f in e["figures"])
+        items.append(f"- Pull request {e['pr']} of the maintainers' repository (not public), approved by "
+                     f"{e['approved_by']} on {e['approved_on']}: {e['reason'].strip().rstrip('.')}. Lowered: {lowered}.")
+    return "\n".join(items)
+
+
+def render_blocks(lad: dict, fixes=()) -> dict[str, str]:
+    """{block name: text} for docs/COMPLETION.md, a pure function of the ladder and `fixes`, the recorded figure
+    corrections (corrections())."""
     def cell(n: int) -> str:
         if n in (2, 3) and not lad[f"t{n}_measured"]:
             return "not measured"
@@ -123,7 +162,7 @@ def render_blocks(lad: dict) -> dict[str, str]:
         "of every module `data/modules.json` lists. T1 counts published sources only, so Sony SDK code matched in the "
         "maintainer's tree is not in it. A tier that is not measured counts 0. "
         f"[`progress.json`](../progress.json) is the strict figure as a badge."])
-    return {"tiers": tiers}
+    return {"tiers": tiers, "corrections": render_corrections(fixes)}
 
 
 def fill_blocks(text: str, blocks: dict[str, str]) -> str:
@@ -131,8 +170,8 @@ def fill_blocks(text: str, blocks: dict[str, str]) -> str:
                                "\n\n<!-- lbpprogress:end -->", text)
 
 
-def block_differences(text: str, lad: dict, rel: str = COMPLETION_REL) -> list[str]:
-    want = render_blocks(lad)
+def block_differences(text: str, lad: dict, rel: str = COMPLETION_REL, fixes=()) -> list[str]:
+    want = render_blocks(lad, fixes)
     have = {m.group(1): m.group(2) for m in BLOCK.finditer(text)}
     return [f"{rel}: block {name} " + ("is missing" if name not in have else "differs from the figures")
             for name in want if have.get(name) != want[name]]
@@ -215,15 +254,20 @@ def tree_ladder(tree: Path) -> dict:
 
 
 def write_tree(tree: Path) -> list[str]:
-    """Write progress.json and fill the ladder block of docs/COMPLETION.md (when it has one); the paths written."""
+    """Write progress.json and fill the ladder and corrections blocks of docs/COMPLETION.md (when it has them); the
+    paths written. A malformed correction record stops it."""
     lad = tree_ladder(tree)
+    try:
+        fixes = corrections(tree)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
     written = []
     (tree / BADGE_REL).write_text(render_badge(lad), encoding="utf-8", newline="\n")
     written.append(BADGE_REL)
     completion = tree / COMPLETION_REL
     if completion.is_file():
         text = completion.read_text(encoding="utf-8")
-        new = fill_blocks(text, render_blocks(lad))
+        new = fill_blocks(text, render_blocks(lad, fixes))
         if new != text:
             completion.write_text(new, encoding="utf-8", newline="\n")
             written.append(COMPLETION_REL)
@@ -242,6 +286,10 @@ def tree_problems(tree: Path, require: bool = False) -> list[str]:
         lad = tree_ladder(tree)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return [f"{BADGE_REL}: the ladder cannot be computed from the figures ({exc})"]
+    try:
+        fixes = corrections(tree)
+    except ValueError as exc:
+        return [str(exc)]
     out = []
     if not have_badge:
         out.append(f"{BADGE_REL} is missing")
@@ -250,7 +298,7 @@ def tree_problems(tree: Path, require: bool = False) -> list[str]:
                    f"{json.loads((tree / BADGE_REL).read_text(encoding='utf-8')).get('message')!r}, the figures "
                    f"{badge(lad)['message']!r}")
     if completion.is_file():
-        out += block_differences(completion.read_text(encoding="utf-8"), lad)
+        out += block_differences(completion.read_text(encoding="utf-8"), lad, fixes=fixes)
     elif require:
         out.append(f"{COMPLETION_REL} is missing")
     return out

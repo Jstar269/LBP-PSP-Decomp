@@ -1,0 +1,693 @@
+#!/usr/bin/env python3
+"""Tests for the publish step's never-lower guard and its recorded corrections (lbppublic.py) and the corrections block
+of docs/COMPLETION.md (lbpprogress.py). No WSL, no retail bytes: every figure and document here is made up."""
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lbpmilestones as MS  # noqa: E402
+import lbpprogress as G  # noqa: E402
+import lbppublic as L  # noqa: E402
+import lbppublish as P  # noqa: E402
+import lbpreport as R  # noqa: E402
+import test_lbpprogress as TP  # noqa: E402
+
+FIGS = "data/public-figures.json"
+BADGE = "progress.json"
+REC = "docs/milestones.json"
+OBJ = "docs/objdiff-report.json"
+FIX = "data/figure-corrections.json"            # lbppublic.CORRECTIONS, spelt out so the record's place is tested too
+SCHEMA = "lbp-decomp.figure-corrections.v1"
+
+# the public scope's functions: (start, size, matched bytes, source, name)
+ROWS = [(0x1000, 0x40, 0x40, "src/eboot/a_00001000.c", "do_a"), (0x1040, 0x40, 0, None, None),
+        (0x1080, 0x40, 0x40, "src/eboot/b_00001080.c", "FUN_00001080"), (0x2000, 0x100, 0, None, None)]
+C_1040 = (0x1040, 0x40, 0x40, "src/eboot/c_00001040.c", "FUN_00001040")      # 0x1040 once it is matched
+T2 = {"public_t2_bytes": 0x80, "public_t2_percent": 28.571, "public_t2_data_bytes": 8, "image_bytes": 0x10000,
+      "image_identical": True, "image_t2_bytes": 0x88, "image_t2_percent": 0.208, "method": "synthetic"}
+
+
+def module_figures(rows=ROWS, t2=None, **over) -> dict:
+    """data/public-figures.json for one module, consistent with `rows`."""
+    scope, done = sum(r[1] for r in rows), sum(r[2] for r in rows)
+    fig = {"code_bytes": 0x1D0, "code_bytes_by_region_class": {"game": 0x1C0, "sony-sdk": 0x10},
+           "ledger_date": "2026-11-20", "public_scope_bytes": scope, "public_scope_functions": len(rows),
+           "public_t1_bytes": done, "public_t1_functions": sum(1 for r in rows if r[3]),
+           "public_t1_percent": R.pct(done, scope), "strict_scope_bytes": 0x1D0,
+           "t2": t2 if t2 is not None else "not measured (no whole-module build report: python tools/lbpbuild.py)",
+           "t3": "not measured"}
+    fig.update(over)
+    return {"EBOOT.BIN": fig}
+
+
+def report(rows=ROWS, tus=None) -> dict:
+    return R.build_report(module_figures(rows), {"EBOOT.BIN": sorted(rows)}, {"EBOOT.BIN": tus} if tus else None)
+
+
+def badge(strict: float = 0.0, t1: float = 15.2) -> dict:
+    return {"schemaVersion": 1, "label": "strict match", "message": f"{strict:.1f}% (tier 1: {t1:.1f}%)",
+            "color": "red"}
+
+
+def record(game: float | None = 22.1, rebuild: float | None = None, reached: str | None = None) -> dict:
+    """docs/milestones.json with two milestones; psp-rebuild is reached on `reached` (regressed below 100%)."""
+    def row(mid, progress, when=None):
+        return {"id": mid, "title": mid, "progress": progress, "detail": "synthetic", "reached": when,
+                "regressed": bool(when) and (progress is None or progress < 100.0)}
+    return {"schema": "lbp-decomp.milestone-record.v1", "generated": "2026-11-20",
+            "milestones": [row("game-code", game), row("psp-rebuild", rebuild, reached)]}
+
+
+def published(**docs) -> dict[str, str]:
+    """{path: text} of the four figure files; keyword arguments (figs, badge, record, report) replace one."""
+    out = {FIGS: module_figures(), BADGE: badge(), REC: record(), OBJ: report()}
+    for key, path in (("figs", FIGS), ("badge", BADGE), ("record", REC), ("report", OBJ)):
+        if key in docs:
+            out[path] = docs[key]
+    return {k: json.dumps(v) for k, v in out.items()}
+
+
+def entry(*figs: tuple[str, str, float, float | None], pr: int = 7, **over) -> dict:
+    """One correction entry lowering `figs` ((file, figure, old, new), ...)."""
+    e = {"pr": pr, "reason": "measurement corrected: the denominator left out bytes the definition counts",
+         "approved_by": "the maintainer", "approved_on": "2000-01-02",
+         "figures": [{"file": f, "figure": k, "old": old, "new": new} for f, k, old, new in figs]}
+    e.update(over)
+    return e
+
+
+def corrections(*entries: dict) -> str:
+    return json.dumps({"schema": SCHEMA, "corrections": list(entries)})
+
+
+class FigureTests(unittest.TestCase):
+    """Which values of each figure file are figures (lbppublic.figures)."""
+
+    def test_the_figure_files_are_the_ones_the_build_writes(self) -> None:
+        self.assertEqual(L.FIGURE_FILES, (R.FIGURES_REL, G.BADGE_REL, MS.RECORD_REL, R.REPORT_REL))
+
+    def test_public_figures_count_the_scope_and_the_matched_code(self) -> None:
+        base = ["code_bytes", "public_scope_bytes", "public_scope_functions", "public_t1_bytes",
+                "public_t1_functions", "public_t1_percent", "strict_scope_bytes"]
+        self.assertEqual(sorted(L.figures(FIGS, module_figures())), [f"EBOOT.BIN.{k}" for k in base])
+        got = L.figures(FIGS, module_figures(t2=T2))
+        self.assertEqual(sorted(k for k in got if ".t2." in k),
+                         [f"EBOOT.BIN.t2.{k}" for k in sorted(T2) if k != "method"])
+        self.assertEqual((got["EBOOT.BIN.t2.image_identical"], got["EBOOT.BIN.t2.public_t2_bytes"]), (1.0, 128.0))
+
+    def test_badge_and_milestones(self) -> None:
+        self.assertEqual(L.figures(BADGE, badge(1.5, 15.2)), {"strict_percent": 1.5, "t1_percent": 15.2})
+        self.assertEqual(L.figures(BADGE, {"message": "?"}), {"strict_percent": None, "t1_percent": None})
+        self.assertEqual(L.figures(REC, record(22.1, 50.0, "2000-01-01")),
+                         {"game-code.progress": 22.1, "game-code.reached": 0.0, "game-code.not_regressed": 1.0,
+                          "psp-rebuild.progress": 50.0, "psp-rebuild.reached": 1.0, "psp-rebuild.not_regressed": 0.0})
+
+    def test_objdiff_report_measures_but_not_its_layout(self) -> None:
+        got = L.figures(OBJ, report())
+        self.assertNotIn("total_units", got)
+        self.assertNotIn("category:EBOOT.BIN.total_units", got)
+        self.assertEqual((got["total_code"], got["matched_code"], got["category:EBOOT.BIN.matched_code"]),
+                         (448.0, 128.0, 128.0))
+        self.assertEqual(got["src/eboot/a_00001000.c.matched_code"], 64.0)
+        self.assertFalse([k for k in got if "/" in k and k.rsplit(".", 1)[1].startswith("total_")])
+
+
+class GuardTests(unittest.TestCase):
+    """Every figure of every figure file is compared with the published one."""
+
+    def test_equal_or_higher_figures_pass(self) -> None:
+        self.assertEqual(L.guard(published(), published()), [])
+        more = [r if r[0] != 0x1040 else C_1040 for r in ROWS]
+        self.assertEqual(L.guard(published(), published(figs=module_figures(more), report=report(more),
+                                                         badge=badge(0.1, 20.0), record=record(30.0))), [])
+
+    def test_a_drop_in_every_figure_file_is_refused(self) -> None:
+        less = [r if r[0] != 0x1080 else (0x1080, 0x40, 0, None, None) for r in ROWS]
+        cases = {
+            FIGS: (dict(figs=module_figures(less)), "EBOOT.BIN.public_t1_bytes: 128 published, now 64"),
+            BADGE: (dict(badge=badge(0.0, 15.1)), "t1_percent: 15.2 published, now 15.1"),
+            REC: (dict(record=record(21.5)), "game-code.progress: 22.1 published, now 21.5"),
+            OBJ: (dict(report=report(less)), "matched_code: 128 published, now 64"),
+        }
+        for name, (cand, want) in cases.items():
+            with self.subTest(name):
+                self.assertIn(f"{name} {want}", L.guard(published(), published(**cand)))
+
+    def test_a_figure_that_becomes_null_or_disappears_is_refused(self) -> None:
+        old = published(figs=module_figures(t2=T2), record=record(22.1, 50.0))
+        problems = L.guard(old, published(record=record(22.1, None)))
+        self.assertIn(f"{REC} psp-rebuild.progress: 50 published, now null", problems)
+        self.assertIn(f"{FIGS} EBOOT.BIN.t2.public_t2_bytes: 128 published, now missing", problems)
+
+    def test_a_figure_that_is_not_a_finite_number_is_a_drop(self) -> None:
+        for bad in (float("nan"), float("inf")):
+            with self.subTest(bad):
+                figs = module_figures(public_t1_percent=bad)
+                self.assertEqual(L.guard(published(), published(figs=figs)),
+                                 [f"{FIGS} EBOOT.BIN.public_t1_percent: 28.571 published, now {bad:g}"])
+
+    def test_a_lost_reached_date_or_a_regression_is_refused(self) -> None:
+        old = published(record=record(22.1, 100.0, "2000-01-01"))
+        self.assertEqual(L.guard(old, published(record=record(22.1, 99.0, "2000-01-01"))),
+                         [f"{REC} psp-rebuild.progress: 100 published, now 99",
+                          f"{REC} psp-rebuild.not_regressed: 1 published, now 0"])
+        self.assertIn(f"{REC} psp-rebuild.reached: 1 published, now 0",
+                      L.guard(old, published(record=record(22.1, 100.0))))
+
+    def test_a_smaller_scope_is_a_drop(self) -> None:
+        figs = module_figures(public_scope_bytes=0x1B0, public_t1_percent=R.pct(0x80, 0x1B0))
+        self.assertIn(f"{FIGS} EBOOT.BIN.public_scope_bytes: 448 published, now 432",
+                      L.guard(published(), published(figs=figs)))
+        # moving bytes between origin classes is attribution, not a figure
+        moved = module_figures(code_bytes_by_region_class={"game": 0x1B0, "sony-sdk": 0x20})
+        self.assertEqual(L.guard(published(), published(figs=moved)), [])
+
+    def test_files_never_published_have_no_baseline_and_a_published_file_must_stay(self) -> None:
+        cand = published(record=record(1.0))
+        self.assertEqual(L.guard({FIGS: None, BADGE: None, REC: None, OBJ: None}, cand), [])
+        del cand[BADGE]
+        self.assertEqual(L.guard(published(), cand)[0], f"{BADGE}: published, now missing")
+
+    def test_a_function_leaving_the_report_is_refused(self) -> None:
+        gone = [r for r in ROWS if r[0] != 0x2000]
+        problems = L.guard(published(), published(report=report(gone)))
+        self.assertTrue(any("FUN_00002000" in p and "disappeared from the report" in p for p in problems), problems)
+        less = [r if r[0] != 0x1080 else (0x1080, 0x40, 0, None, None) for r in ROWS]
+        problems = L.guard(published(), published(report=report(less)))
+        self.assertTrue(any("FUN_00001080" in p and "is not matched there" in p for p in problems), problems)
+
+    def test_an_unlisted_unit_must_absorb_the_functions_and_their_bytes(self) -> None:
+        # an unmatched function may leave the listed units only into the module's unlisted unit (auto-generated, no
+        # functions listed: the code counted but not published), which must grow by at least its count and its bytes
+        def absorbing(functions: int, code: int, before: tuple[int, int] | None = None) -> tuple[dict, dict]:
+            old, new = report(), report([r for r in ROWS if r[0] != 0x2000])
+            unit = {"name": "EBOOT.BIN/not-published",
+                    "measures": {"total_code": str(code), "total_functions": functions},
+                    "metadata": {"module_name": "EBOOT.BIN", "auto_generated": True}}
+            new["units"].append(unit)
+            if before:
+                old["units"].append(dict(unit, measures={"total_code": str(before[1]), "total_functions": before[0]}))
+                unit["measures"] = {"total_code": str(before[1] + code), "total_functions": before[0] + functions}
+            return old, new
+        self.assertEqual(L.moved(OBJ, *absorbing(1, 0x100)), [])
+        self.assertEqual(L.moved(OBJ, *absorbing(1, 0x100, before=(3, 0x40))), [])        # growth, not the total
+        for name, (functions, code, before) in {"too few bytes": (1, 0xFF, None), "no function": (0, 0x100, None),
+                                                "a total that was already there": (0, 0, (1, 0x100))}.items():
+            with self.subTest(name):
+                problems = L.moved(OBJ, *absorbing(functions, code, before))
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("FUN_00002000 (256 B) disappeared from the report (the module's unlisted units grew by "
+                              f"{functions} functions / {code} B, 1 functions / 256 B left the listed units)",
+                              problems[0])
+
+    def test_a_milestone_unit_category_or_key_listed_twice_is_refused(self) -> None:
+        twice_ms = record(22.1)
+        twice_ms["milestones"].append(dict(twice_ms["milestones"][0], progress=60.0))
+        rep = report()
+        twice_unit = dict(rep, units=rep["units"] + rep["units"][:1])
+        twice_cat = dict(rep, categories=rep["categories"] * 2)
+        cases = {"a milestone": (REC, json.dumps(twice_ms), "a milestone is listed twice (['game-code'])"),
+                 "a unit": (OBJ, json.dumps(twice_unit), "a unit is listed twice (['src/eboot/a_00001000.c'])"),
+                 "a category": (OBJ, json.dumps(twice_cat), "a category is listed twice (['EBOOT.BIN'])"),
+                 "a module": (FIGS, json.dumps(module_figures()).replace('{"EBOOT.BIN": ', '{"EBOOT.BIN": {}, '
+                                                                         '"EBOOT.BIN": ', 1),
+                              "a key appears twice in one object (['EBOOT.BIN'])")}
+        for name, (path, text, why) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(L.guard(published(), dict(published(), **{path: text})), [f"{path}: {why}"])
+                self.assertEqual(L.guard(dict(published(), **{path: text}), published()), [f"{path}: {why}"])
+
+    def test_a_recovered_translation_unit_is_layout_not_a_drop(self) -> None:
+        # a unit recovered later takes in a matched source's unit and an unmatched function's unit: both vanish, every
+        # function is still listed, and the totals stay
+        tus = [(0x1000, 0x1080, "tu-001@00001000")]
+        self.assertEqual(L.guard(published(), published(report=report(ROWS, tus))), [])
+        # but an unmatched function that shrinks on the way is not accounted for
+        small = [r if r[0] != 0x1040 else (0x1040, 0x3C, 0, None, None) for r in ROWS] + [(0x107C, 4, 0, None, None)]
+        problems = L.guard(published(), published(report=report(small, tus)))
+        self.assertTrue(any("FUN_00001040 (64 B) moved to EBOOT.BIN/tu-001@00001000 but is not listed" in p
+                            for p in problems), problems)
+
+
+class CorrectionTests(unittest.TestCase):
+    """A published figure goes down only through a recorded correction (data/figure-corrections.json): a new entry
+    whose figures are exactly the figures that drop, with their published and corrected values."""
+
+    GAME = (REC, "game-code.progress", 22.1, 21.5)
+
+    def lowered(self, game: float = 21.5, rebuild: float | None = None, **extra) -> dict[str, str]:
+        return dict(published(record=record(game, rebuild)), **extra)
+
+    def test_an_unrecorded_drop_is_refused(self) -> None:
+        for name, fixes in (("no record", None), ("an empty record", corrections())):
+            with self.subTest(name):
+                cand = self.lowered()
+                if fixes is not None:
+                    cand[FIX] = fixes
+                self.assertEqual(L.guard(published(), cand), [f"{REC} game-code.progress: 22.1 published, now 21.5"])
+        problems, unrecorded, applied = L.check_figures(published(), dict(self.lowered(), **{FIX: corrections()}))
+        self.assertEqual(unrecorded, [{"file": REC, "figure": "game-code.progress", "old": 22.1, "new": 21.5}])
+        self.assertEqual(applied, [])
+
+    def test_a_recorded_drop_of_exactly_that_figure_is_accepted(self) -> None:
+        fix = entry(self.GAME)
+        self.assertEqual(L.guard(published(), self.lowered(**{FIX: corrections(fix)})), [])
+        self.assertEqual(L.check_figures(published(), self.lowered(**{FIX: corrections(fix)})), ([], [], [fix]))
+
+    def test_a_recorded_drop_plus_an_unrecorded_one_is_refused(self) -> None:
+        old = published(record=record(22.1, 50.0))
+        cand = dict(published(record=record(21.5, 40.0)), **{FIX: corrections(entry(self.GAME))})
+        self.assertEqual(L.guard(old, cand), [f"{REC} psp-rebuild.progress: 50 published, now 40"])
+        problems, unrecorded, applied = L.check_figures(old, cand)
+        self.assertEqual([u["figure"] for u in unrecorded], ["psp-rebuild.progress"])
+        self.assertEqual(applied, [])
+        # a drop in another figure file is no different
+        cand = dict(self.lowered(**{FIX: corrections(entry(self.GAME))}), **{BADGE: json.dumps(badge(0.0, 15.0))})
+        self.assertEqual(L.guard(published(), cand), [f"{BADGE} t1_percent: 15.2 published, now 15"])
+
+    def test_recorded_values_must_be_the_published_and_the_measured_ones(self) -> None:
+        for name, fig in (("a stale published value", (REC, "game-code.progress", 23.0, 21.5)),
+                          ("another corrected value", (REC, "game-code.progress", 22.1, 21.0)),
+                          ("null for a figure that has a value", (REC, "game-code.progress", 22.1, None))):
+            with self.subTest(name):
+                problems = L.guard(published(), self.lowered(**{FIX: corrections(entry(fig))}))
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("game-code.progress: 22.1 published, now 21.5; the correction of #7 records", problems[0])
+
+    def test_recorded_values_must_match_within_1e_9(self) -> None:
+        for name, fig, ok in (("new 1e-6 off", (REC, "game-code.progress", 22.1, 21.5 + 1e-6), False),
+                              ("old 1e-6 off", (REC, "game-code.progress", 22.1 - 1e-6, 21.5), False),
+                              ("new 1e-4 off", (REC, "game-code.progress", 22.1, 21.5 - 1e-4), False),
+                              ("new 1e-12 off", (REC, "game-code.progress", 22.1, 21.5 + 1e-12), True)):
+            with self.subTest(name):
+                problems = L.guard(published(), self.lowered(**{FIX: corrections(entry(fig))}))
+                self.assertEqual(problems == [], ok, problems)
+
+    def test_a_recorded_figure_that_does_not_go_down_is_refused(self) -> None:
+        extra = (BADGE, "t1_percent", 15.2, 15.0)
+        for name, cand in (("a figure that stays", self.lowered()),
+                           ("no drop at all", published()),
+                           ("a figure that rises", dict(self.lowered(), **{BADGE: json.dumps(badge(0.0, 16.0))}))):
+            with self.subTest(name):
+                fixes = corrections(entry(self.GAME, extra))
+                problems = L.guard(published(), dict(cand, **{FIX: fixes}))
+                self.assertTrue(any("t1_percent going from 15.2 to 15.0, but that figure does not go down" in p
+                                    for p in problems), problems)
+
+    def test_a_published_correction_never_covers_a_later_drop(self) -> None:
+        fix = entry(self.GAME)
+        base = self.lowered(**{FIX: corrections(fix)})          # what the corrected publish left published
+        again = dict(base, **{BADGE: json.dumps(badge(0.0, 15.0))})
+        self.assertEqual(L.guard(base, again), [f"{BADGE} t1_percent: 15.2 published, now 15"])
+        # the same figure dropping again from the same published value needs a new entry too
+        self.assertEqual(L.guard(dict(published(), **{FIX: corrections(fix)}), self.lowered(**{FIX: corrections(fix)})),
+                         [f"{REC} game-code.progress: 22.1 published, now 21.5"])
+        # a new entry appended after the published one is honoured, and the published one is left alone
+        later = entry((BADGE, "t1_percent", 15.2, 15.0), pr=8)
+        self.assertEqual(L.check_figures(base, dict(again, **{FIX: corrections(fix, later)})), ([], [], [later]))
+
+    def test_published_corrections_are_append_only(self) -> None:
+        fix = entry(self.GAME)
+        base = self.lowered(**{FIX: corrections(fix)})
+        fig = fix["figures"][0]
+        edits = {"pr": dict(fix, pr=8), "reason": dict(fix, reason="something else"),
+                 "approved_by": dict(fix, approved_by="someone else"),
+                 "approved_on": dict(fix, approved_on="2000-01-03"),
+                 "figure file": dict(fix, figures=[dict(fig, file=BADGE)]),
+                 "figure key": dict(fix, figures=[dict(fig, figure="psp-rebuild.progress")]),
+                 "old value": dict(fix, figures=[dict(fig, old=22.2)]),
+                 "new value": dict(fix, figures=[dict(fig, new=21.4)]),
+                 "new value set to null": dict(fix, figures=[dict(fig, new=None)]),
+                 "a figure added": dict(fix, figures=[fig, {"file": BADGE, "figure": "t1_percent", "old": 2.0,
+                                                            "new": 1.0}])}
+        for name, fixes in (("removed", corrections()), ("file deleted", None),
+                            *((f"changed: {k}", corrections(v)) for k, v in edits.items()),
+                            ("reordered", corrections(entry((REC, "x.progress", 2.0, 1.0), pr=8), fix))):
+            with self.subTest(name):
+                cand = dict(base)
+                if fixes is None:
+                    del cand[FIX]
+                else:
+                    cand[FIX] = fixes
+                problems = L.guard(base, cand)
+                self.assertTrue(any("a published correction was changed or removed" in p for p in problems), problems)
+
+    def test_two_entries_naming_one_figure_are_refused(self) -> None:
+        fixes = corrections(entry(self.GAME), entry(self.GAME, pr=8))
+        problems = L.guard(published(), self.lowered(**{FIX: fixes}))
+        self.assertTrue(any("named by the corrections of #7 and #8" in p for p in problems), problems)
+
+    def test_a_figure_that_becomes_null_or_disappears_can_be_recorded(self) -> None:
+        old = published(figs=module_figures(t2=T2), record=record(22.1, 50.0))
+        cand = published(record=record(22.1, None))
+        lost = [(FIGS, f"EBOOT.BIN.t2.{k}", float(v), None) for k, v in sorted(T2.items()) if k != "method"]
+        fix = entry((REC, "psp-rebuild.progress", 50.0, None), *lost)
+        self.assertEqual(L.check_figures(old, dict(cand, **{FIX: corrections(fix)})), ([], [], [fix]))
+
+    def test_a_function_leaving_the_report_is_never_a_correction(self) -> None:
+        less = [r if r[0] != 0x1080 else (0x1080, 0x40, 0, None, None) for r in ROWS]
+        cand = published(report=report(less))
+        _, unrecorded, _ = L.check_figures(published(), cand)
+        fixes = corrections(entry(*[(u["file"], u["figure"], u["old"], u["new"]) for u in unrecorded]))
+        problems = L.guard(published(), dict(cand, **{FIX: fixes}))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("FUN_00001080", problems[0])
+        self.assertIn("not matched", problems[0])
+
+    def test_a_vanished_figure_file_is_never_a_correction(self) -> None:
+        cand = published()
+        del cand[BADGE]
+        fixes = corrections(entry((BADGE, "t1_percent", 15.2, None), (BADGE, "strict_percent", 0.0001, None)))
+        self.assertIn(f"{BADGE}: published, now missing", L.guard(published(badge=badge(0.0001, 15.2)),
+                                                                  dict(cand, **{FIX: fixes})))
+
+    def test_malformed_entries_are_refused(self) -> None:
+        good = entry(self.GAME)
+        fig = good["figures"][0]
+        cases = {
+            "no approval": {k: v for k, v in good.items() if k != "approved_by"},
+            "an empty reason": dict(good, reason="  "),
+            "an empty approver": dict(good, approved_by=""),
+            "an undated approval": dict(good, approved_on="soon"),
+            "an impossible date": dict(good, approved_on="2000-02-30"),
+            "no pull request": dict(good, pr=None),
+            "a pull request that is a flag": dict(good, pr=True),
+            "a misspelt key": dict({k: v for k, v in good.items() if k != "approved_by"}, aproved_by="x"),
+            "an extra key": dict(good, bypass=True),
+            "no figures": dict(good, figures=[]),
+            "a figure that does not go down": dict(good, figures=[dict(fig, new=22.1)]),
+            "a figure that goes up": dict(good, figures=[dict(fig, new=30.0)]),
+            "a file that is not a figure file": dict(good, figures=[dict(fig, file="README.md")]),
+            "a figure without a value": dict(good, figures=[dict(fig, old=None)]),
+            "a value that is text": dict(good, figures=[dict(fig, new="21.5")]),
+            "a figure listed twice": dict(good, figures=[fig, fig]),
+            "a compact date": dict(good, approved_on="20000102"),
+            "a date with a time": dict(good, approved_on="2000-01-02T00:00"),
+            "an approval after today": dict(good, approved_on="2999-12-31"),
+            "an extra key in a figure": dict(good, figures=[dict(fig, bypass=True)]),
+            "a figure without a key": dict(good, figures=[{k: v for k, v in fig.items() if k != "new"}]),
+            "pull request 0": dict(good, pr=0),
+            "a negative pull request": dict(good, pr=-1),
+            "a pull request that is text": dict(good, pr="92"),
+            "an old value that is a flag": dict(good, figures=[dict(fig, old=True, new=None)]),
+            "a new value that is a flag": dict(good, figures=[dict(fig, old=1.0, new=False)]),
+            "a NaN value": dict(good, figures=[dict(fig, new=float("nan"))]),
+            "an infinite old value": dict(good, figures=[dict(fig, old=float("inf"), new=None)]),
+            "markup in the reason": dict(good, reason="fixed <!-- hidden -->"),
+            "a line break in the reason": dict(good, reason="fixed\n\nthe denominator"),
+            "markup in the approver": dict(good, approved_by="<b>me</b>"),
+        }
+        for name, bad in cases.items():
+            with self.subTest(name):
+                with self.assertRaises(ValueError):
+                    L.parse_corrections(corrections(bad))
+                problems = L.guard(published(), self.lowered(**{FIX: corrections(bad)}))
+                self.assertTrue(problems[0].startswith(f"{FIX}: correction 1"), problems)
+                self.assertIn(f"{REC} game-code.progress: 22.1 published, now 21.5", problems)
+        for name, doc in (("no schema", json.dumps({"corrections": []})),
+                          ("another schema", json.dumps({"schema": "x", "corrections": []})),
+                          ("no list", json.dumps({"schema": SCHEMA, "corrections": {}})),
+                          ("not JSON", "{")):
+            with self.subTest(name), self.assertRaises(ValueError):
+                L.parse_corrections(doc)
+        self.assertEqual(L.parse_corrections(None), [])
+        self.assertEqual(L.parse_corrections(corrections(good)), [good])
+
+    def test_an_approval_date_is_on_or_before_the_publish(self) -> None:
+        import datetime
+        day = datetime.date(2026, 11, 30)
+        self.assertEqual(L.parse_corrections(corrections(entry(self.GAME, approved_on="2026-11-30")), day)[0]["pr"], 7)
+        with self.assertRaises(ValueError):
+            L.parse_corrections(corrections(entry(self.GAME, approved_on="2026-12-01")), day)
+
+    def test_a_key_given_twice_is_refused(self) -> None:
+        # JSON keeps the last of two equal keys, so a reader of the file could see another value than the guard
+        text = corrections(entry(self.GAME))
+        for twice in (text.replace('"approved_by": ', '"approved_by": "", "approved_by": ', 1),
+                      text.replace('"old": ', '"old": 99.0, "old": ', 1),
+                      text.replace('"corrections": ', '"corrections": [], "corrections": ', 1)):
+            with self.subTest(twice[:60]), self.assertRaises(ValueError):
+                L.parse_corrections(twice)
+
+    def test_a_malformed_published_record_refuses(self) -> None:
+        for name, bad in (("a malformed entry", corrections(entry(self.GAME, approved_on="soon"))),
+                          ("another schema", json.dumps({"schema": "x", "corrections": []}))):
+            with self.subTest(name):
+                problems = L.guard(dict(published(), **{FIX: bad}), dict(published(), **{FIX: corrections()}))
+                self.assertEqual(len(problems), 1, problems)
+                self.assertTrue(problems[0].startswith(f"{FIX}: "), problems)
+
+    def test_the_committed_record_is_valid(self) -> None:
+        self.assertEqual((L.CORRECTIONS, L.CORRECTIONS_SCHEMA), (FIX, SCHEMA))
+        L.parse_corrections((L.ROOT / FIX).read_text(encoding="utf-8"))
+
+
+def git(cwd: Path, *args: str) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+def write(root: Path, files: dict[str, str]) -> None:
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+
+
+def page(note: str) -> str:
+    """A docs/COMPLETION.md whose corrections block says `note`."""
+    return f"# What 100% means\n\n## Corrections\n\n<!-- lbpprogress:begin corrections -->\n\n{note}\n\n" \
+           "<!-- lbpprogress:end -->\n"
+
+
+def noted(files: dict[str, str]) -> dict[str, str]:
+    """`files` with the docs/COMPLETION.md that lists their record, as the build writes it (an empty list for a
+    malformed record, which the build would refuse)."""
+    try:
+        fixes = L.parse_corrections(files.get(FIX))
+    except ValueError:
+        fixes = []
+    return dict(files, **{G.COMPLETION_REL: page(G.render_corrections(fixes))})
+
+
+class PublishStepTests(unittest.TestCase):
+    """`sync` and its dry run `guard` read the published figures and corrections from the public repository's HEAD and
+    the candidate ones from the built tree, and refuse before anything is mirrored."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        base = Path(self.tmp.name)
+        self.public, self.tree = base / "public", base / "tree"
+        self.public.mkdir()
+        git(self.public, "init", "-q")
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.invalid"), ("commit.gpgsign", "false")):
+            git(self.public, "config", key, value)
+        write(self.public, dict(published(), **{"ORIGINS.json": "{}\n"}))
+        git(self.public, "add", "-A")
+        git(self.public, "commit", "-q", "-m", "published")
+        self.head = git(self.public, "rev-parse", "HEAD")
+
+    def step(self, files: dict[str, str]) -> tuple[str | None, str]:
+        """Step `never_lower` on a fresh tree of `files` (with the note its record needs unless `files` has a
+        docs/COMPLETION.md)."""
+        self.trees = getattr(self, "trees", 0) + 1
+        tree = self.tree.parent / f"tree-{self.trees}"
+        write(tree, files if G.COMPLETION_REL in files else noted(files))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            try:
+                L.never_lower(self.public, tree)
+            except L.Refused as e:
+                return str(e), out.getvalue()
+        return None, out.getvalue()
+
+    def publish(self, files: dict[str, str]) -> None:
+        write(self.public, files)
+        git(self.public, "add", "-A")
+        git(self.public, "commit", "-q", "-m", "published again")
+
+    def test_an_unrecorded_drop_refuses_and_names_the_entry_it_would_need(self) -> None:
+        refused, _ = self.step(dict(published(), **{REC: json.dumps(record(21.5))}))
+        self.assertIsNotNone(refused)
+        self.assertIn(f"{REC} game-code.progress: 22.1 published, now 21.5", refused)
+        need = json.loads(refused[refused.index("["):])
+        self.assertEqual(need, [{"file": REC, "figure": "game-code.progress", "old": 22.1, "new": 21.5}])
+
+    def test_a_correction_in_the_candidate_publishes_the_drop(self) -> None:
+        fix = entry(CorrectionTests.GAME)
+        corrected = dict(published(), **{REC: json.dumps(record(21.5)), FIX: corrections(fix)})
+        refused, out = self.step(corrected)
+        self.assertIsNone(refused)
+        self.assertIn("recorded correction of #7 (approved 2000-01-02 by the maintainer): "
+                      f"{REC} game-code.progress 22.1 to 21.5", out)
+        # once published, the entry is part of the baseline and covers nothing more
+        self.publish(corrected)
+        refused, _ = self.step(dict(corrected, **{REC: json.dumps(record(21.0))}))
+        self.assertIn(f"{REC} game-code.progress: 21.5 published, now 21", refused or "")
+        refused, _ = self.step(corrected)
+        self.assertIsNone(refused)
+
+    def assertRefusedWithoutEntry(self, refused: str | None, why: str) -> None:
+        self.assertIsNotNone(refused)
+        self.assertIn(why, refused)
+        self.assertNotIn("exactly these figures", refused)       # no figure drop is unrecorded
+
+    def test_every_problem_refuses_not_only_an_unrecorded_drop(self) -> None:
+        lowered = dict(published(), **{REC: json.dumps(record(21.5))})
+        shifted = [r if r[0] != 0x1040 else (0x1040, 0x3C, 0, None, None) for r in ROWS]
+        shifted = [r if r[0] != 0x2000 else (0x2000, 0x104, 0, None, None) for r in shifted]
+        no_badge = published()
+        del no_badge[BADGE]
+        cases = {
+            "wrong recorded values": (
+                dict(lowered, **{FIX: corrections(entry((REC, "game-code.progress", 22.1, 21.0)))}),
+                "the correction of #7 records 22.1 to 21.0, not 22.1 to 21.5"),
+            "a recorded figure that does not drop": (
+                dict(published(), **{FIX: corrections(entry(CorrectionTests.GAME))}),
+                "but that figure does not go down"),
+            "a function that leaves its unit with no figure drop": (
+                dict(published(), **{OBJ: json.dumps(report(shifted, [(0x1000, 0x1080, "tu-001@00001000")]))}),
+                "FUN_00001040 (64 B) moved to EBOOT.BIN/tu-001@00001000 but is not listed there"),
+            "a removed figure file": (no_badge, f"{BADGE}: published, now missing"),
+            "a malformed record": (dict(published(), **{FIX: corrections(entry(CorrectionTests.GAME, pr=0))}),
+                                   f"{FIX}: correction 1"),
+        }
+        for name, (files, why) in cases.items():
+            with self.subTest(name):
+                self.assertRefusedWithoutEntry(self.step(files)[0], why)
+
+    def test_an_edited_published_correction_refuses(self) -> None:
+        fix = entry(CorrectionTests.GAME)
+        corrected = dict(published(), **{REC: json.dumps(record(21.5)), FIX: corrections(fix)})
+        self.publish(corrected)
+        refused, _ = self.step(dict(corrected, **{FIX: corrections(dict(fix, approved_by="someone else"))}))
+        self.assertRefusedWithoutEntry(refused, "a published correction was changed or removed")
+
+    def test_the_lower_figure_is_published_only_with_its_note(self) -> None:
+        corrected = dict(published(), **{REC: json.dumps(record(21.5)), FIX: corrections(entry(CorrectionTests.GAME))})
+        for name, note in (("the empty list", "No correction has been recorded."), ("no block", None)):
+            with self.subTest(name):
+                files = dict(corrected, **{G.COMPLETION_REL: page(note) if note else "# What 100% means\n"})
+                self.assertRefusedWithoutEntry(self.step(files)[0], "does not list the corrections")
+        self.assertIsNone(self.step(corrected)[0])
+        # and a tree without corrections must say so
+        files = dict(published(), **{G.COMPLETION_REL: page("- [#7](x), approved by y on 2000-01-02: z.")})
+        self.assertRefusedWithoutEntry(self.step(files)[0], "does not list the corrections")
+
+    def test_a_tree_without_its_completion_page_has_no_note(self) -> None:
+        tree = self.tree.parent / "no-page"
+        write(tree, published())
+        self.assertEqual(L.note_problems(tree), [f"{G.COMPLETION_REL}: its block `corrections` does not list the "
+                                                 f"corrections of {FIX} (a lower figure would be published without its "
+                                                 "note; tools/lbpprogress.py --write renders it)"])
+        write(tree, noted(published()))
+        self.assertEqual(L.note_problems(tree), [])
+
+    def built(self, files: dict[str, str]):
+        """build_tree() replaced by a tree of `files` with its note (the real one builds this repository's tree)."""
+        return mock.patch.object(L, "build_tree", side_effect=lambda out: write(out, noted(files)))
+
+    def test_sync_refuses_before_mirroring_anything(self) -> None:
+        lower = dict(published(), **{REC: json.dumps(record(21.5)), "ORIGINS.json": "{}\n"})
+        with self.built(lower), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as stop:
+            L.sync(self.public, "Publish")
+        self.assertIn("game-code.progress: 22.1 published, now 21.5", str(stop.exception))
+        self.assertIn("nothing synced", str(stop.exception))
+        self.assertEqual(git(self.public, "rev-parse", "HEAD"), self.head)
+        self.assertEqual(git(self.public, "status", "--porcelain"), "")
+        # the same tree with its correction recorded is synced and committed
+        lower[FIX] = corrections(entry(CorrectionTests.GAME))
+        with self.built(lower), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(L.sync(self.public, "Publish"), 0)
+        self.assertNotEqual(git(self.public, "rev-parse", "HEAD"), self.head)
+        self.assertEqual(git(self.public, "show", f"HEAD:{FIX}"), lower[FIX])
+
+    def test_the_dry_run_mirrors_and_commits_nothing(self) -> None:
+        higher = dict(published(), **{REC: json.dumps(record(30.0)), "ORIGINS.json": "{}\n", "new.txt": "x\n"})
+        out = io.StringIO()
+        with self.built(higher), contextlib.redirect_stdout(out):
+            self.assertEqual(L.dry_run(self.public), 0)
+        self.assertIn("guard passed", out.getvalue())
+        lower = dict(higher, **{REC: json.dumps(record(21.5))})
+        with self.built(lower), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+            L.dry_run(self.public)
+        self.assertEqual(git(self.public, "rev-parse", "HEAD"), self.head)
+        self.assertEqual(git(self.public, "status", "--porcelain"), "")
+
+
+class BlockTests(unittest.TestCase):
+    """docs/COMPLETION.md lists every recorded correction (block `corrections`), rendered by the same build and checked
+    by the audit."""
+
+    def test_the_block_lists_every_recorded_correction(self) -> None:
+        self.assertEqual(G.render_corrections([]), "No correction has been recorded.")
+        fixes = [entry((REC, "all-code.progress", 21.672, 21.0), pr=92,
+                       reason="Measurement corrected: the all-code milestone left bytes out of its denominator."),
+                 entry((OBJ, "matched_code", 2385864, None), (FIGS, "EBOOT.BIN.public_t1_percent", 10.0, 9.5), pr=95)]
+        self.assertEqual(G.render_blocks(G.ladder(TP.FIGURES, TP.MODULES), fixes)["corrections"].split("\n"), [
+            "- Pull request 92 of the maintainers' repository (not public), approved by the maintainer on "
+            "2000-01-02: Measurement corrected: the all-code milestone left bytes out of its denominator. Lowered: "
+            "`docs/milestones.json` `all-code.progress` from 21.672 to 21.",
+            "- Pull request 95 of the maintainers' repository (not public), approved by the maintainer on "
+            "2000-01-02: measurement corrected: the denominator left out bytes the definition counts. Lowered: "
+            "`docs/objdiff-report.json` `matched_code` from 2,385,864 to no value; `data/public-figures.json` "
+            "`EBOOT.BIN.public_t1_percent` from 10 to 9.5."])
+
+    def test_the_note_links_nothing_a_public_reader_cannot_open(self) -> None:
+        text = G.render_corrections([entry((REC, "all-code.progress", 21.672, 21.0), pr=92)])
+        for private in ("](", "http", "github.com", "-Private", "#92"):
+            self.assertNotIn(private, text)
+        self.assertIn("Pull request 92 of the maintainers' repository (not public), approved by the maintainer on "
+                      "2000-01-02: measurement corrected", text)
+
+    def test_a_small_drop_never_reads_as_no_drop(self) -> None:
+        text = G.render_corrections([entry((REC, "all-code.progress", 26.16012, 26.16009),
+                                           (REC, "game-code.progress", 22.1234567, 21.0))])
+        self.assertIn("`all-code.progress` from 26.16012 to 26.16009;", text)
+        self.assertIn("`game-code.progress` from 22.1235 to 21.", text)
+
+    def test_the_block_is_written_from_the_record_and_the_audit_checks_it(self) -> None:
+        hide = mock.patch.object(MS, "private_inputs", return_value=TP.NO_INPUTS)
+        hide.start()
+        self.addCleanup(hide.stop)
+        fixes = [entry((REC, "all-code.progress", 21.672, 21.0), pr=92)]
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = TP.make_tree(Path(tmp))
+            page = tree / G.COMPLETION_REL
+            self.assertIn("<!-- lbpprogress:begin corrections -->\n\nNo correction has been recorded.\n\n",
+                          page.read_text(encoding="utf-8"))
+            write(tree, {FIX: corrections(*fixes)})
+            self.assertEqual(G.corrections(tree), fixes)
+            self.assertEqual(G.tree_problems(tree), [f"{G.COMPLETION_REL}: block corrections differs from the figures"])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(P.audit(tree), 1)
+            G.write_tree(tree)
+            self.assertIn("<!-- lbpprogress:begin corrections -->\n\n- Pull request 92 of the maintainers' "
+                          "repository (not public), approved by", page.read_text(encoding="utf-8"))
+            self.assertEqual(G.tree_problems(tree, require=True), [])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(P.audit(tree), 0)
+            # a malformed record stops the build and refuses the audit
+            write(tree, {FIX: corrections(dict(fixes[0], approved_by=""))})
+            with self.assertRaises(SystemExit) as stop:
+                G.write_tree(tree)
+            self.assertIn("approved_by", str(stop.exception))
+            self.assertEqual(len(G.tree_problems(tree)), 1)
+            self.assertIn(FIX, G.tree_problems(tree)[0])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(P.audit(tree), 1)
+
+    def test_the_record_is_published(self) -> None:
+        self.assertFalse(P.matches(FIX, P.PRIVATE_PATHS) or P.matches(FIX, P.DISC_DERIVED))
+
+
+if __name__ == "__main__":
+    unittest.main()

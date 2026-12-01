@@ -67,6 +67,21 @@ class PrCheckTests(unittest.TestCase):
         kinds = sorted(r.split()[0] for r in self.refusals())
         self.assertEqual(kinds, ["binary", "binary", "place", "place", "place", "place", "place"])
 
+    def test_only_the_maintainer_records_a_figure_correction(self) -> None:
+        record = '{"schema": "lbp-decomp.figure-corrections.v1", "corrections": []}\n'
+        self.write("data/figure-corrections.json", record)              # the change that introduces the record
+        self.commit("record")
+        self.assertEqual(self.refusals(), [])
+        self.git("branch", "-f", "base")
+        self.write("data/figure-corrections.json", record.replace("[]", '[{"pr": 1}]'))
+        self.commit("a contributor appends a correction")
+        self.assertEqual(self.refusals(), ["place    data/figure-corrections.json: only the maintainer records a "
+                                           "figure correction (docs/COMPLETION.md, \"Corrections\")"])
+        self.git("rm", "-q", "data/figure-corrections.json")
+        self.commit("and deletes the record")
+        self.assertEqual(self.refusals(), ["place    data/figure-corrections.json: deleted (the record of figure "
+                                           "corrections is append only)"])
+
     def test_fingerprint_catalogues_are_never_versioned(self) -> None:
         catalogue = '{"format": "psp-decomp.sdk-fingerprints.v1", "masking": "clone-analyse.v1", "entries": []}\n'
         self.write("data/sdk-fingerprints-lbp-psp-decomp.json", catalogue)

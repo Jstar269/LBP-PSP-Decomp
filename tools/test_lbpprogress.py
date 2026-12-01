@@ -40,7 +40,8 @@ PROOFS = [{"module": "EBOOT.BIN", "start": "0x00001000", "end": "0x00001040", "s
            "status": "EXACT"}]
 README = ("# t\n\n<!-- lbpfigures:begin readme-glance -->\n\nx\n\n<!-- lbpfigures:end -->\n\n"
           "<!-- lbpfigures:begin readme-progress -->\n\nx\n\n<!-- lbpfigures:end -->\n")
-COMPLETION = "# What 100% means\n\n<!-- lbpprogress:begin tiers -->\n\nx\n\n<!-- lbpprogress:end -->\n\nEnd.\n"
+COMPLETION = ("# What 100% means\n\n<!-- lbpprogress:begin tiers -->\n\nx\n\n<!-- lbpprogress:end -->\n\nEnd.\n\n"
+              "## Corrections\n\n<!-- lbpprogress:begin corrections -->\n\nx\n\n<!-- lbpprogress:end -->\n")
 
 
 def source(start: int, end: int, symbol: str) -> str:
@@ -118,11 +119,14 @@ class LadderTests(unittest.TestCase):
         self.assertIn("| T4: strict (reviewed) | 0 B | 0.000% |", text)
         self.assertIn("Share of the strict scope (65,792 B)", text)
         filled = G.fill_blocks(COMPLETION, G.render_blocks(lad))
-        self.assertTrue(filled.endswith("<!-- lbpprogress:end -->\n\nEnd.\n"))
+        self.assertIn("<!-- lbpprogress:end -->\n\nEnd.\n", filled)
+        self.assertTrue(filled.endswith("No correction has been recorded.\n\n<!-- lbpprogress:end -->\n"))
         self.assertEqual(G.block_differences(filled, lad), [])
         self.assertEqual(G.block_differences(COMPLETION, lad), [f"{G.COMPLETION_REL}: block tiers differs from the "
-                                                                "figures"])
-        self.assertEqual(G.block_differences("none\n", lad), [f"{G.COMPLETION_REL}: block tiers is missing"])
+                                                                "figures", f"{G.COMPLETION_REL}: block corrections "
+                                                                "differs from the figures"])
+        self.assertEqual(G.block_differences("none\n", lad), [f"{G.COMPLETION_REL}: block tiers is missing",
+                                                              f"{G.COMPLETION_REL}: block corrections is missing"])
 
 
 class LedgerTests(unittest.TestCase):
@@ -202,8 +206,9 @@ class LedgerTests(unittest.TestCase):
         page = self.tree / G.COMPLETION_REL
         page.write_text("no block\n", encoding="utf-8")
         self.assertEqual(G.tree_problems(self.tree), [])
-        self.assertEqual(G.tree_problems(self.tree, require=True), [f"{G.BADGE_REL} is missing",
-                                                                    f"{G.COMPLETION_REL}: block tiers is missing"])
+        self.assertEqual(G.tree_problems(self.tree, require=True),
+                         [f"{G.BADGE_REL} is missing", f"{G.COMPLETION_REL}: block tiers is missing",
+                          f"{G.COMPLETION_REL}: block corrections is missing"])
 
 
 @unittest.skipUnless((G.ROOT / R.FIGURES_REL).is_file(), "this tree has no data/public-figures.json")
