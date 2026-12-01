@@ -19,6 +19,7 @@ import lbpreport as R  # noqa: E402
 
 REGIONS = {"EBOOT.BIN": [(0x1000, 0x1100, "startup"), (0x1100, 0x5000, "game"), (0x5000, 0x5100, "unattributed"),
                          (0x5100, 0x9000, "sony-sdk"), (0x7000, 0x8000, "libstdc++")]}
+DATA = {"EBOOT.BIN": 0x80}          # the module's data bytes (lbpreport.data_bytes of its image)
 
 
 def src(start: int, note: str = "/* Hand-written reconstruction from the disassembly. */", lang: str = "c99") -> str:
@@ -116,7 +117,7 @@ class PublishTests(unittest.TestCase):
                   {"module": "EBOOT.BIN", "start": "0x00006100", "end": "0x00006140", "source": "src/s.c",
                    "status": "EXACT"}]
         classes = {"src/g.c": "game", "src/n.c": "newlib", "src/s.c": "sony-sdk"}
-        f = P.figures({"src/g.c", "src/n.c"}, classes, REGIONS, inv, proofs)["EBOOT.BIN"]
+        f = P.figures({"src/g.c", "src/n.c"}, classes, REGIONS, inv, proofs, data=DATA)["EBOOT.BIN"]
         # scope: two game functions (0x200), the libstdc++ one (0x20) and the published newlib one (0x40)
         self.assertEqual((f["public_scope_bytes"], f["public_t1_bytes"]), (0x260, 0x140))
         # function counts follow the same rules: four in scope, two with an accepted proof of a published source
@@ -125,11 +126,45 @@ class PublishTests(unittest.TestCase):
         proofs.append({"module": "EBOOT.BIN", "start": "0x00001200", "end": "0x00001300", "source": "src/h.c",
                        "status": "EXACT"})
         classes["src/h.c"] = "sony-sdk"
-        f = P.figures({"src/g.c", "src/n.c"}, classes, REGIONS, inv, proofs)["EBOOT.BIN"]
+        f = P.figures({"src/g.c", "src/n.c"}, classes, REGIONS, inv, proofs, data=DATA)["EBOOT.BIN"]
         self.assertEqual((f["public_scope_bytes"], f["public_t1_bytes"]), (0x160, 0x140))
         self.assertEqual((f["public_scope_functions"], f["public_t1_functions"]), (3, 2))
         self.assertEqual(f["strict_scope_bytes"], 0x2a0)
         self.assertTrue(f["t2"].startswith("not measured"))
+
+    def test_the_whole_module_figures_keep_sony_code_in_the_total(self) -> None:
+        """The headline figures (and the objdiff report's totals) count every function of the module, Sony SDK code
+        included, and only published sources' proofs as matched: the comparable figure, lower than the public scope's
+        share. A held-back Sony match leaves the public scope but never the total."""
+        inv = {"EBOOT.BIN": {0x1100: 0x1200, 0x1200: 0x1300, 0x6000: 0x6040, 0x6100: 0x6140, 0x7000: 0x7020}}
+        proofs = [{"module": "EBOOT.BIN", "start": "0x00001100", "end": "0x00001200", "source": "src/g.c",
+                   "status": "EXACT"},
+                  {"module": "EBOOT.BIN", "start": "0x00006100", "end": "0x00006140", "source": "src/s.c",
+                   "status": "EXACT"},
+                  {"module": "EBOOT.BIN", "start": "0x00001200", "end": "0x00001300", "source": "src/h.c",
+                   "status": "EXACT"}]
+        classes = {"src/g.c": "game", "src/s.c": "sony-sdk", "src/h.c": "sony-sdk"}
+        f = P.figures({"src/g.c"}, classes, REGIONS, inv, proofs, data=DATA)["EBOOT.BIN"]
+        self.assertEqual((f["code_bytes"], f["functions"], f["t1_bytes"], f["t1_functions"]), (0x2a0, 5, 0x100, 1))
+        self.assertEqual(f["t1_percent"], round(100 * 0x100 / 0x2a0, 3))
+        self.assertEqual(f["data_bytes"], 0x80)
+        self.assertEqual((f["public_scope_bytes"], f["public_t1_bytes"]), (0x120, 0x100))   # game 0x100 + libstdc++
+        self.assertLess(f["t1_percent"], f["public_t1_percent"])
+        with self.assertRaises(KeyError):                         # no data figure is guessed
+            P.figures({"src/g.c"}, classes, REGIONS, inv, proofs)
+        rows: dict = {}
+        figs = P.figures({"src/g.c"}, classes, REGIONS, inv, proofs, None, rows, DATA)
+        rep = R.build_report(figs, rows)
+        self.assertEqual((rep["measures"]["total_code"], rep["measures"]["matched_code"]), ("672", "256"))
+        self.assertEqual(rep["units"][-1]["measures"], {"total_code": str(0x2a0 - 0x120), "total_functions": 3})
+        b = P.render_blocks(figs)
+        self.assertIn("| **Code matched** (T1) | **38.1%** | 256 of the 672 code bytes of the game's executable "
+                      "(`EBOOT.BIN`), Sony SDK code included", b["readme-glance"])
+        self.assertIn("| **Functions matched** (T1) | **20.0%** | 1 of the 5 functions", b["readme-glance"])
+        self.assertIn("| `EBOOT.BIN` | 1 / 5 | 256 / 672 | 38.095 % |", b["readme-progress"])
+        scope_line = next(line for line in b["readme-progress"].splitlines() if "public scope" in line)
+        self.assertIn("not comparable", scope_line)
+        self.assertIn("256 / 288 code bytes (88.889 %)", scope_line)
 
     def test_public_t2_counts_published_source_code_in_scope_from_an_identical_build(self) -> None:
         inv = {"EBOOT.BIN": {0x1100: 0x1200, 0x1200: 0x1300, 0x6000: 0x6040, 0x6100: 0x6140}}
@@ -143,7 +178,7 @@ class PublishTests(unittest.TestCase):
                   "t2_source_ranges": {"src/g.c": [["0x00001100", "0x00001200", "source-code"],
                                                    ["0x00008000", "0x00008008", "source-data"]],
                                        "src/s.c": [["0x00006100", "0x00006140", "source-code"]]}}
-        f = P.figures({"src/g.c"}, classes, REGIONS, inv, proofs, {"EBOOT.BIN": report})["EBOOT.BIN"]
+        f = P.figures({"src/g.c"}, classes, REGIONS, inv, proofs, {"EBOOT.BIN": report}, data=DATA)["EBOOT.BIN"]
         t2 = f["t2"]
         self.assertEqual(f["public_scope_bytes"], 0x200)            # the two game functions
         self.assertEqual((f["public_scope_functions"], f["public_t1_functions"]), (2, 1))
@@ -151,7 +186,7 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(t2["public_t2_percent"], 50.0)
         self.assertEqual(f["t3"], "not measured")
         why = "not measured (the build report is stale: the accepted ledger changed since the build)"
-        self.assertEqual(P.figures({"src/g.c"}, classes, REGIONS, inv, proofs, {"EBOOT.BIN": why})["EBOOT.BIN"]["t2"], why)
+        self.assertEqual(P.figures({"src/g.c"}, classes, REGIONS, inv, proofs, {"EBOOT.BIN": why}, data=DATA)["EBOOT.BIN"]["t2"], why)
 
     def test_overlap_bytes(self) -> None:
         scope = [(0x10, 0x20), (0x30, 0x40)]
@@ -190,11 +225,11 @@ class PublishTests(unittest.TestCase):
         inv = {"EBOOT.BIN": {0x1100: 0x1200, 0x1200: 0x1300, 0x6000: 0x6040}}
         proofs = [{"module": "EBOOT.BIN", "start": "0x00001100", "end": "0x00001200", "source": "src/g.c",
                    "status": "EXACT"}]
-        figs = P.figures({"src/g.c"}, {"src/g.c": "game"}, REGIONS, inv, proofs)
+        figs = P.figures({"src/g.c"}, {"src/g.c": "game"}, REGIONS, inv, proofs, data=DATA)
         report = R.build_report(figs)
         m = report["measures"]
-        self.assertEqual((m["total_functions"], m["matched_functions"]), (2, 1))
-        self.assertEqual((m["total_code"], m["matched_code"]), ("512", "256"))
+        self.assertEqual((m["total_functions"], m["matched_functions"]), (3, 1))       # the Sony function too
+        self.assertEqual((m["total_code"], m["matched_code"], m["total_data"]), ("576", "256", "128"))
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp)
             (tree / "data").mkdir()
@@ -216,23 +251,23 @@ class PublishTests(unittest.TestCase):
                    "status": "EXACT", "run": "20261101T082408Z-1"},
                   {"module": "EBOOT.BIN", "start": "0x00001200", "end": "0x00001300", "source": "src/s.c",
                    "status": "EXACT", "run": "20261102T000000Z-2"}]          # held back: its date does not count
-        figs = P.figures({"src/g.c"}, {"src/g.c": "game", "src/s.c": "sony-sdk"}, REGIONS, inv, proofs)
+        figs = P.figures({"src/g.c"}, {"src/g.c": "game", "src/s.c": "sony-sdk"}, REGIONS, inv, proofs, data=DATA)
         self.assertEqual(figs["EBOOT.BIN"]["ledger_date"], "2026-11-01")
         b = P.render_blocks(figs)
-        self.assertIn("| **Code matched** (T1) | **100.0%** | 256 of the 256 code bytes", b["readme-glance"])
-        self.assertIn("| **Functions matched** (T1) | **100.0%** | 1 of the 1 functions", b["readme-glance"])
+        self.assertIn("| **Code matched** (T1) | **44.4%** | 256 of the 576 code bytes", b["readme-glance"])
+        self.assertIn("| **Functions matched** (T1) | **33.3%** | 1 of the 3 functions", b["readme-glance"])
         self.assertIn("| **Built from source** (T2) | not measured |", b["readme-glance"])
         self.assertIn("Measured from the maintainer's private ledger of accepted proofs of 2026-11-01 by "
                       "`tools/lbppublish.py`, which needs that ledger.",
                       b["readme-glance"])
-        self.assertIn("| `EBOOT.BIN` | 1 / 1 | 256 / 256 | 100.000 % |", b["readme-progress"])
+        self.assertIn("| `EBOOT.BIN` | 1 / 3 | 256 / 576 | 44.444 % |", b["readme-progress"])
         page = "# T\n\n<!-- lbpfigures:begin readme-glance -->\n\nold\n\n<!-- lbpfigures:end -->\n\nAfter.\n"
         filled = P.fill_blocks(page, b)
         self.assertTrue(filled.endswith("<!-- lbpfigures:end -->\n\nAfter.\n"))
         self.assertEqual(P.block_differences(filled, figs), ["README.md: block readme-progress is missing"])
         filled += "\n<!-- lbpfigures:begin readme-progress -->\n\nx\n\n<!-- lbpfigures:end -->\n"
         self.assertEqual(P.block_differences(P.fill_blocks(filled, b), figs), [])
-        self.assertEqual(P.block_differences(filled.replace("100.0%", "99.0%"), figs),
+        self.assertEqual(P.block_differences(filled.replace("576", "577"), figs),
                          ["README.md: block readme-glance differs from the figures",
                           "README.md: block readme-progress differs from the figures"])
         self.assertEqual(P.block_differences("no blocks\n", figs), [])      # a README without blocks is not checked

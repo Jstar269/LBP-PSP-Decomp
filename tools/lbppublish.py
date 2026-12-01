@@ -32,8 +32,14 @@ ladder block of docs/COMPLETION.md (tools/lbpprogress.py) and the milestone reco
 (tools/lbpmilestones.py, which keeps the reached dates of the record the tree already has) are written, and --audit
 refuses a tree where any of them disagrees. Nothing else is generated and no other file is edited.
 
-Public figures follow hst-decomp's rule (docs/COMPLETION.md): Sony code kept out of the public tree is not counted in
-the public denominator; it stays in the strict scope. Public scope = the game region and the libstdc++ region of
+The headline figures (the README's code and functions matched, and the objdiff report's totals) count every function
+of the module, Sony SDK code included, as hst-decomp's do and as other decompilations' objdiff reports do: `code_bytes`
+and `functions` are the whole inventory, `t1_bytes` and `t1_functions` what accepted proofs of published sources own in
+it (Sony SDK code counts as not matched, since its sources are not published), `t1_percent` their share, and
+`data_bytes` the module's data as objdiff counts it (tools/lbpreport.py data_bytes). The public-scope figures below
+follow hst-decomp's milestone rule (docs/COMPLETION.md): Sony code kept out of the public tree is not counted in the
+public denominator; it stays in the strict scope. The milestones and data/public-functions.txt use them, and the README
+gives them as not comparable with other projects' figures. Public scope = the game region and the libstdc++ region of
 data/origin-regions.json plus every function a published open-source source covers, minus the functions whose
 matched source is held back (Sony code by its class, wherever it sits). T1 numerator = bytes owned by accepted proofs
 (data/accepted-ledger.jsonl, tools/lbpproof.py) whose source is published. T2 (the whole-module build,
@@ -237,11 +243,30 @@ def public_t2(report: dict, kept_sources: set[str], scope: list[tuple[int, int]]
                       "in the whole-module image, which is byte-identical to the retail module; scaffolding never counts"}
 
 
+def module_data(modules: list[str]) -> dict[str, int]:
+    """{module: its data bytes as objdiff counts them} (tools/lbpreport.py data_bytes) from the decrypted images of the
+    campaign; a module whose image cannot be read is left out (the figures then refuse it: no data total is guessed)."""
+    import lbpmatch as M
+    cache: dict = {}
+    out = {}
+    for module in modules:
+        try:
+            image, _segments = M.module_bytes(cache, module)
+        except (OSError, SystemExit, ValueError, KeyError):
+            continue
+        out[module] = lbpreport.data_bytes(image)
+    return out
+
+
 def figures(kept_sources: set[str], classes: dict[str, str], regions: dict, inventory: dict[str, dict[int, int]],
             proofs: list[dict], t2_reports: dict[str, dict | str] | None = None,
-            rows_out: dict[str, list[tuple]] | None = None) -> dict:
+            rows_out: dict[str, list[tuple]] | None = None, data: dict[str, int] | None = None) -> dict:
     """Public T1 figures (see the module docstring) per module, from the inventory and the accepted proofs, and T2 from
     `t2_reports` ({module: public build report, or the reason there is none}; tools/lbpbuild.py load_report).
+    Besides the public scope's figures (public_*), the whole module's: `functions` and `code_bytes` (every function,
+    Sony SDK code included), `t1_bytes`/`t1_functions`/`t1_percent` (those of them owned by accepted proofs of published
+    sources), and `data_bytes` from `data` ({module: data bytes}, module_data; required for every module), the totals
+    the objdiff report and the README headline count, as other decompilations do.
     `rows_out`, when given, receives the public scope's functions behind those figures, {module: [(start, size,
     matched bytes, source or None, None)]} (tools/lbpreport.py: data/public-functions.txt, the report's units)."""
     out = {}
@@ -267,6 +292,8 @@ def figures(kept_sources: set[str], classes: dict[str, str], regions: dict, inve
         scope_bytes = sum(inv[s] - s for s in scope)
         done = sum(min(e, inv[s]) - s for s, (e, _src) in owned[module].items() if s in scope)
         done_functions = sum(1 for s in owned[module] if s in scope)
+        whole_done = sum(min(e, inv[s]) - s for s, (e, _src) in owned[module].items() if s in inv)
+        whole_functions = sum(1 for s in owned[module] if s in inv)
         if rows_out is not None:
             rows_out[module] = [(s, inv[s] - s, min(owned[module][s][0], inv[s]) - s, owned[module][s][1], None)
                                 if s in owned[module] else (s, inv[s] - s, 0, None, None) for s in sorted(scope)]
@@ -277,7 +304,10 @@ def figures(kept_sources: set[str], classes: dict[str, str], regions: dict, inve
         rep = (t2_reports or {}).get(module, "not measured (no whole-module build report)")
         t2 = public_t2(rep, kept_sources, sorted((s, inv[s]) for s in scope), scope_bytes) if isinstance(rep, dict) \
             else rep
-        out[module] = {"code_bytes": total, "public_scope_bytes": scope_bytes,
+        out[module] = {"code_bytes": total, "functions": len(inv), "data_bytes": (data or {})[module],
+                       "t1_bytes": whole_done, "t1_functions": whole_functions,
+                       "t1_percent": round(100.0 * whole_done / total, 3) if total else 0.0,
+                       "public_scope_bytes": scope_bytes,
                        "public_scope_functions": len(scope), "public_t1_functions": done_functions,
                        "public_t1_bytes": done, "public_t1_percent": round(100.0 * done / scope_bytes, 3)
                        if scope_bytes else 0.0,
@@ -296,8 +326,12 @@ def figures(kept_sources: set[str], classes: dict[str, str], regions: dict, inve
 # projects show progress the same way.
 
 def render_blocks(figs: dict) -> dict[str, str]:
-    """{block name: text} for the public README, a pure function of the public figures."""
-    tot = {k: sum(f[k] for f in figs.values()) for k in ("public_scope_bytes", "public_scope_functions",
+    """{block name: text} for the public README, a pure function of the public figures. The headline figures are the
+    comparable ones (objdiff's matched code and functions, as the report and the trackers count them): every function
+    of the executable in the total, Sony SDK code included. The public-scope share, which leaves Sony SDK code out of
+    the total, is given in the detail block and labelled as not comparable."""
+    tot = {k: sum(f[k] for f in figs.values()) for k in ("code_bytes", "functions", "t1_bytes", "t1_functions",
+                                                          "public_scope_bytes", "public_scope_functions",
                                                           "public_t1_bytes", "public_t1_functions")}
     t2s = [f["t2"] for f in figs.values()]
     t2 = sum(t["public_t2_bytes"] for t in t2s) if t2s and all(isinstance(t, dict) for t in t2s) else None
@@ -306,7 +340,8 @@ def render_blocks(figs: dict) -> dict[str, str]:
     measured = ((f"Measured from the maintainer's private ledger of accepted proofs of {dates[-1]}" if dates
                  else "Measured from the maintainer's private ledger of accepted proofs")
                 + " by `tools/lbppublish.py`, which needs that ledger")
-    built = (f"| **Built from source** (T2) | **{pct(t2, tot['public_scope_bytes']):.1f}%** | The share of that code "
+    names = ", ".join(f"`{m}`" for m in figs)
+    built = (f"| **Built from source** (T2) | **{pct(t2, tot['code_bytes']):.1f}%** | The share of that code "
              "which the whole executable, rebuilt in place from this source, reproduces byte for byte; the rebuilt "
              "file is identical to the original. |") if t2 is not None else \
         ("| **Built from source** (T2) | not measured | No whole-module build of the current accepted proofs yet "
@@ -314,32 +349,43 @@ def render_blocks(figs: dict) -> dict[str, str]:
     glance = "\n".join([
         "| | Progress | What it counts |",
         "|---|---|---|",
-        f"| **Code matched** (T1) | **{pct(tot['public_t1_bytes'], tot['public_scope_bytes']):.1f}%** | "
-        f"{tot['public_t1_bytes']:,} of the {tot['public_scope_bytes']:,} code bytes of the public scope come from C or "
-        "C++ that compiles, function by function, to the game's exact bytes. |",
-        f"| **Functions matched** (T1) | **{pct(tot['public_t1_functions'], tot['public_scope_functions']):.1f}%** | "
-        f"{tot['public_t1_functions']:,} of the {tot['public_scope_functions']:,} functions of the public scope. |",
+        f"| **Code matched** (T1) | **{pct(tot['t1_bytes'], tot['code_bytes']):.1f}%** | "
+        f"{tot['t1_bytes']:,} of the {tot['code_bytes']:,} code bytes of the game's executable ({names}), Sony SDK "
+        "code included, are in functions whose C or C++ source compiles, function by function, to the game's exact "
+        "bytes. |",
+        f"| **Functions matched** (T1) | **{pct(tot['t1_functions'], tot['functions']):.1f}%** | "
+        f"{tot['t1_functions']:,} of the {tot['functions']:,} functions of the executable. |",
         built,
         "",
         "Code and functions matched are the figures the trackers "
-        "([bytematch.dev](https://bytematch.dev/Jstar269/lbp-psp-decomp), [recomp.fyi](https://recomp.fyi)) show. "
-        "The public scope is the game's own code and the open-source libraries it links; Sony SDK code the game links "
-        "is not published and not counted here, but stays in the project's strict finish line "
-        f"([`docs/COMPLETION.md`](docs/COMPLETION.md)). {measured}."])
-    rows = [f"| `{m}` | {f['public_t1_functions']:,} / {f['public_scope_functions']:,} | "
-            f"{f['public_t1_bytes']:,} / {f['public_scope_bytes']:,} | "
-            f"{pct(f['public_t1_bytes'], f['public_scope_bytes']):.3f} % |" for m, f in figs.items()]
+        "([bytematch.dev](https://bytematch.dev/Jstar269/lbp-psp-decomp), [recomp.fyi](https://recomp.fyi)) show, "
+        "and the ones to compare with other matching decompilations: objdiff's matched code and functions, exact "
+        "matches only, over every function of the game's executable, including the Sony SDK code this repository "
+        "does not publish ([how they compare](docs/COMPLETION.md#comparing-with-other-decompilations)). The project's "
+        f"strict finish line is in [`docs/COMPLETION.md`](docs/COMPLETION.md). {measured}."])
+    rows = [f"| `{m}` | {f['t1_functions']:,} / {f['functions']:,} | {f['t1_bytes']:,} / {f['code_bytes']:,} | "
+            f"{pct(f['t1_bytes'], f['code_bytes']):.3f} % |" for m, f in figs.items()]
+    scope_lines = [f"`{m}` public scope (the game's own code and the open-source libraries it links, which this "
+                   "repository publishes; Sony SDK code, Sony's startup code and the code not attributed yet are left out of "
+                   "the total, so this share is not comparable with "
+                   f"other projects' figures): {f['public_t1_functions']:,} / {f['public_scope_functions']:,} functions, "
+                   f"{f['public_t1_bytes']:,} / {f['public_scope_bytes']:,} code bytes "
+                   f"({pct(f['public_t1_bytes'], f['public_scope_bytes']):.3f} %)." for m, f in figs.items()]
     t2_lines = [f"`{m}` built from source (T2): " + (
-        f"{f['t2']['public_t2_bytes']:,} code bytes of the public scope ({f['t2']['public_t2_percent']:.3f} %), and "
-        f"{f['t2']['public_t2_data_bytes']:,} data bytes; the rebuilt file is byte-identical to the original."
+        f"{f['t2']['public_t2_bytes']:,} code bytes, {pct(f['t2']['public_t2_bytes'], f['code_bytes']):.3f} % of "
+        f"the executable's code ({f['t2']['public_t2_percent']:.3f} % of the public scope, which is not comparable "
+        f"with other projects' figures), and {f['t2']['public_t2_data_bytes']:,} data bytes; the rebuilt file is "
+        "byte-identical to the original."
         if isinstance(f["t2"], dict) else f"{f['t2']}.") for m, f in figs.items()]
     detail = "\n".join([
-        f"**{tot['public_t1_functions']:,} functions** matched exactly in isolation (T1), {measured[0].lower()}"
-        f"{measured[1:]} and counted in code bytes of the public scope:",
+        f"**{tot['t1_functions']:,} functions** matched exactly in isolation (T1), {measured[0].lower()}"
+        f"{measured[1:]} and counted in code bytes of the whole executable, Sony SDK code included:",
         "",
         "| Module | Matched / functions | Matched / code bytes | Share of bytes |",
         "|---|---|---|---|",
         *rows,
+        "",
+        *scope_lines,
         "",
         *t2_lines])
     return {"readme-glance": glance, "readme-progress": detail}
@@ -398,8 +444,9 @@ def build(out: Path, list_all: bool) -> int:
     import lbpbuild
     t2_reports = {m: lbpbuild.load_report(m, "public") for m, i in inventory.items() if i}
     rows: dict[str, list[tuple]] = {}
-    figs = figures({p for p in kept_classes}, classes, regions, {m: i for m, i in inventory.items() if i}, proofs,
-                   t2_reports, rows)
+    have = {m: i for m, i in inventory.items() if i}
+    figs = figures({p for p in kept_classes}, classes, regions, have, proofs, t2_reports, rows,
+                   module_data(list(have)))
     rows = {m: [(s, n, d, src, header_symbol(src)) for s, n, d, src, _ in rs] for m, rs in rows.items()}
     (out / lbpreport.ROWS_REL).write_text(lbpreport.render_rows(rows), encoding="utf-8", newline="\n")
     (out / FIGURES).parent.mkdir(parents=True, exist_ok=True)

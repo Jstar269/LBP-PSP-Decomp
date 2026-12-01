@@ -29,7 +29,9 @@ FUNCTIONS = [(0x1000, 0x1040), (0x1040, 0x1080), (0x1080, 0x10C0), (0x2000, 0x21
 ROWS = {"EBOOT.BIN": [(0x1000, 0x40, 0x40, "src/eboot/a_00001000.c", "do_a"), (0x1040, 0x40, 0, None, None),
                       (0x1080, 0x40, 0x40, "src/eboot/b_00001080.c", "FUN_00001080"),
                       (0x2000, 0x100, 0, None, None)]}
-FIGURES = {"EBOOT.BIN": {"code_bytes": 0x1D0, "ledger_date": "2026-11-20", "public_scope_bytes": 0x1C0,
+FIGURES = {"EBOOT.BIN": {"code_bytes": 0x1D0, "functions": 5, "t1_bytes": 0x80, "t1_functions": 2,
+                         "t1_percent": 27.586, "data_bytes": 0x30,
+                         "ledger_date": "2026-11-20", "public_scope_bytes": 0x1C0,
                          "public_scope_functions": 4, "public_t1_bytes": 0x80, "public_t1_functions": 2,
                          "public_t1_percent": 28.571, "strict_scope_bytes": 0x1D0,
                          "t2": "not measured (no whole-module build report: python tools/lbpbuild.py)",
@@ -153,7 +155,8 @@ class LedgerTests(unittest.TestCase):
     def test_rows_that_are_no_function_or_no_proof_are_found(self) -> None:
         rows = {"EBOOT.BIN": [(0x1000, 0x30, 0x30, "src/eboot/a_00001000.c", "do_a"), *ROWS["EBOOT.BIN"][1:]]}
         figs = json.loads(json.dumps(FIGURES))
-        figs["EBOOT.BIN"].update(public_scope_bytes=0x1B0, public_t1_bytes=0x70, public_t1_percent=25.926)
+        figs["EBOOT.BIN"].update(public_scope_bytes=0x1B0, public_t1_bytes=0x70, public_t1_percent=25.926,
+                                 t1_bytes=0x70, t1_percent=24.138)
         self.assertEqual(G.ledger_problems(self.tree, figs, rows),
                          ["EBOOT.BIN 0x00001000: not a function of data/functions-EBOOT.BIN.txt"])
         other = [dict(PROOFS[0], source="src/eboot/other.c"), PROOFS[1]]
@@ -166,7 +169,8 @@ class LedgerTests(unittest.TestCase):
         ok = run("lbpprogress.py", "--check", "--tree", str(self.tree))
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
         figs = json.loads(json.dumps(FIGURES))
-        figs["EBOOT.BIN"].update(public_t1_bytes=0x40, public_t1_percent=14.286, public_t1_functions=1)
+        figs["EBOOT.BIN"].update(public_t1_bytes=0x40, public_t1_percent=14.286, public_t1_functions=1,
+                                 t1_bytes=0x40, t1_percent=13.793, t1_functions=1)
         (self.tree / R.FIGURES_REL).write_text(json.dumps(figs), encoding="utf-8")
         G.write_tree(self.tree)                     # progress.json follows the edited figures; the rows do not
         bad = run("lbpprogress.py", "--check", "--tree", str(self.tree))

@@ -8,6 +8,8 @@
    "startup": 1244,
    "unattributed": 5716
   },
+  "data_bytes": 436684,
+  "functions": 15584,
   "ledger_date": "2026-11-30",
   "public_scope_bytes": 2861108,
   "public_scope_functions": 11713,
@@ -15,6 +17,9 @@
   "public_t1_functions": 5731,
   "public_t1_percent": 21.672,
   "strict_scope_bytes": 3827976,
+  "t1_bytes": 620052,
+  "t1_functions": 5731,
+  "t1_percent": 16.198,
   "t2": "not measured (no whole-module build report: python tools/lbpbuild.py)",
   "t3": "not measured"
  }

@@ -203,7 +203,8 @@ def ledger_problems(tree: Path, figures: dict, rows: dict[str, list[tuple]] | No
     out = []
     for name, fig in figures.items():
         try:
-            want = lbpreport.module_figure(name, fig)
+            lbpreport.module_figure(name, fig)          # the whole module's figures agree with the public scope's
+            want = lbpreport.scope_figure(name, fig)    # the rows list the public scope
         except (KeyError, ValueError) as exc:
             out.append(f"{lbpreport.FIGURES_REL}: {exc}")
             continue

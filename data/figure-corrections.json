@@ -1,4 +1,61 @@
 {
  "schema": "lbp-decomp.figure-corrections.v1",
- "corrections": []
+ "corrections": [
+  {
+   "pr": 6,
+   "reason": "measurement corrected: the code total left the Sony SDK code the executable links (and its startup and unattributed code) out of the denominator; objdiff's matched code, as hst-decomp and other decompilations count it, divides by every function of the executable",
+   "approved_by": "the maintainer",
+   "approved_on": "2026-11-30",
+   "figures": [
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "fuzzy_match_percent",
+     "old": 21.672,
+     "new": 16.198
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "matched_code_percent",
+     "old": 21.672,
+     "new": 16.198
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "matched_functions_percent",
+     "old": 48.929,
+     "new": 36.775
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "complete_code_percent",
+     "old": 0.328,
+     "new": 0.245
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.fuzzy_match_percent",
+     "old": 21.672,
+     "new": 16.198
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.matched_code_percent",
+     "old": 21.672,
+     "new": 16.198
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.matched_functions_percent",
+     "old": 48.929,
+     "new": 36.775
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.complete_code_percent",
+     "old": 0.328,
+     "new": 0.245
+    }
+   ]
+  }
+ ]
 }

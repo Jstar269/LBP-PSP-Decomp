@@ -167,7 +167,9 @@ class PrCheckTests(unittest.TestCase):
 
         import lbpreport as R
         rows = {"M.BIN": [(0x100, 0x20, 0x20, "src/m/a.c", "do_a"), (0x120, 0x20, 0, None, None)]}
-        figures = {"M.BIN": {"public_scope_bytes": 0x40, "public_t1_bytes": 0x20, "public_t1_percent": 50.0,
+        figures = {"M.BIN": {"code_bytes": 0x40, "functions": 2, "t1_bytes": 0x20, "t1_functions": 1,
+                             "t1_percent": 50.0, "data_bytes": 0x10,
+                             "public_scope_bytes": 0x40, "public_t1_bytes": 0x20, "public_t1_percent": 50.0,
                              "public_scope_functions": 2, "public_t1_functions": 1, "t2": "x", "t3": "x"}}
         self.write(R.FIGURES_REL, json.dumps(figures))
         self.write(R.ROWS_REL, R.render_rows(rows))
@@ -181,7 +183,8 @@ class PrCheckTests(unittest.TestCase):
         self.assertEqual(P.report_problems((self.repo / P.OBJDIFF_REPORT).read_bytes()), [])
         self.assertEqual([r.split()[0] for r in self.refusals()], ["report"])
         done = {"M.BIN": {**figures["M.BIN"], "public_t1_bytes": 0x40, "public_t1_percent": 100.0,
-                          "public_t1_functions": 2}}                  # self-consistent, but not the tree's figures
+                          "public_t1_functions": 2, "t1_bytes": 0x40, "t1_percent": 100.0,
+                          "t1_functions": 2}}                         # self-consistent, but not the tree's figures
         self.write(P.OBJDIFF_REPORT, R.render(R.build_report(done)))
         self.commit("inflated")
         self.assertEqual([r.split()[0] for r in self.refusals()], ["report"])

@@ -76,6 +76,37 @@ Measured from `data/public-figures.json` (the accepted proofs of 2026-11-30) by 
 
 <!-- lbpprogress:end -->
 
+## Comparing with other decompilations
+
+Matching decompilations measure their progress with [objdiff](https://github.com/encounter/objdiff)'s report, and the
+trackers ([decomp.dev](https://decomp.dev), [bytematch.dev](https://bytematch.dev), [recomp.fyi](https://recomp.fyi))
+headline its **matched code** figure: the code bytes of the functions that compile to exactly the original bytes, as a
+share of all the code in the game's executable. The README's "Code matched" is that figure, counted the same way, as
+hst-decomp counts its own:
+
+- **Exact matches only.** A function counts only when its source compiles and links to the original bytes with
+  nothing masked (`tools/lbpmatch.py` reports `EXACT`, and the promotion gate has accepted the proof); objdiff, too,
+  counts a function as matched only at 100%. Near misses count for nothing. objdiff's `fuzzy_match_percent` gives
+  partial credit for close functions; the report here sets it equal to the exact figure, so it is a lower bound.
+- **All of the executable's code in the total.** The total is every function of `EBOOT.BIN` in the published boundary
+  list ([`data/functions-EBOOT.BIN.txt`](../data/functions-EBOOT.BIN.txt)), which covers its executable sections
+  except 152 bytes of gaps between functions: the game's own code, the open-source libraries it links and the Sony
+  SDK code it links. Other projects keep their SDK and library code in the total too. This repository does not
+  publish its reconstructions of the Sony code (or of the code not attributed yet), so that code counts as not
+  matched here; the objdiff report holds it as one `EBOOT.BIN/not-published` unit, counted and never matched.
+- **What is left out.** The Sony system module the disc ships beside the game (`pspnet_ap_dialog_dummy.prx`) is a
+  separate Sony program, not the game's code; other projects count the game's own executables. It stays in the strict
+  scope above.
+- **Data.** The report's data total is the executable's data as objdiff counts it: the allocated sections that are
+  not code (read-only and initialised data, exception tables, constructors, the module and import tables, bss), not
+  the relocation tables or headers. No data is counted as matched yet.
+- **Fully linked.** Trackers also show objdiff's "complete" code: the code of the recovered translation units whose
+  every function matches.
+
+The public-scope share in the README's detail leaves the Sony SDK code out of the total. It answers how much of what
+this repository can publish is done, and it is larger than the comparable figure for that reason; the milestones
+below count it.
+
 ## Milestones (capabilities on the way)
 
 As hst-decomp: every byte classified; game code matched (T1); all code matched; PSP rebuild of the game executable(s)
@@ -114,7 +145,7 @@ The recorded corrections (generated from `data/figure-corrections.json`; do not 
 
 <!-- lbpprogress:begin corrections -->
 
-No correction has been recorded.
+- Pull request 6 of the maintainers' repository (not public), approved by the maintainer on 2026-11-30: measurement corrected: the code total left the Sony SDK code the executable links (and its startup and unattributed code) out of the denominator; objdiff's matched code, as hst-decomp and other decompilations count it, divides by every function of the executable. Lowered: `docs/objdiff-report.json` `fuzzy_match_percent` from 21.672 to 16.198; `docs/objdiff-report.json` `matched_code_percent` from 21.672 to 16.198; `docs/objdiff-report.json` `matched_functions_percent` from 48.929 to 36.775; `docs/objdiff-report.json` `complete_code_percent` from 0.328 to 0.245; `docs/objdiff-report.json` `category:EBOOT.BIN.fuzzy_match_percent` from 21.672 to 16.198; `docs/objdiff-report.json` `category:EBOOT.BIN.matched_code_percent` from 21.672 to 16.198; `docs/objdiff-report.json` `category:EBOOT.BIN.matched_functions_percent` from 48.929 to 36.775; `docs/objdiff-report.json` `category:EBOOT.BIN.complete_code_percent` from 0.328 to 0.245.
 
 <!-- lbpprogress:end -->
 

@@ -134,13 +134,21 @@ def _value(v) -> float | None:
     return float(v)
 
 
+# the figures of data/public-figures.json, per module: the strict and public scopes, the public-scope match, and the
+# whole module's figures the README headline and the objdiff report count (lbppublish.figures)
+PUBLIC_FIGURE_KEYS = ("code_bytes", "strict_scope_bytes", "public_scope_bytes", "public_scope_functions",
+                      "public_t1_bytes", "public_t1_functions", "public_t1_percent", "functions", "t1_bytes",
+                      "t1_functions", "t1_percent", "data_bytes")
+
+
 def figures(name: str, doc) -> dict[str, float | None]:
     """{figure key: value} of one figure file (FIGURE_FILES).
 
     data/public-figures.json, per module (`<module>.<key>`): the strict scope (`code_bytes`, `strict_scope_bytes`) and
     the public scope (`public_scope_bytes`, `public_scope_functions`) are figures because the scope never shrinks
     (docs/COMPLETION.md), so a smaller denominator is a drop like a smaller numerator; `public_t1_bytes`,
-    `public_t1_functions` and `public_t1_percent` are; so is every number of a measured `t2` or `t3` (a dict:
+    `public_t1_functions` and `public_t1_percent` are; so are the whole module's figures (`functions`, `t1_bytes`,
+    `t1_functions`, `t1_percent`, `data_bytes`: the README headline and the report's totals); so is every number of a measured `t2` or `t3` (a dict:
     `<module>.t2.<key>`, a flag as 1/0), and a measurement that goes back to `not measured` (a string) makes them
     disappear. Not figures: `code_bytes_by_region_class` (an attribution of the same bytes: attributing an origin
     moves bytes from one class to another, so one count falls while another rises; their sum is `code_bytes`),
@@ -167,8 +175,7 @@ def figures(name: str, doc) -> dict[str, float | None]:
             raise ValueError(f"a {what} is listed twice ({sorted({i for i in ids if ids.count(i) > 1})})")
     if name == "data/public-figures.json":
         for module, fig in doc.items():
-            for key in ("code_bytes", "strict_scope_bytes", "public_scope_bytes", "public_scope_functions",
-                        "public_t1_bytes", "public_t1_functions", "public_t1_percent"):
+            for key in PUBLIC_FIGURE_KEYS:
                 if key in fig:
                     out[f"{module}.{key}"] = _value(fig[key])
             for tier in ("t2", "t3"):

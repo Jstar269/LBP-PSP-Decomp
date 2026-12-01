@@ -46,6 +46,12 @@ def module_figures(rows=ROWS, t2=None, **over) -> dict:
            "t2": t2 if t2 is not None else "not measured (no whole-module build report: python tools/lbpbuild.py)",
            "t3": "not measured"}
     fig.update(over)
+    # the whole module's figures (lbppublish.figures): every function, Sony code included (one held-back function)
+    held = fig["code_bytes"] > fig["public_scope_bytes"]
+    for key, value in (("functions", fig["public_scope_functions"] + int(held)), ("t1_bytes", fig["public_t1_bytes"]),
+                       ("t1_functions", fig["public_t1_functions"]), ("data_bytes", 0x30)):
+        fig.setdefault(key, value)
+    fig.setdefault("t1_percent", R.pct(fig["t1_bytes"], fig["code_bytes"]))
     return {"EBOOT.BIN": fig}
 
 
@@ -96,9 +102,21 @@ class FigureTests(unittest.TestCase):
         self.assertEqual(L.FIGURE_FILES, (R.FIGURES_REL, G.BADGE_REL, MS.RECORD_REL, R.REPORT_REL))
 
     def test_public_figures_count_the_scope_and_the_matched_code(self) -> None:
-        base = ["code_bytes", "public_scope_bytes", "public_scope_functions", "public_t1_bytes",
-                "public_t1_functions", "public_t1_percent", "strict_scope_bytes"]
+        base = ["code_bytes", "data_bytes", "functions", "public_scope_bytes", "public_scope_functions",
+                "public_t1_bytes", "public_t1_functions", "public_t1_percent", "strict_scope_bytes", "t1_bytes",
+                "t1_functions", "t1_percent"]
         self.assertEqual(sorted(L.figures(FIGS, module_figures())), [f"EBOOT.BIN.{k}" for k in base])
+
+    def test_every_whole_module_figure_is_guarded(self) -> None:
+        """The README headline and the report's totals (lbppublish.figures' whole-module keys): a drop in any one of
+        them alone is refused."""
+        for key in ("functions", "t1_bytes", "t1_functions", "t1_percent", "data_bytes"):
+            figs = module_figures()
+            lower = json.loads(json.dumps(figs))
+            lower["EBOOT.BIN"][key] -= 1
+            drops = L.guard(published(figs=figs), published(figs=lower))
+            self.assertEqual(len(drops), 1, (key, drops))
+            self.assertIn(f"EBOOT.BIN.{key}: ", drops[0])
         got = L.figures(FIGS, module_figures(t2=T2))
         self.assertEqual(sorted(k for k in got if ".t2." in k),
                          [f"EBOOT.BIN.t2.{k}" for k in sorted(T2) if k != "method"])
@@ -116,7 +134,7 @@ class FigureTests(unittest.TestCase):
         self.assertNotIn("total_units", got)
         self.assertNotIn("category:EBOOT.BIN.total_units", got)
         self.assertEqual((got["total_code"], got["matched_code"], got["category:EBOOT.BIN.matched_code"]),
-                         (448.0, 128.0, 128.0))
+                         (464.0, 128.0, 128.0))          # the whole module, Sony code included
         self.assertEqual(got["src/eboot/a_00001000.c.matched_code"], 64.0)
         self.assertFalse([k for k in got if "/" in k and k.rsplit(".", 1)[1].startswith("total_")])
 
@@ -190,6 +208,8 @@ class GuardTests(unittest.TestCase):
         # functions listed: the code counted but not published), which must grow by at least its count and its bytes
         def absorbing(functions: int, code: int, before: tuple[int, int] | None = None) -> tuple[dict, dict]:
             old, new = report(), report([r for r in ROWS if r[0] != 0x2000])
+            for doc in (old, new):      # the reports' own not-published unit is replaced by the one under test
+                doc["units"] = [u for u in doc["units"] if u["name"] != "EBOOT.BIN/not-published"]
             unit = {"name": "EBOOT.BIN/not-published",
                     "measures": {"total_code": str(code), "total_functions": functions},
                     "metadata": {"module_name": "EBOOT.BIN", "auto_generated": True}}

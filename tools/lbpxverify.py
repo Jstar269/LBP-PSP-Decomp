@@ -31,8 +31,10 @@ artifact of that source is present and current its linked code must hash to the 
 
 figures (no game needed: any public tree, by default the one this file sits in). From data/public-functions.txt
 (the public scope's functions behind the figures) and data/functions-<module>.txt it recounts the public scope and
-the matched bytes and functions of every module, and compares them with data/public-figures.json,
-docs/objdiff-report.json (top-level and per-module measures, and the units' sums), the README's figure blocks,
+the matched bytes and functions of every module, and the whole module's code bytes and functions (every function of
+the boundary list, Sony SDK code included: the headline and the report's totals), and compares them with
+data/public-figures.json, docs/objdiff-report.json (top-level and per-module measures, and the units' sums, over the
+whole module), the README's figure blocks (over the whole module),
 progress.json (the strict badge over data/modules.json), the ladder block of docs/COMPLETION.md and the T1
 milestones of docs/milestones.json (including that every REGRESSED flag follows from its record). Every row's source
 must exist, be listed in ORIGINS.json under a published class, and carry an LBPMATCH header with that module, start
@@ -450,6 +452,22 @@ def recount(rows: dict[str, list]) -> dict[str, dict]:
                 "matched_functions": sum(1 for r in rs if r[3])} for m, rs in rows.items()}
 
 
+def whole_counts(tree: Path, counts: dict[str, dict]) -> dict[str, dict]:
+    """{module: code bytes ("scope"), matched bytes, functions, matched functions} of every function of the module's
+    boundary list (data/functions-<module>.txt), Sony SDK code included: the headline figures and the objdiff report's
+    totals. Matched work is the rows' (published sources exist only in the public scope). A module without a list is
+    left out."""
+    out = {}
+    for module, c in counts.items():
+        path = tree / "data" / f"functions-{module}.txt"
+        if not path.is_file():
+            continue
+        ends = boundary_list(path)[2]
+        out[module] = {"scope": sum(e - s for s, e in ends.items()), "matched": c["matched"], "functions": len(ends),
+                       "matched_functions": c["matched_functions"]}
+    return out
+
+
 def share(part: int, whole: int) -> float:
     return round(100 * part / whole, 3) if whole else 0.0
 
@@ -494,6 +512,7 @@ def figure_problems(tree: Path, proofs: list[dict] | None = None) -> list[str]:
             if (h["module"], h["start"], h["symbol"]) != (module, start, name) or h["end"] < start + matched:
                 out.append(f"{where}: {source}'s header says {h['module']} 0x{h['start']:08x}-0x{h['end']:08x} "
                            f"{h['symbol']}")
+    whole = whole_counts(tree, counts)
     for module, fig in figures.items():
         c = counts.get(module)
         if c is None:
@@ -504,9 +523,20 @@ def figure_problems(tree: Path, proofs: list[dict] | None = None) -> list[str]:
         if got != want:
             out.append(f"data/public-figures.json {module}: {got}, recounted {want} (scope bytes, matched bytes, "
                        "functions, matched functions, percent)")
+        w = whole.get(module)
+        if w is None:
+            out.append(f"{module}: no data/functions-{module}.txt to recount the whole module's code")
+            continue
+        got = (fig.get("code_bytes"), fig.get("t1_bytes"), fig.get("functions"), fig.get("t1_functions"),
+               fig.get("t1_percent"))
+        want = (w["scope"], w["matched"], w["functions"], w["matched_functions"], share(w["matched"], w["scope"]))
+        if got != want:
+            out.append(f"data/public-figures.json {module} (whole module): {got}, recounted {want} (code bytes, "
+                       "matched bytes, functions, matched functions, percent)")
+    total = {k: sum(c[k] for c in whole.values()) for k in ("scope", "matched", "functions", "matched_functions")}
+    out += report_problems(tree, whole, total)
+    out += readme_problems(tree, whole, total)
     total = {k: sum(c[k] for c in counts.values()) for k in ("scope", "matched", "functions", "matched_functions")}
-    out += report_problems(tree, counts, total)
-    out += readme_problems(tree, counts, total)
     out += ladder_problems(tree, figures, total)
     out += milestone_problems(tree, counts)
     if proofs is not None:

@@ -274,11 +274,25 @@ class FigureTests(unittest.TestCase):
         self.assertTrue(mine and first, (mine, first))
 
     def test_a_readme_figure_or_a_report_total_that_was_edited(self) -> None:
-        self.edit("README.md", "128 of the 448 code bytes", "129 of the 448 code bytes")
+        self.edit("README.md", "128 of the 464 code bytes", "129 of the 464 code bytes")
         self.assertTrue(any("README.md" in p for p in X.figure_problems(self.tree)))
-        self.edit("README.md", "129 of the 448 code bytes", "128 of the 448 code bytes")
+        self.edit("README.md", "129 of the 464 code bytes", "128 of the 464 code bytes")
         self.edit("docs/objdiff-report.json", '"matched_code":"128"', '"matched_code":"127"')
         self.assertTrue(any("objdiff-report" in p for p in X.figure_problems(self.tree)))
+
+    def test_the_headline_total_is_every_function_of_the_boundary_list(self) -> None:
+        """The README's code matched and the report's totals count every function of data/functions-<module>.txt,
+        Sony SDK code included (the comparable figure); a total that is only the public scope is refused, and so are
+        whole-module figures that disagree with the boundary list."""
+        self.assertIn("128 of the 464 code bytes", (self.tree / "README.md").read_text(encoding="utf-8"))
+        self.edit("README.md", "128 of the 464 code bytes", "128 of the 448 code bytes")
+        self.assertTrue(any("README.md code matched" in p for p in X.figure_problems(self.tree)))
+        self.edit("README.md", "128 of the 448 code bytes", "128 of the 464 code bytes")
+        self.edit("docs/objdiff-report.json", '"total_code":"464"', '"total_code":"448"')
+        self.assertTrue(any("objdiff-report.json measures" in p for p in X.figure_problems(self.tree)))
+        self.edit("docs/objdiff-report.json", '"total_code":"448"', '"total_code":"464"')
+        self.edit("data/public-figures.json", '"functions": 5', '"functions": 4')
+        self.assertTrue(any("whole module" in p for p in X.figure_problems(self.tree)))
 
     def test_a_record_or_a_ladder_that_was_edited(self) -> None:
         record = json.loads((self.tree / "docs/milestones.json").read_text(encoding="utf-8"))

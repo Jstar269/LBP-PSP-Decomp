@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -16,14 +17,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpreport as R  # noqa: E402
 
-T1_ONLY = {"M.BIN": {"public_scope_bytes": 1000, "public_t1_bytes": 250, "public_t1_percent": 25.0,
+WHOLE = {"code_bytes": 1000, "functions": 40, "t1_bytes": 250, "t1_functions": 10, "t1_percent": 25.0,
+         "data_bytes": 300}
+T1_ONLY = {"M.BIN": {**WHOLE, "public_scope_bytes": 1000, "public_t1_bytes": 250, "public_t1_percent": 25.0,
                      "public_scope_functions": 40, "public_t1_functions": 10,
                      "t2": "not measured (stale)", "t3": "not measured"}}
-WITH_T2 = {"M.BIN": {"public_scope_bytes": 1000, "public_t1_bytes": 250, "public_t1_percent": 25.0,
+WITH_T2 = {"M.BIN": {**WHOLE, "public_scope_bytes": 1000, "public_t1_bytes": 250, "public_t1_percent": 25.0,
                      "public_scope_functions": 40, "public_t1_functions": 10,
                      "t2": {"public_t2_bytes": 200, "public_t2_data_bytes": 16, "public_t2_percent": 20.0},
                      "t3": "not measured"}}
-TWO = {**T1_ONLY, "N.PRX": {"public_scope_bytes": 500, "public_t1_bytes": 100, "public_t1_percent": 20.0,
+TWO = {**T1_ONLY, "N.PRX": {"code_bytes": 500, "functions": 20, "t1_bytes": 100, "t1_functions": 5,
+                            "t1_percent": 20.0, "data_bytes": 50,
+                            "public_scope_bytes": 500, "public_t1_bytes": 100, "public_t1_percent": 20.0,
                             "public_scope_functions": 20, "public_t1_functions": 5, "t2": "x", "t3": "x"}}
 KEYS = {"measures", "units", "version", "categories", "name", "metadata", "module_name", "progress_categories", "id",
         "fuzzy_match_percent", "total_code", "matched_code", "matched_code_percent", "total_data", "matched_data",
@@ -57,13 +62,57 @@ class ReportTests(unittest.TestCase):
     def test_the_report_is_tier_t1_whatever_t2_says(self) -> None:
         self.assertEqual(R.build_report(WITH_T2), R.build_report(T1_ONLY))
         m = R.build_report(WITH_T2)["measures"]
-        self.assertEqual((m["total_data"], m["matched_data"], m["complete_code"]), ("0", "0", "0"))
+        self.assertEqual((m["total_data"], m["matched_data"], m["complete_code"]), ("300", "0", "0"))
 
     def test_modules_add_up(self) -> None:
         m = R.build_report(TWO)["measures"]
         self.assertEqual((m["total_code"], m["matched_code"], m["total_functions"], m["matched_functions"],
-                          m["total_units"]), ("1500", "350", 60, 15, 2))
+                          m["total_units"], m["total_data"]), ("1500", "350", 60, 15, 2, "350"))
         self.assertEqual(m["matched_code_percent"], round(100 * 350 / 1500, 3))
+
+    def test_the_total_is_every_function_of_the_module_sony_sdk_included(self) -> None:
+        """objdiff's matched code, the figure other decompilations headline, divides by all of the module's code. The
+        public scope (Sony SDK code left out) is what the rows list; the rest is one not-published unit that is counted
+        and never matched, so the share is the whole module's, lower than the public scope's."""
+        figs = json.loads(json.dumps(SMALL))
+        figs["M.BIN"].update(code_bytes=0x100, functions=10, t1_percent=18.75)
+        rep = R.build_report(figs, ROWS)
+        m = rep["measures"]
+        self.assertEqual((m["total_code"], m["matched_code"], m["matched_code_percent"]), ("256", "48", 18.75))
+        self.assertEqual((m["total_functions"], m["matched_functions"], m["matched_functions_percent"]), (10, 2, 20.0))
+        self.assertEqual(m["fuzzy_match_percent"], 18.75)
+        held = rep["units"][-1]
+        self.assertEqual(held["name"], "M.BIN/not-published")
+        self.assertEqual(held["measures"], {"total_code": "192", "total_functions": 6})
+        self.assertEqual(held["metadata"], {"complete": False, "module_name": "M.BIN", "progress_categories": ["M.BIN"],
+                                            "auto_generated": True})
+        self.assertNotIn("functions", held)
+        self.assertEqual(R.unit_problems(rep), [])
+        self.assertEqual(rep["categories"][0]["measures"], {**m, "total_units": 5})
+        self.assertEqual(R.build_report(figs)["measures"]["total_code"], "256")      # without the rows too
+        self.assertEqual([u["name"] for u in R.build_report(SMALL, ROWS)["units"]][-1],
+                         "M.BIN/not-yet-recovered/FUN_00000138")                    # nothing held back: no such unit
+
+    def test_total_data_is_the_modules_data(self) -> None:
+        rep = R.build_report(TWO)
+        self.assertEqual({c["id"]: c["measures"]["total_data"] for c in rep["categories"]},
+                         {"M.BIN": "300", "N.PRX": "50"})
+        self.assertEqual((rep["measures"]["matched_data"], rep["measures"]["matched_data_percent"]), ("0", 0.0))
+
+    def test_matched_code_outside_the_public_scope_or_a_scope_larger_than_the_module_is_refused(self) -> None:
+        for field, value in (("t1_bytes", 260), ("t1_functions", 11), ("code_bytes", 999), ("functions", 39),
+                             ("t1_percent", 24.0)):
+            bad = json.loads(json.dumps(T1_ONLY))
+            bad["M.BIN"][field] = value
+            with self.assertRaises(ValueError, msg=field):
+                R.build_report(bad)
+
+    def test_figures_without_whole_module_counts_are_refused(self) -> None:
+        for field in ("code_bytes", "functions", "t1_bytes", "data_bytes"):
+            old = json.loads(json.dumps(T1_ONLY))
+            del old["M.BIN"][field]
+            with self.assertRaises(KeyError, msg=field):
+                R.build_report(old)
 
     def test_empty_scope_is_zero_percent(self) -> None:
         m = R.measures(0, 0, 0, 0, 1)
@@ -98,7 +147,7 @@ class ReportTests(unittest.TestCase):
             path.write_text(R.render(R.build_report(T1_ONLY)), encoding="utf-8")
             self.assertEqual(R.differences(T1_ONLY, path), [])
             newer = json.loads(json.dumps(T1_ONLY))
-            newer["M.BIN"].update(public_t1_functions=11)
+            newer["M.BIN"].update(public_t1_functions=11, t1_functions=11)
             self.assertIn("r.json matched_functions: 10, figures say 11", R.differences(newer, path))
             path.write_text("{", encoding="utf-8")
             self.assertTrue(R.differences(T1_ONLY, path)[0].startswith("r.json is not valid JSON"))
@@ -136,8 +185,51 @@ class ReportTests(unittest.TestCase):
 # rows of a module M.BIN: two published sources and two functions no source matches yet
 ROWS = {"M.BIN": [(0x100, 0x20, 0x20, "src/m/a.c", "do_a"), (0x120, 0x8, 0, None, None),
                   (0x128, 0x10, 0x10, "src/m/b.cpp", "FUN_00000128"), (0x138, 0x8, 0, None, None)]}
-SMALL = {"M.BIN": {"public_scope_bytes": 0x40, "public_t1_bytes": 0x30, "public_t1_percent": 75.0,
+SMALL = {"M.BIN": {"code_bytes": 0x40, "functions": 4, "t1_bytes": 0x30, "t1_functions": 2, "t1_percent": 75.0,
+                   "data_bytes": 0x10,
+                   "public_scope_bytes": 0x40, "public_t1_bytes": 0x30, "public_t1_percent": 75.0,
                    "public_scope_functions": 4, "public_t1_functions": 2, "t2": "x", "t3": "x"}}
+
+
+def elf(sections: tuple = (), loads: tuple = ()) -> bytes:
+    """A minimal ELF32 little-endian image: program headers `loads` ((p_flags, p_filesz, p_memsz) of PT_LOAD
+    segments) and section headers `sections` ((sh_type, sh_flags, sh_size)); no section bodies are needed."""
+    ph = b"".join(struct.pack("<8I", 1, 0, 0, 0, filesz, memsz, flags, 4) for flags, filesz, memsz in loads)
+    sh = b"".join(struct.pack("<10I", 0, typ, flags, 0, 0, size, 0, 0, 4, 0) for typ, flags, size in sections)
+    shoff = 0x34 + len(ph) if sections else 0
+    return (b"\x7fELF" + bytes([1, 1, 1]) + bytes(9)
+            + struct.pack("<HHIIIIIHHHHHH", 2, 8, 1, 0, 0x34, shoff, 0, 0x34, 32, len(loads), 40, len(sections), 0)
+            + ph + sh)
+
+
+PROGBITS, NOBITS, REL = 1, 8, 0x700000A0
+X, A, W = 0x4, 0x2, 0x1
+
+
+class DataBytesTests(unittest.TestCase):
+    """data_bytes: a module's data as objdiff's report counts it (total_data: data and bss sections), never the
+    relocation tables, headers or code."""
+
+    def test_allocated_sections_that_are_not_code_including_bss(self) -> None:
+        """The game executable's layout: .text, .rodata, .data, .eh_frame, .ctors, .bss, relocation sections."""
+        image = elf(sections=((PROGBITS, A | X, 0x100), (PROGBITS, A, 0x40), (PROGBITS, A | W, 0x20),
+                              (PROGBITS, A, 0x8), (PROGBITS, A | W, 0x4), (NOBITS, A | W, 0x30), (REL, 0, 0x50),
+                              (3, 0, 0x11)),
+                    loads=((A | W | 1, 0x16c, 0x1a0),))
+        self.assertEqual(R.data_bytes(image), 0x40 + 0x20 + 0x8 + 0x4 + 0x30)   # the bss section, not the tail
+
+    def test_bss_without_a_sized_section_is_the_load_segments_zero_filled_tail(self) -> None:
+        for bss in ((NOBITS, A | W, 0),), ():
+            image = elf(sections=((PROGBITS, A | X, 0x100), (PROGBITS, A | W, 0x20), (REL, 0, 0x50), *bss),
+                        loads=((7, 0x120, 0x150),))
+            self.assertEqual(R.data_bytes(image), 0x20 + 0x30, bss)
+
+    def test_an_image_without_section_headers_counts_its_data_segments(self) -> None:
+        self.assertEqual(R.data_bytes(elf(loads=((5, 0x100, 0x100), (6, 0x8, 0x20)))), 0x20)
+
+    def test_not_an_elf_image(self) -> None:
+        with self.assertRaises(ValueError):
+            R.data_bytes(b"\0PSP" + bytes(0x60))
 
 
 class UnitTests(unittest.TestCase):

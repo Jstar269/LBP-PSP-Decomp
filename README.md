@@ -39,11 +39,11 @@ the work of [Nakagawa Recomp](https://github.com/Jstar269/nakagawa-recomp), whic
 
 | | Progress | What it counts |
 |---|---|---|
-| **Code matched** (T1) | **21.7%** | 620,052 of the 2,861,108 code bytes of the public scope come from C or C++ that compiles, function by function, to the game's exact bytes. |
-| **Functions matched** (T1) | **48.9%** | 5,731 of the 11,713 functions of the public scope. |
+| **Code matched** (T1) | **16.2%** | 620,052 of the 3,827,976 code bytes of the game's executable (`EBOOT.BIN`), Sony SDK code included, are in functions whose C or C++ source compiles, function by function, to the game's exact bytes. |
+| **Functions matched** (T1) | **36.8%** | 5,731 of the 15,584 functions of the executable. |
 | **Built from source** (T2) | not measured | No whole-module build of the current accepted proofs yet (`python tools/lbpbuild.py`). |
 
-Code and functions matched are the figures the trackers ([bytematch.dev](https://bytematch.dev/Jstar269/lbp-psp-decomp), [recomp.fyi](https://recomp.fyi)) show. The public scope is the game's own code and the open-source libraries it links; Sony SDK code the game links is not published and not counted here, but stays in the project's strict finish line ([`docs/COMPLETION.md`](docs/COMPLETION.md)). Measured from the maintainer's private ledger of accepted proofs of 2026-11-30 by `tools/lbppublish.py`, which needs that ledger.
+Code and functions matched are the figures the trackers ([bytematch.dev](https://bytematch.dev/Jstar269/lbp-psp-decomp), [recomp.fyi](https://recomp.fyi)) show, and the ones to compare with other matching decompilations: objdiff's matched code and functions, exact matches only, over every function of the game's executable, including the Sony SDK code this repository does not publish ([how they compare](docs/COMPLETION.md#comparing-with-other-decompilations)). The project's strict finish line is in [`docs/COMPLETION.md`](docs/COMPLETION.md). Measured from the maintainer's private ledger of accepted proofs of 2026-11-30 by `tools/lbppublish.py`, which needs that ledger.
 
 <!-- lbpfigures:end -->
 
@@ -89,11 +89,13 @@ output of the game to web tools such as decomp.me, pastebins or public issues.
 
 <!-- lbpfigures:begin readme-progress -->
 
-**5,731 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-11-30 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the public scope:
+**5,731 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-11-30 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the whole executable, Sony SDK code included:
 
 | Module | Matched / functions | Matched / code bytes | Share of bytes |
 |---|---|---|---|
-| `EBOOT.BIN` | 5,731 / 11,713 | 620,052 / 2,861,108 | 21.672 % |
+| `EBOOT.BIN` | 5,731 / 15,584 | 620,052 / 3,827,976 | 16.198 % |
+
+`EBOOT.BIN` public scope (the game's own code and the open-source libraries it links, which this repository publishes; Sony SDK code, Sony's startup code and the code not attributed yet are left out of the total, so this share is not comparable with other projects' figures): 5,731 / 11,713 functions, 620,052 / 2,861,108 code bytes (21.672 %).
 
 `EBOOT.BIN` built from source (T2): not measured (no whole-module build report: python tools/lbpbuild.py).
 
@@ -105,8 +107,9 @@ sources the promotion gate (`tools/lbppromote.py`) has accepted. Progress tracke
 `data/public-figures.json` and from the same figures. Its units are the game's translation units, recovered from the
 program's static constructors ([`data/translation-units.json`](data/translation-units.json): the program keeps no file
 names, so each is numbered and named by its first function); the open-source library code outside them has one unit
-per published source and one "not yet recovered" unit per function no source matches yet. bytematch.dev draws a tile
-per unit and, inside one, a tile per function. The functions come from the published boundary list
+per published source and one "not yet recovered" unit per function no source matches yet; and the Sony SDK code and
+the code not attributed yet, which are not published, are one `EBOOT.BIN/not-published` unit, counted in the total
+and never matched. bytematch.dev draws a tile per unit and, inside one, a tile per function. The functions come from the published boundary list
 ([`data/functions-EBOOT.BIN.txt`](data/functions-EBOOT.BIN.txt)) and
 [`data/public-functions.txt`](data/public-functions.txt) (`python tools/lbpreport.py --check` compares them). Public CI cannot build the project, so
 [`progress-report.yml`](.github/workflows/progress-report.yml) uploads the committed file as the artifact

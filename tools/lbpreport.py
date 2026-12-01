@@ -32,19 +32,29 @@ data/public-functions.txt, one row per function of the public scope, in this ord
                                         function, with metadata.source_path its path
   <module>/not-yet-recovered/FUN_<addr> a function of the public scope in neither; auto_generated, since it is no
                                         source file
-Units are in address order; their code and function counts add up to the module figures (`unit_problems` checks it,
-and build_report refuses rows that disagree with the figures).
+  <module>/not-published                the rest of the module's code: the Sony SDK code it links, Sony's startup code
+                                        and the code not attributed yet (lbppublish.EXCLUDED_CLASSES), which this
+                                        repository does not publish. Counted, as every function of the executable is,
+                                        but listing no functions and never matched; auto_generated
+Units are in address order (the not-published unit last); their code and function counts add up to the module figures
+(`unit_problems` checks it, and build_report refuses rows that disagree with the figures).
 
-WHAT THE NUMBERS MEAN (honest by construction). The report is always tier T1, so bytes and functions share one basis
-(the whole-module build, T2, has no function count; its figure is the README headline, not the trackers').
-  total_code / matched_code      the module's public scope in bytes (the game's own code and the open-source libraries
-                                 it links; Sony SDK code is outside it) / the bytes of it owned by accepted proofs of
-                                 published sources (public_t1_bytes): functions that match exactly in isolation
-  total_functions / matched_...  the public scope's functions / those of them with such a proof
-                                 (public_scope_functions, public_t1_functions)
-  fuzzy_match_percent            equal to matched_code_percent: near misses are not counted
-  total_data / matched_data      0 and 0: data is not a progress claim here
+WHAT THE NUMBERS MEAN (honest by construction, and comparable: objdiff's own meaning of each field, the one other
+matching decompilations' reports use). The report is always tier T1, so bytes and functions share one basis (the
+whole-module build, T2, has no function count).
+  total_code / matched_code      every function of the module in bytes (code_bytes: the game's own code, the open-
+                                 source libraries it links and the Sony SDK code it links) / the bytes owned by
+                                 accepted proofs of published sources (t1_bytes): functions that match exactly in
+                                 isolation. Sony SDK code counts as not matched, since its sources are not published
+  total_functions / matched_...  the module's functions / those with such a proof (functions, t1_functions)
+  fuzzy_match_percent            equal to matched_code_percent: near misses are not counted, so this is a lower bound
+                                 of objdiff's own fuzzy figure
+  total_data / matched_data      the module's data as objdiff counts it (data_bytes, `data_bytes` below: the allocated
+                                 sections that are not executable, bss included; not relocation tables or headers) /
+                                 0: data is not counted as matched yet, so the report never reads as complete
   complete_code / complete_units the code and number of recovered units whose every function is matched
+The public scope (public_scope_*, public_t1_*: the code this repository can publish, Sony SDK code left out of the total)
+is what data/public-functions.txt lists and the milestones count; it is not the report's total.
 The report carries what the public tree already publishes: function names (FUN_<address> or a source's header name),
 addresses and sizes (data/functions-EBOOT.BIN.txt), and source paths. No game bytes, disassembly or decompiler output.
 """
@@ -53,6 +63,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import json
+import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,6 +76,7 @@ ROWS_PATH = ROOT / ROWS_REL
 REPORT_PATH = ROOT / REPORT_REL
 REPORT_VERSION = 2
 NOT_RECOVERED = "not-yet-recovered"
+NOT_PUBLISHED = "not-published"
 ROWS_HEADER = ("# The public scope's functions (tools/lbppublish.py, tools/lbpreport.py): module, start (hex), size, "
                "matched bytes, source, name\n"
                "# source and name are - for a function no published source matches yet\n")
@@ -74,13 +86,41 @@ def pct(part: int, whole: int) -> float:
     return round(100 * part / whole, 3) if whole else 0.0
 
 
+SHF_ALLOC, SHF_EXECINSTR, SHT_NOBITS, PT_LOAD, PF_X = 0x2, 0x4, 8, 1, 0x1
+
+
+def data_bytes(image: bytes) -> int:
+    """The data of a decrypted module image as objdiff counts it (its report's total_data: the sizes of the data and
+    bss sections, so the figure is comparable with other decompilations' reports): every allocated section that is
+    not executable (read-only, initialised and small data, the module info, the import and export tables, exception
+    tables, constructors, zero-initialised data), plus the zero-filled tail of the load segments (memory size beyond
+    file size) when no zero-initialised section of non-zero size describes it (a `.bss` header of size 0 describes
+    nothing). Relocation tables, headers and the executable sections
+    are not data. An image without section headers counts its non-executable load segments' memory size and the
+    zero-filled tail of the executable ones (read-only data inside an executable segment cannot be told apart there,
+    so such a figure is a lower bound). The same rule as hst-decomp's tools/hstprogress.py data_bytes."""
+    if image[:4] != b"\x7fELF" or len(image) < 0x34:
+        raise ValueError("not an ELF32 image")
+    phoff, shoff = struct.unpack_from("<II", image, 0x1C)
+    phentsize, phnum, shentsize, shnum = struct.unpack_from("<HHHH", image, 0x2A)
+    loads = [p for p in (struct.unpack_from("<8I", image, phoff + i * phentsize) for i in range(phnum))
+             if p[0] == PT_LOAD]
+    tail = sum(p[5] - p[4] for p in loads if p[5] > p[4])          # (p_memsz - p_filesz) of each load segment
+    if shoff and shnum:
+        sections = [struct.unpack_from("<10I", image, shoff + i * shentsize) for i in range(shnum)]
+        data = [s for s in sections if s[2] & SHF_ALLOC and not s[2] & SHF_EXECINSTR]
+        return sum(s[5] for s in data) + (0 if any(s[1] == SHT_NOBITS and s[5] for s in data) else tail)
+    return sum(p[5] for p in loads if not p[6] & PF_X) + sum(p[5] - p[4] for p in loads if p[6] & PF_X and p[5] > p[4])
+
+
 def measures(total_code: int, matched_code: int, total_functions: int, matched_functions: int, units: int,
-             complete_code: int = 0, complete_units: int = 0) -> dict:
-    """One objdiff `Measures` message (JSON form): u64 as strings, u32 and floats as numbers."""
+             complete_code: int = 0, complete_units: int = 0, total_data: int = 0) -> dict:
+    """One objdiff `Measures` message (JSON form): u64 as strings, u32 and floats as numbers. No data is counted as
+    matched (matched_data 0)."""
     matched_pct = pct(matched_code, total_code)
     return {"fuzzy_match_percent": matched_pct,
             "total_code": str(total_code), "matched_code": str(matched_code), "matched_code_percent": matched_pct,
-            "total_data": "0", "matched_data": "0", "matched_data_percent": 0.0,
+            "total_data": str(total_data), "matched_data": "0", "matched_data_percent": 0.0,
             "total_functions": total_functions, "matched_functions": matched_functions,
             "matched_functions_percent": pct(matched_functions, total_functions),
             "complete_code": str(complete_code), "complete_code_percent": pct(complete_code, total_code),
@@ -96,9 +136,9 @@ def unit_measures(code: int, matched_code: int, functions: int, matched_function
             if v not in (0, 0.0, "0")}
 
 
-def module_figure(name: str, fig: dict) -> tuple[int, int, int, int]:
-    """(scope bytes, matched bytes, scope functions, matched functions) of one module, tier T1. Refuses figures whose
-    counts and published percentage disagree."""
+def scope_figure(name: str, fig: dict) -> tuple[int, int, int, int]:
+    """(scope bytes, matched bytes, scope functions, matched functions) of one module's public scope, tier T1: what
+    data/public-functions.txt lists. Refuses figures whose counts and published percentage disagree."""
     scope, done = fig["public_scope_bytes"], fig["public_t1_bytes"]
     n_scope, n_done = fig["public_scope_functions"], fig["public_t1_functions"]
     if not 0 <= done <= scope:
@@ -109,6 +149,25 @@ def module_figure(name: str, fig: dict) -> tuple[int, int, int, int]:
         raise ValueError(f"{name}: {done}/{scope} B is {pct(done, scope)}%, but the figures publish "
                          f"{fig['public_t1_percent']}%")
     return scope, done, n_scope, n_done
+
+
+def module_figure(name: str, fig: dict) -> tuple[int, int, int, int]:
+    """(code bytes, matched bytes, functions, matched functions) of the whole module, tier T1: every function of it,
+    Sony SDK code included, which is the report's total. Refuses figures whose counts and published percentage
+    disagree, whose public scope is not inside the module, or whose matched code lies outside the public scope (a
+    published source there would be counted in no listed unit)."""
+    code, done = fig["code_bytes"], fig["t1_bytes"]
+    n, n_done = fig["functions"], fig["t1_functions"]
+    scope, s_done, n_scope, n_s_done = scope_figure(name, fig)
+    if not (scope <= code and n_scope <= n):
+        raise ValueError(f"{name}: the public scope ({scope} B, {n_scope} functions) exceeds the module ({code} B, "
+                         f"{n} functions)")
+    if (done, n_done) != (s_done, n_s_done):
+        raise ValueError(f"{name}: {done - s_done} matched bytes ({n_done - n_s_done} functions) outside the public "
+                         "scope")
+    if pct(done, code) != fig["t1_percent"]:
+        raise ValueError(f"{name}: {done}/{code} B is {pct(done, code)}%, but the figures publish {fig['t1_percent']}%")
+    return code, done, n, n_done
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -207,32 +266,42 @@ def module_units(module: str, rows: list[tuple], tus: list[tuple[int, int, str]]
 def build_report(figures: dict, rows: dict[str, list[tuple]] | None = None,
                  tus: dict[str, list[tuple[int, int, str]]] | None = None) -> dict:
     """The report for the content of data/public-figures.json and, when given, data/public-functions.txt (without the
-    rows, one unit per module) and data/translation-units.json (read_units). Refuses rows that do not add up to the
-    figures."""
+    rows, one unit per module) and data/translation-units.json (read_units). The total is every function of each
+    module (module_figure); the rows list the public scope, and the rest of the module's code is one not-published
+    unit. Refuses rows that do not add up to the figures."""
     units, categories = [], []
     sums = [0, 0, 0, 0]
     complete = [0, 0]
+    data = 0
     for name, fig in figures.items():
         row = module_figure(name, fig)
         if rows is None:
-            mod_units = [{"name": name, "measures": measures(*row, 1),
+            mod_units = [{"name": name, "measures": measures(*row, 1, total_data=fig["data_bytes"]),
                           "metadata": {"module_name": name, "progress_categories": [name]}}]
         else:
             mine = rows.get(name, [])
             got = (sum(r[1] for r in mine), sum(r[2] for r in mine), len(mine), sum(1 for r in mine if r[3]))
-            if got != row:
+            scope = scope_figure(name, fig)
+            if got != scope:
                 raise ValueError(f"{name}: the rows give {got} (scope bytes, matched bytes, functions, matched "
-                                 f"functions), the figures {row}")
+                                 f"functions), the figures {scope}")
             mod_units = module_units(name, mine, (tus or {}).get(name))
+            held_code, held_functions = row[0] - scope[0], row[2] - scope[2]
+            if held_code or held_functions:
+                mod_units.append({"name": f"{name}/{NOT_PUBLISHED}",
+                                  "measures": unit_measures(held_code, 0, held_functions, 0),
+                                  "metadata": {"complete": False, "module_name": name, "progress_categories": [name],
+                                               "auto_generated": True}})
         done = [u for u in mod_units if u["metadata"].get("complete")]
         mine_complete = [sum(int(u["measures"]["total_code"]) for u in done), len(done)]
-        m = measures(*row, len(mod_units), *mine_complete)
+        m = measures(*row, len(mod_units), *mine_complete, total_data=fig["data_bytes"])
         units.extend(mod_units)
         categories.append({"id": name, "name": name, "measures": m})
         sums = [a + b for a, b in zip(sums, row)]
         complete = [a + b for a, b in zip(complete, mine_complete)]
-    return {"measures": measures(*sums, len(units), *complete), "units": units, "version": REPORT_VERSION,
-            "categories": categories}
+        data += fig["data_bytes"]
+    return {"measures": measures(*sums, len(units), *complete, total_data=data), "units": units,
+            "version": REPORT_VERSION, "categories": categories}
 
 
 def unit_problems(report: dict) -> list[str]:
@@ -292,7 +361,7 @@ def differences(figures: dict, path: Path = REPORT_PATH, rows: dict[str, list[tu
     h, w = have.get("measures", {}), want["measures"]
     out = [f"{path.name} {k}: {h.get(k)}, figures say {w[k]}"
            for k in ("total_code", "matched_code", "matched_code_percent", "total_functions", "matched_functions",
-                     "total_units")
+                     "total_data", "total_units")
            if h.get(k) != w[k]]
     return out or [f"{path.name} differs from the figures (run tools/lbpreport.py)"]
 
