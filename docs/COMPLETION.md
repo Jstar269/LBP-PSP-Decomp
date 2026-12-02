@@ -67,12 +67,12 @@ The tier ladder of the published figures, over the same strict scope (generated;
 
 | Tier | Bytes | Share of the strict scope (4,088,394 B) |
 |---|---|---|
-| T1: function matches (published sources) | 619,824 B | 15.161% |
+| T1: function matches (published sources) | 622,128 B | 15.217% |
 | T2: whole-module build | not measured | 0.000% |
 | T3: shifted build | not measured | 0.000% |
 | T4: strict (reviewed) | 0 B | 0.000% |
 
-Measured from `data/public-figures.json` (the accepted proofs of 2026-11-30) by `tools/lbpprogress.py`; the strict scope is every byte of every module `data/modules.json` lists. T1 counts published sources only, so Sony SDK code matched in the maintainer's tree is not in it. A tier that is not measured counts 0. [`progress.json`](../progress.json) is the strict figure as a badge.
+Measured from `data/public-figures.json` (the accepted proofs of 2026-12-02) by `tools/lbpprogress.py`; the strict scope is every byte of every module `data/modules.json` lists. T1 counts published sources only, so Sony SDK code matched in the maintainer's tree is not in it. A tier that is not measured counts 0. [`progress.json`](../progress.json) is the strict figure as a badge.
 
 <!-- lbpprogress:end -->
 

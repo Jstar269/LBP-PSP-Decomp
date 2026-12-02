@@ -1,0 +1,14 @@
+/* LBPMATCH module=EBOOT.BIN start=0x089417a8 end=0x089417bc symbol=FUN_089417a8 lang=c++ */
+/* Hand-written reconstruction from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): sets the vtable pointer to DAT_08badf48 and runs FUN_08ad271c on the member at +20; exact match verified; names and types await human review. */
+extern char DAT_08badf48[];
+struct Obj_089417a8 {
+    void *vptr;
+    char unk_4[16];
+    char sub[1];
+};
+extern "C" void FUN_08ad271c(void *);
+extern "C" void FUN_089417a8(Obj_089417a8 *self)
+{
+    self->vptr = DAT_08badf48;
+    FUN_08ad271c(self->sub);
+}
