@@ -221,14 +221,29 @@ def _functions(unit: dict) -> dict[str, tuple[str, int, bool]]:
 
 def moved(name: str, old_doc, new_doc) -> list[str]:
     """Every function listed in a published unit of the objdiff report that is no longer listed in that unit and is
-    not accounted for in the candidate (hst-decomp's tools/hstrelease.py, adapted). Accounted for means: listed in
-    another unit of the same module, at least as large as before and, if it was matched, still matched (hst-decomp
-    asks every moved function to be matched; here a recovered translation unit also takes in unmatched functions); or,
-    for a function that was unmatched, absorbed by the module's unlisted unit (an auto-generated unit that lists no
-    functions), whose total_functions and total_code grow by at least the absorbed count and bytes. This report has no
-    unlisted unit, so an unmatched function that leaves the public scope is not accounted for."""
+    not accounted for in the candidate (hst-decomp's tools/hstrelease.py, adapted), except a matched function that no
+    unit lists any more: that one is a drop (left()). Accounted for means: listed in another unit of the same module,
+    at least as large as before and, if it was matched, still matched (hst-decomp asks every moved function to be
+    matched; here a recovered translation unit also takes in unmatched functions); or, for a function that was
+    unmatched, absorbed by the module's unlisted unit (an auto-generated unit that lists no functions), whose
+    total_functions and total_code grow by at least the absorbed count and bytes. This report has no unlisted unit, so
+    an unmatched function that leaves the public scope is not accounted for. These are never a correction."""
+    return _departures(name, old_doc, new_doc)[0]
+
+
+def left(name: str, old_doc, new_doc) -> list[tuple[str, float, float | None, str]]:
+    """drops() of every matched function listed in a published unit of the objdiff report that no unit of its module
+    lists any more (it left the public scope, for example as Sony code): the figure key is
+    `<unit>.function.<name>@<address>`, the published value its matched bytes and the candidate value None. Like any
+    drop it is published only with a recorded correction (the maintainer's choice for private pull request 7; in
+    hst-decomp it is never a correction)."""
+    return _departures(name, old_doc, new_doc)[1]
+
+
+def _departures(name: str, old_doc, new_doc) -> tuple[list[str], list[tuple[str, float, float | None, str]]]:
+    """(moved(), left())."""
     if name != "docs/objdiff-report.json":
-        return []
+        return [], []
     old_units = {u["name"]: u for u in old_doc.get("units", [])}
     new_units = {u["name"]: u for u in new_doc.get("units", [])}
     listed: dict[tuple[str, str], tuple[str, str, int, bool]] = {}
@@ -236,6 +251,7 @@ def moved(name: str, old_doc, new_doc) -> list[str]:
         for address, (fname, size, matched) in _functions(u).items():
             listed[(_module(u), address)] = (u["name"], fname, size, matched)
     out = []
+    gone: list[tuple[str, float, float | None, str]] = []
     pending: list[tuple[str, str]] = []  # (module, description) of unmatched functions no unit lists any more
     absorbed: dict[str, list[int]] = {}
     for uname, u in old_units.items():
@@ -256,7 +272,9 @@ def moved(name: str, old_doc, new_doc) -> list[str]:
                 acc[1] += size
                 pending.append((_module(u), where))
             else:
-                out.append(f"{where} disappeared from the report (it was matched)")
+                key = f"{uname}.function.{fname}@{address}"
+                gone.append((key, float(size), None, f"{name} {key}: {size:g} published, now missing (the function "
+                                                     "disappeared from the report; it was matched)"))
     grown = {}
     for uname, u in new_units.items():
         if u.get("functions") or not (u.get("metadata") or {}).get("auto_generated"):
@@ -272,13 +290,13 @@ def moved(name: str, old_doc, new_doc) -> list[str]:
         if g[0] < count or g[1] < size:
             out.append(f"{where} disappeared from the report (the module's unlisted units grew by {g[0]} "
                        f"functions / {g[1]} B, {count} functions / {size} B left the listed units)")
-    return out
+    return out, gone
 
 
 def drops(name: str, old_doc, new_doc) -> list[tuple[str, float, float | None, str]]:
     """(figure key, published value, candidate value, description) of every figure of `name` that is lower in
-    `new_doc` than in `old_doc`, null, gone (the candidate value is None for both) or not a finite number (NaN is
-    lower than nothing, so it is caught here). The measures of an objdiff unit that the candidate no longer has are
+    `new_doc` than in `old_doc`, null, gone (the candidate value is None for both) or not a finite number (that one
+    is refused by not_finite(), never recorded). The measures of an objdiff unit that the candidate no longer has are
     not compared: moved() accounts for its functions."""
     old, new = figures(name, old_doc), figures(name, new_doc)
     gone = set()
@@ -393,6 +411,14 @@ def _same(recorded: float | None, measured: float | None) -> bool:
     return abs(recorded - measured) <= EPS
 
 
+def not_finite(name: str, doc) -> list[str]:
+    """Every figure of `name` in `doc` that is NaN or infinite (hst-decomp's tools/hstrelease.py): never a figure, and
+    never a correction (NaN compares lower than nothing and infinity higher than everything, so drops() alone would
+    let a new figure or a figure file never published through)."""
+    return [f"{name} {key}: now {value!r}, not a finite number (never a correction)"
+            for key, value in figures(name, doc).items() if value is not None and not math.isfinite(value)]
+
+
 def check_figures(published: dict[str, str | None], candidate: dict[str, str]) \
         -> tuple[list[str], list[dict], list[dict]]:
     """The never-lower guard. `published` and `candidate` are {path: text} of FIGURE_FILES and CORRECTIONS (a path
@@ -403,20 +429,24 @@ def check_figures(published: dict[str, str | None], candidate: dict[str, str]) \
     problems: list[str] = []
     found: dict[tuple[str, str], tuple[float, float | None, str]] = {}
     for name in FIGURE_FILES:
-        if published.get(name) is None:
-            continue
-        if name not in candidate:
-            problems.append(f"{name}: published, now missing")
-            continue
         try:
+            if name in candidate:
+                problems += not_finite(name, load_figures(candidate[name]))
+            if published.get(name) is None:
+                continue
+            if name not in candidate:
+                problems.append(f"{name}: published, now missing")
+                continue
             old_doc, new_doc = load_figures(published[name]), load_figures(candidate[name])
-            lower, gone = drops(name, old_doc, new_doc), moved(name, old_doc, new_doc)
+            refused, gone = _departures(name, old_doc, new_doc)
+            lower = drops(name, old_doc, new_doc) + gone
         except ValueError as e:
             problems.append(f"{name}: {e}")         # never a correction: the file is fixed, not recorded
             continue
         for key, was, now, text in lower:
-            found[(name, key)] = (was, now, text)
-        problems += gone                            # a function leaving the report is never a correction
+            if now is None or math.isfinite(now):   # a value that is not finite is refused above
+                found[(name, key)] = (was, now, text)
+        problems += refused                         # a function moved short of its place is never a correction
     try:
         before = parse_corrections(published.get(CORRECTIONS))
         after = parse_corrections(candidate.get(CORRECTIONS))

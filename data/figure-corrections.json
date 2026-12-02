@@ -56,6 +56,548 @@
      "new": 0.245
     }
    ]
+  },
+  {
+   "pr": 7,
+   "reason": "origin class corrected: 19 game-region copies of two functions of the SGX sound library, which hst-decomp classes as Sony middleware held back like the Sony SDK, were published as game code; they leave the public tree, its scope and the matched figures",
+   "approved_by": "the maintainer",
+   "approved_on": "2026-12-01",
+   "figures": [
+    {
+     "file": "data/public-figures.json",
+     "figure": "EBOOT.BIN.public_scope_bytes",
+     "old": 2861108,
+     "new": 2860880
+    },
+    {
+     "file": "data/public-figures.json",
+     "figure": "EBOOT.BIN.public_scope_functions",
+     "old": 11713,
+     "new": 11694
+    },
+    {
+     "file": "data/public-figures.json",
+     "figure": "EBOOT.BIN.public_t1_bytes",
+     "old": 620052,
+     "new": 619824
+    },
+    {
+     "file": "data/public-figures.json",
+     "figure": "EBOOT.BIN.public_t1_functions",
+     "old": 5731,
+     "new": 5712
+    },
+    {
+     "file": "data/public-figures.json",
+     "figure": "EBOOT.BIN.public_t1_percent",
+     "old": 21.672,
+     "new": 21.666
+    },
+    {
+     "file": "data/public-figures.json",
+     "figure": "EBOOT.BIN.t1_bytes",
+     "old": 620052,
+     "new": 619824
+    },
+    {
+     "file": "data/public-figures.json",
+     "figure": "EBOOT.BIN.t1_functions",
+     "old": 5731,
+     "new": 5712
+    },
+    {
+     "file": "data/public-figures.json",
+     "figure": "EBOOT.BIN.t1_percent",
+     "old": 16.198,
+     "new": 16.192
+    },
+    {
+     "file": "docs/milestones.json",
+     "figure": "game-code.progress",
+     "old": 21.672,
+     "new": 21.666
+    },
+    {
+     "file": "docs/milestones.json",
+     "figure": "all-code.progress",
+     "old": 21.672,
+     "new": 21.666
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "fuzzy_match_percent",
+     "old": 16.198,
+     "new": 16.192
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "matched_code",
+     "old": 620052,
+     "new": 619824
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "matched_code_percent",
+     "old": 16.198,
+     "new": 16.192
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "matched_functions",
+     "old": 5731,
+     "new": 5712
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "matched_functions_percent",
+     "old": 36.775,
+     "new": 36.653
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.fuzzy_match_percent",
+     "old": 16.198,
+     "new": 16.192
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.matched_code",
+     "old": 620052,
+     "new": 619824
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.matched_code_percent",
+     "old": 16.198,
+     "new": 16.192
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.matched_functions",
+     "old": 5731,
+     "new": 5712
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "category:EBOOT.BIN.matched_functions_percent",
+     "old": 36.775,
+     "new": 36.653
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-062@0887fcf0.fuzzy_match_percent",
+     "old": 23.287,
+     "new": 23.153
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-062@0887fcf0.matched_code",
+     "old": 3208,
+     "new": 3184
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-062@0887fcf0.matched_code_percent",
+     "old": 23.287,
+     "new": 23.153
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-062@0887fcf0.matched_functions",
+     "old": 55,
+     "new": 53
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-062@0887fcf0.matched_functions_percent",
+     "old": 66.265,
+     "new": 65.432
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-189@08954920.fuzzy_match_percent",
+     "old": 85.017,
+     "new": 84.939
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-189@08954920.matched_code",
+     "old": 1952,
+     "new": 1940
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-189@08954920.matched_code_percent",
+     "old": 85.017,
+     "new": 84.939
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-189@08954920.matched_functions",
+     "old": 24,
+     "new": 23
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-189@08954920.matched_functions_percent",
+     "old": 82.759,
+     "new": 82.143
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-197@08959524.fuzzy_match_percent",
+     "old": 7.98,
+     "new": 7.708
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-197@08959524.matched_code",
+     "old": 324,
+     "new": 312
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-197@08959524.matched_code_percent",
+     "old": 7.98,
+     "new": 7.708
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-197@08959524.matched_functions",
+     "old": 6,
+     "new": 5
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-197@08959524.matched_functions_percent",
+     "old": 46.154,
+     "new": 41.667
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-326@089ea7d0.fuzzy_match_percent",
+     "old": 37.951,
+     "new": 37.841
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-326@089ea7d0.matched_code",
+     "old": 2564,
+     "new": 2552
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-326@089ea7d0.matched_code_percent",
+     "old": 37.951,
+     "new": 37.841
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-326@089ea7d0.matched_functions",
+     "old": 32,
+     "new": 31
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-326@089ea7d0.matched_functions_percent",
+     "old": 72.727,
+     "new": 72.093
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-359@08a191f4.fuzzy_match_percent",
+     "old": 10.847,
+     "new": 10.644
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-359@08a191f4.matched_code",
+     "old": 1148,
+     "new": 1124
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-359@08a191f4.matched_code_percent",
+     "old": 10.847,
+     "new": 10.644
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-359@08a191f4.matched_functions",
+     "old": 13,
+     "new": 11
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-359@08a191f4.matched_functions_percent",
+     "old": 20.968,
+     "new": 18.333
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.fuzzy_match_percent",
+     "old": 9.231,
+     "new": 8.54
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.matched_code",
+     "old": 1172,
+     "new": 1076
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.matched_code_percent",
+     "old": 9.231,
+     "new": 8.54
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.matched_functions",
+     "old": 32,
+     "new": 24
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.matched_functions_percent",
+     "old": 52.459,
+     "new": 45.283
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-384@08a3ad48.fuzzy_match_percent",
+     "old": 19.903,
+     "new": 19.613
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-384@08a3ad48.matched_code",
+     "old": 660,
+     "new": 648
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-384@08a3ad48.matched_code_percent",
+     "old": 19.903,
+     "new": 19.613
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-384@08a3ad48.matched_functions",
+     "old": 6,
+     "new": 5
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-384@08a3ad48.matched_functions_percent",
+     "old": 31.579,
+     "new": 27.778
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-390@08a424cc.fuzzy_match_percent",
+     "old": 24.473,
+     "new": 24.373
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-390@08a424cc.matched_code",
+     "old": 2228,
+     "new": 2216
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-390@08a424cc.matched_code_percent",
+     "old": 24.473,
+     "new": 24.373
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-390@08a424cc.matched_functions",
+     "old": 13,
+     "new": 12
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-390@08a424cc.matched_functions_percent",
+     "old": 33.333,
+     "new": 31.579
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-397@08a50fbc.fuzzy_match_percent",
+     "old": 65.057,
+     "new": 64.815
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-397@08a50fbc.matched_code",
+     "old": 1132,
+     "new": 1120
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-397@08a50fbc.matched_code_percent",
+     "old": 65.057,
+     "new": 64.815
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-397@08a50fbc.matched_functions",
+     "old": 8,
+     "new": 7
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-397@08a50fbc.matched_functions_percent",
+     "old": 66.667,
+     "new": 63.636
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-414@08a65930.fuzzy_match_percent",
+     "old": 2.325,
+     "new": 2.252
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-414@08a65930.matched_code",
+     "old": 376,
+     "new": 364
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-414@08a65930.matched_code_percent",
+     "old": 2.325,
+     "new": 2.252
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-414@08a65930.matched_functions",
+     "old": 8,
+     "new": 7
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-414@08a65930.matched_functions_percent",
+     "old": 18.605,
+     "new": 16.667
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-062@0887fcf0.function.FUN_0888291c@143141148",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-062@0887fcf0.function.FUN_08882928@143141160",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-189@08954920.function.FUN_08954bec@144002028",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-197@08959524.function.FUN_0895968c@144021132",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-326@089ea7d0.function.FUN_089eaa70@144616048",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-359@08a191f4.function.FUN_08a1b668@144815720",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-359@08a191f4.function.FUN_08a1b7a0@144816032",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.function.FUN_08a232b0@144847536",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.function.FUN_08a232bc@144847548",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.function.FUN_08a232c8@144847560",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.function.FUN_08a23314@144847636",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.function.FUN_08a23320@144847648",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.function.FUN_08a23338@144847672",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.function.FUN_08a23344@144847684",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-365@08a224bc.function.FUN_08a233a4@144847780",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-384@08a3ad48.function.FUN_08a3b744@144947012",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-390@08a424cc.function.FUN_08a43fe0@144981984",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-397@08a50fbc.function.FUN_08a50fbc@145035196",
+     "old": 12,
+     "new": null
+    },
+    {
+     "file": "docs/objdiff-report.json",
+     "figure": "EBOOT.BIN/tu-414@08a65930.function.FUN_08a68fd4@145133524",
+     "old": 12,
+     "new": null
+    }
+   ]
   }
  ]
 }

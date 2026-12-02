@@ -166,12 +166,25 @@ class GuardTests(unittest.TestCase):
         self.assertIn(f"{REC} psp-rebuild.progress: 50 published, now null", problems)
         self.assertIn(f"{FIGS} EBOOT.BIN.t2.public_t2_bytes: 128 published, now missing", problems)
 
-    def test_a_figure_that_is_not_a_finite_number_is_a_drop(self) -> None:
-        for bad in (float("nan"), float("inf")):
+    def test_a_figure_that_is_not_a_finite_number_refuses(self) -> None:
+        # as hst-decomp's hstrelease: NaN compares lower than nothing and infinity is higher than everything, so a
+        # figure that is not a finite number is refused wherever it is, never as a drop a correction could record
+        for bad in (float("nan"), float("inf"), float("-inf")):
             with self.subTest(bad):
                 figs = module_figures(public_t1_percent=bad)
                 self.assertEqual(L.guard(published(), published(figs=figs)),
-                                 [f"{FIGS} EBOOT.BIN.public_t1_percent: 28.571 published, now {bad:g}"])
+                                 [f"{FIGS} EBOOT.BIN.public_t1_percent: now {bad!r}, not a finite number (never a "
+                                  "correction)"])
+                # also a figure that was never published, one from a text value, and a file never published
+                doc = report()
+                doc["measures"]["new_measure"] = bad
+                doc["units"][0]["measures"]["matched_code"] = str(bad)
+                problems = L.guard(published(), published(report=doc))
+                self.assertIn(f"{OBJ} new_measure: now {bad!r}, not a finite number (never a correction)", problems)
+                self.assertIn(f"{OBJ} src/eboot/a_00001000.c.matched_code: now {bad!r}, not a finite number (never a "
+                              "correction)", problems)
+                self.assertEqual(L.guard(dict(published(), **{REC: None}), published(record=record(bad))),
+                                 [f"{REC} game-code.progress: now {bad!r}, not a finite number (never a correction)"])
 
     def test_a_lost_reached_date_or_a_regression_is_refused(self) -> None:
         old = published(record=record(22.1, 100.0, "2000-01-01"))
@@ -382,6 +395,39 @@ class CorrectionTests(unittest.TestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("FUN_00001080", problems[0])
         self.assertIn("not matched", problems[0])
+
+    def test_a_matched_function_leaving_the_report_can_be_recorded(self) -> None:
+        # the maintainer's choice for private PR 7 (SGX copies reclassed as Sony code leave the public scope): a
+        # matched function that leaves the report is a drop like the figures it lowers, named by its unit, name and
+        # address, with its matched bytes published and no value now
+        cand = published(report=report([r for r in ROWS if r[0] != 0x1080]))
+        key = "src/eboot/b_00001080.c.function.FUN_00001080@4224"
+        problems, unrecorded, _ = L.check_figures(published(), cand)
+        self.assertIn(f"{OBJ} {key}: 64 published, now missing (the function disappeared from the report; it was "
+                      "matched)", problems)
+        self.assertIn({"file": OBJ, "figure": key, "old": 64.0, "new": None}, unrecorded)
+        every = [(u["file"], u["figure"], u["old"], u["new"]) for u in unrecorded]
+        fix = entry(*every)
+        self.assertEqual(L.check_figures(published(), dict(cand, **{FIX: corrections(fix)})), ([], [], [fix]))
+        # the function's own entry is needed, with its published size and no value now
+        without = entry(*[f for f in every if f[1] != key])
+        self.assertEqual(L.guard(published(), dict(cand, **{FIX: corrections(without)})),
+                         [f"{OBJ} {key}: 64 published, now missing (the function disappeared from the report; it was "
+                          "matched)"])
+        for name, wrong in (("another size", (OBJ, key, 65.0, None)), ("a value now", (OBJ, key, 64.0, 32.0))):
+            with self.subTest(name):
+                fixes = corrections(entry(*[f for f in every if f[1] != key], wrong))
+                problems = L.guard(published(), dict(cand, **{FIX: fixes}))
+                self.assertEqual(len(problems), 1, problems)
+                self.assertTrue(problems[0].startswith(f"{OBJ} {key}: 64 published, now missing"), problems)
+        # an unmatched function that leaves the listed units is still accounted for only by the unlisted unit
+        cand = published(report=report([r for r in ROWS if r[0] != 0x1040]))
+        _, unrecorded, _ = L.check_figures(published(), cand)
+        fixes = corrections(entry(*[(u["file"], u["figure"], u["old"], u["new"]) for u in unrecorded]))
+        problems = L.guard(published(), dict(cand, **{FIX: fixes}))
+        self.assertEqual([p for p in problems if "FUN_00001040" in p and "disappeared from the report" in p],
+                         problems)
+        self.assertEqual(len(problems), 1, problems)
 
     def test_a_vanished_figure_file_is_never_a_correction(self) -> None:
         cand = published()

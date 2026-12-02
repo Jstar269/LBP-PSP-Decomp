@@ -104,14 +104,16 @@ MANIFEST = "ORIGINS.json"
 FIGURES = "data/public-figures.json"
 RUN_DATE = re.compile(r"\d{8}T\d{6}Z")      # a proof's run id starts with its UTC time (tools/lbpproof.py)
 # machine paths of the maintainers' PCs and user names, and the names of the private repositories (a project name, then
-# `-decomp-`, then `private`, spelt apart here so that this file names none: the maintainers' repositories are not
+# `-decomp-` or `-recomp-history-`, then `private`, and any of the owner's repositories whose name ends in `-private`,
+# as hst-decomp's PRIVATE_NAME; spelt apart here so that this file names none: the maintainers' repositories are not
 # public); the public repository URLs of the owner's projects
 # (github.com/Jstar269/..., the bytematch.dev page of the same name), the public copyright line ("Jstar269 and
 # contributors", as hst-decomp) and the maintainer's public handle in .recomp.json ("name": "Jstar269") are allowed
 PRIVATE_TEXT = re.compile(r"(?i)[a-z]:[\\/]+(?:nk\b|users[\\/]+jstar|psvitabackup|pspzip|all_psp_games)|"
                           r"/mnt/[a-z]/(?:nk\b|users/jstar)|home[\\/]+jstar\b|"
                           r"(?<!github\.com/)(?<!bytematch\.dev/)(?<!\x22name\x22: \x22)\bjstar(?:269)?\b(?! and contributors)|"
-                          r"psp-content-universal|nakagawa-recomp-history-private|decomp-privat[e]\b|"
+                          r"psp-content-universal|recomp-history-privat[e]\b|decomp-privat[e]\b|"
+                          r"\bjstar269/[\w.-]*-privat[e]\b|"
                           r"\bprivate[\\/]+(?:hst-|lbp-|compilers|campaign-builds|regression|worktrees)")
 # Any user's home directory and bare tokens, as hst-decomp's publish scan refuses them (tools/hstpublish.py PRIVATE_PATH
 # and PRIVATE_TOKEN): a contributor's or a second machine's path is as private as the maintainers' own. Windows profiles

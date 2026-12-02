@@ -71,6 +71,50 @@ class OriginTests(unittest.TestCase):
                          {g: "game", n: "newlib", z: "zlib", s: "sony-sdk", u: "unattributed", c1: "sony-sdk",
                           c2: "newlib", c3: "game", x1: "newlib", x2: "sony-sdk", c4: "sony-sdk", w: "sony-sdk"})
 
+    def test_a_game_region_copy_of_an_sgx_function_is_held_back(self) -> None:
+        # hst-decomp classes its SGX sound library sony-middleware-sgx (Sony middleware, treated like the Sony SDK);
+        # an LBP copy in the game region is sony-sdk, and so is a clone of that copy; a copy of hst game code is not
+        x = self.put("x_00001700.c", src(0x1700, "/* Clone of hst-decomp src/eboot/sgx.c (lbpxclone.py tag x1) */"))
+        c = self.put("c_00001800.c", src(0x1800, f"/* Clone of {x} (lbpclone.py tag c1) */"))
+        g = self.put("x_00001900.c", src(0x1900, "/* Clone of hst-decomp src/eboot/game.cpp (lbpxclone.py tag x1) */"))
+        hst = {"src/eboot/sgx.c": "sony-middleware-sgx", "src/eboot/game.cpp": "game"}
+        classes, warnings = O.classify(self.root, REGIONS, hst)
+        self.assertEqual(warnings, [])
+        self.assertEqual((classes[x], classes[c], classes[g]), ("sony-sdk", "sony-sdk", "game"))
+
+    def test_every_hst_class_is_mapped_and_an_unknown_one_is_held_back(self) -> None:
+        self.assertEqual(set(O.HST_CLASSES), {"game", "newlib", "mw-runtime", "sony-prx", "sony-middleware-sgx",
+                                              "gcc-unattributed"})
+        x = self.put("x_00001700.c", src(0x1700, "/* Clone of hst-decomp src/eboot/new.c (lbpxclone.py tag x1) */"))
+        classes, warnings = O.classify(self.root, REGIONS, {"src/eboot/new.c": "sony-new-middleware"})
+        self.assertEqual(classes[x], "unattributed")
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("'sony-new-middleware'", warnings[0])
+
+    def test_an_exemplar_nobody_records_is_held_back(self) -> None:
+        # hst_root unset or the public hst-decomp: its manifest lacks the exemplar. This tree's own ORIGINS.json
+        # (the public tree's) is the recorded evidence; with no record the clone is held back, not classed game
+        x = self.put("x_00001700.c", src(0x1700, "/* Clone of hst-decomp src/eboot/sdk.c (lbpxclone.py tag x1) */"))
+        y = self.put("x_00001710.c", src(0x1710, "/* Clone of hst-decomp src/eboot/sdk.c (lbpxclone.py tag x1) */"))
+        z = self.put("x_00001720.c", src(0x1720, "/* Clone of hst-decomp src/eboot/gm.c (lbpxclone.py tag x1) */"))
+        n = self.put("x_00006600.c", src(0x6600, "/* Clone of hst-decomp src/eboot/nl.c (lbpxclone.py tag x1) */\n"
+                                                 "/* Library source: newlib 1.14.0 libc/stdlib/abort.c */"))
+        (self.root / "ORIGINS.json").write_text(json.dumps({y: "sony-sdk", z: "game"}), encoding="utf-8")
+        classes, warnings = O.classify(self.root, REGIONS, {})
+        self.assertEqual((classes[x], classes[y], classes[z], classes[n]),
+                         ("unattributed", "sony-sdk", "game", "newlib"))
+        self.assertEqual(len(warnings), 1)
+        self.assertTrue(warnings[0].startswith("1 cross-project clones"), warnings[0])
+        self.assertIn(x, warnings[0])
+
+    @unittest.skipUnless(os.environ.get("LBP_HST_ROOT"), "needs a checkout of hst-decomp (LBP_HST_ROOT)")
+    def test_the_map_covers_the_classes_hst_decomp_defines(self) -> None:
+        tool = Path(os.environ["LBP_HST_ROOT"]) / "tools" / "hstorigin.py"
+        text = tool.read_text(encoding="utf-8")
+        m = re.search(r"^CLASSES = \(([^)]*)\)", text, re.M)
+        self.assertIsNotNone(m, f"{tool}: no CLASSES tuple")
+        self.assertEqual(set(re.findall(r'"([\w+-]+)"', m.group(1))), set(O.HST_CLASSES))
+
     def test_a_sony_prx_module_is_sony_prx(self) -> None:
         (self.root / "data" / "modules.json").write_text(json.dumps({"modules": [
             {"name": "EBOOT.BIN", "kind": "game"}, {"name": "x.prx", "kind": "sony-prx"}]}), encoding="utf-8")
@@ -339,7 +383,12 @@ class PublishTests(unittest.TestCase):
         for text, want in ((f"see github.com/Jstar269/{name}/pull/2", 1),
                            (f"the backup {name}", 1), ("HST-Decomp-" + "Private#1", 1),
                            ("https://github.com/Jstar269/LBP-PSP-Decomp", 0),
-                           ("the maintainers' repository (not public)", 0)):
+                           ("the maintainers' repository (not public)", 0),
+                           # as hst-decomp's PRIVATE_NAME: any of the owner's private repositories, not only the
+                           # decompilations'
+                           ("github.com/Jstar269/Nakagawa-Recomp-" + "Private", 1),
+                           ("Jstar269/psp-notes-" + "private.git", 1), ("recomp-history-" + "private", 1),
+                           ("https://github.com/Jstar269/Nakagawa-Recomp", 0)):
             with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
                 tree = Path(tmp)
                 (tree / "ORIGINS.json").write_text("{}\n", encoding="utf-8")
@@ -351,7 +400,7 @@ class PublishTests(unittest.TestCase):
     def test_no_published_file_names_a_private_repository(self) -> None:
         # every tracked file the policy publishes, this one and the audit's own included (the audit skips those two,
         # so the name is spelt apart in both): the build copies them as they are
-        private = re.compile("(?i)decomp-" + "private")
+        private = re.compile("(?i)decomp-" + "private|recomp-history-" + "private|jstar269/[\\w.-]*-" + "private")
         published = [p for p in P.git_lines("ls-files")
                      if not (P.matches(p, P.PRIVATE_PATHS) or P.matches(p, P.DISC_DERIVED))]
         self.assertIn("tools/test_lbppublish.py", published)

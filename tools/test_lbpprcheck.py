@@ -162,6 +162,17 @@ class PrCheckTests(unittest.TestCase):
         self.commit("bad")
         got = sorted(r.split()[0] for r in self.refusals())
         self.assertEqual(got, ["dump", "header", "private", "private"])
+
+    @unittest.skipIf(os.name == "nt", "names Windows cannot create")
+    def test_a_name_that_is_not_utf8_is_refused(self) -> None:
+        # hst-decomp's hstprcheck: the public tree, the publish step and the guides all take names as UTF-8 text
+        self.write("docs/caf\u00e9.md", "a clean note\n")                          # UTF-8, not ASCII: fine
+        (self.repo / os.fsdecode(b"docs/raw\xff.md")).write_bytes(b"a clean note\n")
+        (self.repo / os.fsdecode(b"docs/key\xfe.md")).write_bytes(b"token ghp_" + b"a" * 30 + b"\n")
+        self.commit("names")
+        self.assertEqual(sorted(self.refusals()), ["name     docs/key\\xfe.md: a file name must be UTF-8",   # one reason
+                                                   "name     docs/raw\\xff.md: a file name must be UTF-8"])
+
     def test_the_report_is_the_one_its_figures_make(self) -> None:
         import json
 

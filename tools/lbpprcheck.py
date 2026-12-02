@@ -6,6 +6,7 @@
 Compares the commits of the branch (`git diff <base>...HEAD`) with the base and refuses, for each file the branch
 adds or changes:
 
+  name            a file name that is not UTF-8 (the public tree, the publish step and the guides take names as text)
   binary          a binary file (git sees it as binary, or it holds a NUL byte), or a name the ignore rules keep
                   out for that reason (retail modules, objects, images of discs, archives, compilers, key files)
   place           a path that is never versioned: build/, try/, keys/, inputs/, campaign/, Ghidra projects and caches, lbp-config.json,
@@ -243,6 +244,12 @@ def check(repo: Path, base: str) -> list[str]:
     ignored = ignored_paths(repo, base, [path for _, path in changed])
     for status, path in changed:
         file = repo / path
+        try:
+            path.encode("utf-8")
+        except UnicodeEncodeError:              # hst-decomp's hstprcheck: names are UTF-8 text everywhere they go
+            shown = path.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
+            refusals.append(f"name     {shown}: a file name must be UTF-8")
+            continue
         if Path(path).suffix.lower() in BINARY_SUFFIXES or path in binaries:
             refusals.append(f"binary   {path}: binary files and game data are never added")
             continue
