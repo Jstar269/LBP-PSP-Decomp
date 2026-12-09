@@ -139,6 +139,14 @@ tool, its states and its output are the same as hst-decomp's `tools/hstcheck.py`
   registers a0-a3, t0-t3, f12-f19 and the saved ones. Temporaries, HI/LO and the function's own stack frame are not
   compared there, because register allocation and frame layout change them without changing behaviour; `--strict`
   compares all of them.
+- **Following calls.** Stopping at the first call leaves blind spots: a non-leaf function is compared only up to that
+  call, and a local whose address it passes (a struct filled in for the callee) is in the uncompared frame, so a wrong
+  value there gives `SAME_RESULTS`. `--follow-calls` runs calls and tail jumps into the module's own code (as
+  `tools/lbpbounds.py` finds it; import stubs, data and unmapped addresses still end the run) on both sides, so the
+  callee's result shows the difference, and compares where control finally leaves: the return, or the first import,
+  syscall or call out of module code at any depth. More states may then stop on something the interpreter does not
+  model (VFPU code in a callee, the step budget); they are counted as not checked. A module whose code ranges cannot
+  be read is run without following, and the report says so.
 - **Verdicts.** `SAME_RESULTS` ("behaves like the original on N states") is a separate tier, never counted as matched:
   only EXACT counts, and no proof, ledger or progress figure reads it. `DIFFERENT` names the first state and the first
   differing exit, register or address. `NOT_CHECKED` gives the reason. A state the retail side cannot finish (it

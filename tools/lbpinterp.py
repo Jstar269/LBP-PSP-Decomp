@@ -18,9 +18,15 @@ everything it does not model, so a result is never made up:
     memory fault; a branch or jump in a delay slot is refused.
 
 The run ends with one of these kinds: `return` (the next instruction is the return sentinel), `call` or `jump`
-(control left the function through a linking or a plain transfer; `target` is where it went), `syscall` (the
-function reached a syscall), or a model stop: `fault`, `limit` (the step budget ran out), `unsupported`, `trap`,
-`break`. Every byte the run writes is recorded with its value before the run and after it.
+(control left the function through a linking or a plain transfer; `target` is where it went; falling off the end
+of the function's bytes is a `jump`), `syscall` (the function reached a syscall), or a model stop: `fault`,
+`limit` (the step budget ran out), `unsupported`, `trap`, `break`. Every byte the run writes is recorded with its
+value before the run and after it.
+
+With `follow` (a list of [lo, hi) code ranges, normally the module's own code without its import stubs), control
+that reaches those ranges keeps running there: a call into module code runs the callee and comes back, and a tail
+jump runs on to the return. The run then ends only where control leaves the function and those ranges (an import
+stub, a pointer into data, an unmapped address), at a syscall, or at a model stop.
 """
 from __future__ import annotations
 
@@ -222,12 +228,18 @@ def is_transfer(w: int) -> bool:
 
 
 class Interpreter:
-    def __init__(self, memory: Memory, state: CpuState, start: int, end: int, max_steps: int = 100000):
+    def __init__(self, memory: Memory, state: CpuState, start: int, end: int, max_steps: int = 100000,
+                 follow: tuple[tuple[int, int], ...] | list[tuple[int, int]] = ()):
         self.mem = memory
         self.s = state
         self.start, self.end = start, end
         self.max_steps = max_steps
+        self.follow = tuple((lo & MASK, hi & MASK) for lo, hi in follow)
         self.link_bit = False
+
+    def inside(self, pc: int) -> bool:
+        """The run goes on at pc: the function's own bytes, or code it follows into."""
+        return self.start <= pc < self.end or any(lo <= pc < hi for lo, hi in self.follow)
 
     # registers -------------------------------------------------------------------------------------------------
     def r(self, i: int) -> int:
@@ -251,7 +263,7 @@ class Interpreter:
         linked = False                      # the transfer that set `pending` was a linking one
         steps = 0
         while True:
-            if pending is None and not self.start <= pc < self.end:
+            if pending is None and not self.inside(pc):
                 if pc == RETURN_SENTINEL:
                     return self._out("return", pc, steps)
                 return self._out("call" if linked else "jump", pc, steps, target=pc)
@@ -277,8 +289,10 @@ class Interpreter:
                 continue
             if result is None:
                 pc += 4
+                linked = False                  # falling off the end after this is a jump, not the last call
             elif result == "skip":              # a likely branch not taken annuls its delay slot
                 pc += 8
+                linked = False
             else:
                 pending, linked = result
                 pc += 4
@@ -608,9 +622,11 @@ class Interpreter:
             raise Refused("unsupported", f"COP1 single-precision function 0x{f:02x}")
 
 
-def run(memory: Memory, state: CpuState, start: int, end: int, max_steps: int = 100000) -> Outcome:
-    """Run the function at [start, end) from `state` (its ra should be RETURN_SENTINEL) over `memory`."""
-    return Interpreter(memory, state.copy(), start, end, max_steps).run()
+def run(memory: Memory, state: CpuState, start: int, end: int, max_steps: int = 100000,
+        follow: tuple[tuple[int, int], ...] | list[tuple[int, int]] = ()) -> Outcome:
+    """Run the function at [start, end) from `state` (its ra should be RETURN_SENTINEL) over `memory`, running on
+    into the code ranges in `follow`."""
+    return Interpreter(memory, state.copy(), start, end, max_steps, follow).run()
 
 
 # ------------------------------------------------------------------------------------------------------------------
