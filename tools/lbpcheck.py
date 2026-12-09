@@ -2,7 +2,8 @@
 """Behavioural check of a near miss: does the candidate compute the same results as the original function?
 
     python tools/lbpcheck.py wip/<file>.c [more sources] [--states 200] [--seed 1] [--captured PATH]
-                             [--returns int|int64|float|void] [--strict] [--interp builtin|nakagawa] [--json FILE]
+                             [--returns int|int64|float|void] [--strict] [--follow-calls]
+                             [--interp builtin|nakagawa] [--json FILE]
     python tools/lbpcheck.py --raw ORIGINAL.bin CANDIDATE.bin --address 0x08900000 [same options]
 
 A near miss compiles to code that differs from the retail bytes in a few instructions. lbpmatch.py can only say
@@ -30,6 +31,15 @@ argument registers a0-a3, t0-t3 and f12-f19, s0-s7, gp and fp (sp too at a tail 
 the function's own stack frame on both sides is not compared at a call, and the bytes of that frame (below the
 entry sp) are not compared, because a different frame layout moves them without changing behaviour. `--strict`
 compares every GPR (but ra at a call), HI/LO, every FPU register, FCR31 and every written byte, frame included.
+
+So without `--follow-calls` a non-leaf function is compared only up to its first call, and what it left in its own
+frame for that call (a local whose address it passes) is never compared. `--follow-calls` runs calls and tail jumps
+into the module's own code (as tools/lbpbounds.py finds it, without the import stubs; the stubs, data and unmapped
+addresses still end the run) on both sides and compares where control finally leaves: the function's return, or the first import, syscall or call out of
+the module code at any depth. A wrong value in a local that a callee reads then shows in what the callee computes.
+More of the program runs, so more states can stop on something the interpreter does not model (the VFPU in a
+callee, a step budget); those are counted as not checked, as before. A module whose code ranges cannot be read
+is run without following, and the report says so.
 
 Verdicts, one line per function:
   SAME_RESULTS  "behaves like the original on N states": no checked state differs. This is a separate tier and is
@@ -116,6 +126,7 @@ class Function:
     segments: list[tuple[int, bytes]] = field(default_factory=list)   # the module's load segments (both sides)
     overlays: list[tuple[int, bytes]] = field(default_factory=list)   # the candidate's placed data sections
     names: dict[int, str] = field(default_factory=dict)
+    code: list[tuple[int, int]] = field(default_factory=list)         # the module's own code, without import stubs
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -240,9 +251,10 @@ def side_memory(fn: Function, state: StartState, candidate: bool) -> tuple[I.Mem
     return mem, fn.start + len(code)
 
 
-def run_builtin(fn: Function, state: StartState, candidate: bool, max_steps: int) -> I.Outcome:
+def run_builtin(fn: Function, state: StartState, candidate: bool, max_steps: int,
+                follow: tuple[tuple[int, int], ...] = ()) -> I.Outcome:
     mem, end = side_memory(fn, state, candidate)
-    return I.run(mem, state.cpu, fn.start, end, max_steps)
+    return I.run(mem, state.cpu, fn.start, end, max_steps, follow)
 
 
 class Nakagawa:
@@ -267,7 +279,8 @@ class Nakagawa:
             off += len(data)
         return head + phs + blobs
 
-    def run(self, fn: Function, state: StartState, candidate: bool, max_steps: int) -> I.Outcome:
+    def run(self, fn: Function, state: StartState, candidate: bool, max_steps: int,
+            follow: tuple[tuple[int, int], ...] = ()) -> I.Outcome:
         mem, end = side_memory(fn, state, candidate)
         regions = [(b, bytes(buf)) for b, buf in mem.regions]
         for b, data in regions:
@@ -294,12 +307,17 @@ class Nakagawa:
                 tail = proc.stderr.strip().splitlines()[-1:] or ["no output"]
                 raise NotChecked(f"run_elf gave no stop line ({tail[0]})")
             lines = (t / "out.trace").read_text(encoding="ascii", errors="replace").splitlines()
-        return self.outcome(fn.start, end, cpu, mem, lines, m.group(1), int(m.group(2), 16), int(m.group(3), 16))
+        return self.outcome(fn.start, end, cpu, mem, lines, m.group(1), int(m.group(2), 16), int(m.group(3), 16),
+                            follow)
 
     @staticmethod
     def outcome(start: int, end: int, init: I.CpuState, mem: I.Memory, lines: list[str], reason: str, stop_pc: int,
-                stop_op: int) -> I.Outcome:
+                stop_op: int, follow: tuple[tuple[int, int], ...] = ()) -> I.Outcome:
         s = init.copy()
+
+        def inside(pc: int) -> bool:
+            return start <= pc < end or any(lo <= pc < hi for lo, hi in follow)
+
         writes: dict[int, int] = {}
         ops: list[int] = []
         steps = 0
@@ -313,7 +331,7 @@ class Nakagawa:
                 continue
             tokens = line.split()
             pc, op = int(tokens[1][3:], 16), int(tokens[2][3:], 16)
-            if not start <= pc < end:          # control left the function: the transfer was two steps back
+            if not inside(pc):                 # control left the function: the transfer was two steps back
                 linked = len(ops) >= 2 and I.is_link_transfer(ops[-2])
                 return finish("call" if linked else "jump", pc, target=pc)
             for tok in tokens[3:]:
@@ -337,7 +355,7 @@ class Nakagawa:
             steps += 1
         if reason == "returned":
             return finish("return", I.RETURN_SENTINEL)
-        if reason == "memory-fault" and not start <= stop_pc < end:
+        if reason == "memory-fault" and not inside(stop_pc):
             linked = len(ops) >= 2 and I.is_link_transfer(ops[-2])
             return finish("call" if linked else "jump", stop_pc, target=stop_pc)
         if reason == "syscall":
@@ -426,29 +444,33 @@ class Report:
     examples: dict[str, str] = field(default_factory=dict)
     first_difference: dict | None = None
     interpreter: str = "builtin"
+    follow_calls: bool = False
 
     def line(self) -> str:
         return f"{self.verdict:<12} {self.label}: {self.text}"
 
     def as_json(self) -> dict:
         return {"source": self.label, "verdict": self.verdict, "text": self.text, "interpreter": self.interpreter,
-                "states": self.states, "same": self.same, "different": self.different,
+                "follow_calls": self.follow_calls, "states": self.states, "same": self.same,
+                "different": self.different,
                 "not_checked": dict(self.not_checked), "not_checked_examples": self.examples,
                 "first_difference": self.first_difference}
 
 
 def check(fn: Function, states: list[StartState], runner, strict: bool = False, returns: str = "int",
-          max_steps: int = MAX_STEPS, interpreter: str = "builtin") -> Report:
-    rep = Report(fn.label, "NOT_CHECKED", "", states=len(states), interpreter=interpreter)
+          max_steps: int = MAX_STEPS, interpreter: str = "builtin", follow_calls: bool = False) -> Report:
+    follow = tuple(fn.code) if follow_calls else ()
+    rep = Report(fn.label, "NOT_CHECKED", "", states=len(states), interpreter=interpreter,
+                 follow_calls=bool(follow))
     try:
         for st in states:
-            o = runner(fn, st, False, max_steps)
+            o = runner(fn, st, False, max_steps, follow=follow)
             if not o.completed:
                 key = reason_key("original", o)
                 rep.not_checked[key] += 1
                 rep.examples.setdefault(key, o.detail)
                 continue
-            c = runner(fn, st, True, max_steps)
+            c = runner(fn, st, True, max_steps, follow=follow)
             if not c.completed and c.kind == "unsupported":
                 key = reason_key("candidate", c)
                 rep.not_checked[key] += 1
@@ -482,6 +504,10 @@ def check(fn: Function, states: list[StartState], runner, strict: bool = False, 
         first = next(iter(rep.examples.values()), "")
         if first:
             rep.text += f" (first: {first})"
+    if follow:
+        rep.text += " (calls into the module's code were followed)"
+    elif follow_calls:
+        rep.text += " (calls were not followed: the module's code ranges are not known)"
     if fn.original == fn.candidate and rep.verdict != "DIFFERENT":
         rep.text += " (the candidate's bytes are identical to the original; lbpmatch.py gives the verdict)"
     return rep
@@ -529,7 +555,20 @@ def source_function(path: Path) -> Function:
         names = {a: n for n, a in M.load_symbols(h["module"]).items()}
     except (OSError, ValueError):
         names = {}
-    return Function(str(path), h["start"], original, body, segments, overlays, names)
+    return Function(str(path), h["start"], original, body, segments, overlays, names, module_code(data))
+
+
+def module_code(data: bytes) -> list[tuple[int, int]]:
+    """[lo, hi) of the module's own code, as tools/lbpbounds.py finds it (the executable sections, or for a module
+    without section headers the executable segment up to its read-only tables), without the import stubs
+    (`.sceStub.text`, whose bytes stand in for code outside the module). Empty when that cannot be read."""
+    import lbpbounds as B
+    import lbpmodinfo as MI
+    try:
+        ranges = B.exec_ranges(MI.Elf(data))
+    except (struct.error, ValueError, IndexError, KeyError, TypeError):
+        return []
+    return [(lo, hi) for lo, hi, name in ranges if name != ".sceStub.text" and hi > lo]
 
 
 def make_runner(name: str):
@@ -537,7 +576,7 @@ def make_runner(name: str):
         return run_builtin
     exe = os.environ.get(RUN_ELF_ENV, "").strip()
     if not exe or not Path(exe).is_file():
-        def refuse(*_args):
+        def refuse(*_args, **_kwargs):
             raise NotChecked(f"Nakagawa's interpreter is not configured: set {RUN_ELF_ENV} to a run_elf built with "
                              f"`make run_elf` in your Nakagawa Recomp checkout")
         return refuse
@@ -557,6 +596,8 @@ def main(argv: list[str] | None = None) -> int:
                     help=f"captured starting states ({STATE_FORMAT} JSON file or directory); private, never committed")
     ap.add_argument("--returns", choices=sorted(RETURN_GPRS), default="int")
     ap.add_argument("--strict", action="store_true", help="compare every register and every written byte")
+    ap.add_argument("--follow-calls", action="store_true",
+                    help="run calls and tail jumps into the module's own code and compare where control finally leaves")
     ap.add_argument("--interp", choices=("builtin", "nakagawa"), default="builtin")
     ap.add_argument("--max-steps", type=int, default=MAX_STEPS)
     ap.add_argument("--json", type=Path, help="write the reports as JSON")
@@ -582,7 +623,8 @@ def main(argv: list[str] | None = None) -> int:
             except NotChecked as e:
                 reports.append(Report(str(p), "NOT_CHECKED", str(e), interpreter=args.interp))
     for fn in fns:
-        reports.append(check(fn, states, runner, args.strict, args.returns, args.max_steps, args.interp))
+        reports.append(check(fn, states, runner, args.strict, args.returns, args.max_steps, args.interp,
+                             args.follow_calls))
     for r in reports:
         print(r.line())
     if args.json:

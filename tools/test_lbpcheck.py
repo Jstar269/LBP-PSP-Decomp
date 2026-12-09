@@ -57,6 +57,7 @@ def lwr(rt, base, imm): return itype(0x26, rt, base, imm)
 def bne(rs, rt, off): return itype(0x05, rt, rs, off)
 def beql(rs, rt, off): return itype(0x14, rt, rs, off)
 def jal(target): return (3 << 26) | ((target >> 2) & 0x03FFFFFF)
+def j(target): return (2 << 26) | ((target >> 2) & 0x03FFFFFF)
 def ext(rt, rs, pos, size): return (0x1F << 26) | (_r(rs) << 21) | (_r(rt) << 16) | ((size - 1) << 11) | (pos << 6)
 def ins(rt, rs, pos, size): return (0x1F << 26) | (_r(rs) << 21) | (_r(rt) << 16) | ((pos + size - 1) << 11) | (pos << 6) | 4
 def mtc1(rt, fs): return (0x11 << 26) | (4 << 21) | (_r(rt) << 16) | (fs << 11)
@@ -409,6 +410,108 @@ class SourceModeTest(unittest.TestCase):
         self.assertIn("first difference v0", rep.text)
 
 
+CALLEE = BASE + 0x100                                      # module code: returns *a0
+STUB = BASE + 0x180                                        # an import stub (jr ra; nop), not module code
+MODULE_CODE = [(BASE, STUB)]
+
+
+def passes_local(value: int, slot: int = 0) -> bytes:
+    """Stores `value` in a local, passes its address to CALLEE and returns what CALLEE returns."""
+    return code(addiu("sp", "sp", -16), sw("ra", "sp", 12), addiu("v1", "zero", value), sw("v1", "sp", slot),
+                jal(CALLEE), addiu("a0", "sp", slot), lw("ra", "sp", 12), jr("ra"), addiu("sp", "sp", 16))
+
+
+def module_with(function: bytes) -> list[tuple[int, bytes]]:
+    callee = code(jr("ra"), lw("v0", "a0", 0))
+    stub = code(jr("ra"), NOP)
+    image = function.ljust(CALLEE - BASE, b"\0") + callee.ljust(STUB - CALLEE, b"\0") + stub
+    return [(BASE, image.ljust(0x200, b"\0"))]
+
+
+def follow_check(original: bytes, candidate: bytes, follow: bool = True, code_ranges=MODULE_CODE, **kw) -> C.Report:
+    fn = C.Function("synthetic", BASE, original, candidate, segments=module_with(original), code=list(code_ranges))
+    return C.check(fn, kw.pop("states", None) or states(), kw.pop("runner", C.run_builtin), follow_calls=follow, **kw)
+
+
+def text_elf(sections: list[tuple[str, int, int, int]]) -> bytes:
+    """A section-header-only ELF: (name, type, flags, address) sections of 0x20 bytes each, no contents."""
+    names = b"\0" + b"".join(n.encode() + b"\0" for n, *_ in sections) + b".shstrtab\0"
+    head = struct.pack("<4sBBBB8xHHIIIIIHHHHHH", b"\x7fELF", 1, 1, 1, 0, 2, 8, 1, 0, 0, 52, 0, 52, 0, 0, 40,
+                       len(sections) + 2, len(sections) + 1)
+    shdrs, pos = [bytes(40)], 1
+    for name, typ, flags, addr in sections:
+        shdrs.append(struct.pack("<10I", pos, typ, flags, addr, 0, 0x20, 0, 0, 4, 0))
+        pos += len(name) + 1
+    shdrs.append(struct.pack("<10I", pos, 3, 0, 0, 52 + 40 * (len(sections) + 2), len(names), 0, 0, 1, 0))
+    return head + b"".join(shdrs) + names
+
+
+class FollowCallsTest(unittest.TestCase):
+    """--follow-calls: calls and tail jumps into module code run on, so what a callee computes is compared."""
+
+    def test_a_wrong_local_passed_to_a_callee_is_found_when_following(self):
+        # Without following, the run stops at the call and the frame is not compared: the wrong local is not seen.
+        self.assertEqual(follow_check(passes_local(5), passes_local(6), follow=False).verdict, "SAME_RESULTS")
+        rep = follow_check(passes_local(5), passes_local(6))
+        self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+        self.assertTrue(rep.first_difference["difference"].startswith("v0: original 0x00000005, candidate "
+                                                                     "0x00000006"), rep.line())
+        self.assertEqual(rep.first_difference["original_exit"], "returned")
+        self.assertIn("calls into the module's code were followed", rep.text)
+        self.assertTrue(rep.as_json()["follow_calls"])
+
+    def test_another_frame_layout_still_gives_same_results(self):
+        rep = follow_check(passes_local(5, slot=0), passes_local(5, slot=4))
+        self.assertEqual(rep.verdict, "SAME_RESULTS", rep.line())
+        self.assertGreater(rep.same, 10)
+
+    def test_an_import_stub_is_not_followed(self):
+        f = code(addiu("sp", "sp", -8), sw("ra", "sp", 0), jal(STUB), addiu("a0", "a1", 4),
+                 lw("ra", "sp", 0), jr("ra"), addiu("sp", "sp", 8))
+        fn = C.Function("stub", BASE, f, f, segments=module_with(f), code=MODULE_CODE)
+        out = C.run_builtin(fn, states(1)[0], False, 10000, follow=tuple(MODULE_CODE))
+        self.assertEqual((out.kind, out.target), ("call", STUB))
+        rep = follow_check(f, code(addiu("sp", "sp", -8), sw("ra", "sp", 0), jal(STUB), addiu("a0", "a1", 5),
+                                   lw("ra", "sp", 0), jr("ra"), addiu("sp", "sp", 8)))
+        self.assertEqual(rep.verdict, "DIFFERENT")
+        self.assertTrue(rep.first_difference["difference"].startswith("a0: "), rep.line())
+        self.assertIn(f"called 0x{STUB:08x}", rep.first_difference["original_exit"])
+
+    def test_a_tail_jump_runs_to_the_return(self):
+        f = code(j(CALLEE), addiu("a0", "a1", 0))
+        out = C.run_builtin(C.Function("tail", BASE, f, f, segments=module_with(f)), states(1)[0], False, 10000,
+                            follow=tuple(MODULE_CODE))
+        self.assertEqual(out.kind, "return")
+        rep = follow_check(f, code(j(CALLEE), addiu("a0", "a1", 4)), states=states(8))
+        self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+        self.assertEqual(rep.first_difference["original_exit"], "returned")
+
+    def test_unknown_code_ranges_are_said(self):
+        rep = follow_check(passes_local(5), passes_local(6), code_ranges=[])
+        self.assertEqual(rep.verdict, "SAME_RESULTS")
+        self.assertIn("calls were not followed: the module's code ranges are not known", rep.text)
+        self.assertFalse(rep.as_json()["follow_calls"])
+
+    def test_module_code_is_text_without_the_import_stubs(self):
+        elf = text_elf([(".text", 1, 6, 0), (".sceStub.text", 1, 6, 0x20), (".rodata", 1, 2, 0x40),
+                        (".text", 8, 6, 0x60)])                  # the last is NOBITS, not code
+        self.assertEqual(C.module_code(elf), [(0, 0x20)])
+        self.assertEqual(C.module_code(b"not an ELF at all, too short"), [])
+        self.assertEqual(C.module_code(text_elf([(".text", 1, 6, 0x08804000), (".sceStub.text", 1, 6, 0x08804020)])),
+                         [(0x08804000, 0x08804020)])
+
+    def test_command_line_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "a.bin", Path(tmp) / "b.bin"
+            a.write_bytes(ORIGINAL)
+            b.write_bytes(WRONG_IMMEDIATE)
+            js = Path(tmp) / "r.json"
+            rc = C.main(["--raw", str(a), str(b), "--address", hex(BASE), "--states", "8", "--follow-calls",
+                         "--json", str(js)])
+            self.assertEqual(rc, 1)
+            self.assertIn("calls were not followed", json.loads(js.read_text())[0]["text"])
+
+
 def nakagawa_run_elf() -> Path | None:
     """A run_elf to cross-check with: LBPCHECK_RUN_ELF, or one built (once) from a Nakagawa checkout."""
     exe = os.environ.get(C.RUN_ELF_ENV, "").strip()
@@ -473,6 +576,23 @@ class NakagawaTest(unittest.TestCase):
                     self.assertEqual(a.state.gpr, b.state.gpr)
                     self.assertEqual((a.state.hi, a.state.lo), (b.state.hi, b.state.lo))
                     self.assertEqual(a.state.fpr, b.state.fpr)
+                    self.assertEqual(a.after, b.after)
+
+    def test_following_calls_agrees_with_the_builtin_interpreter(self):
+        rep = follow_check(passes_local(5), passes_local(6), runner=self.nk, states=states(8))
+        self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+        self.assertEqual(rep.first_difference["original_exit"], "returned")
+        f = passes_local(5)
+        stub_call = code(addiu("sp", "sp", -8), sw("ra", "sp", 0), jal(STUB), NOP, lw("ra", "sp", 0), jr("ra"),
+                         addiu("sp", "sp", 8))
+        for name, g in (("passes_local", f), ("stub", stub_call)):
+            fn = C.Function(name, BASE, g, g, segments=module_with(g))
+            for st in states(6):
+                a = C.run_builtin(fn, st, False, 10000, follow=tuple(MODULE_CODE))
+                b = self.nk(fn, st, False, 10000, follow=tuple(MODULE_CODE))
+                with self.subTest(function=name, state=st.label):
+                    self.assertEqual((a.kind, a.target), (b.kind, b.target), (a.detail, b.detail))
+                    self.assertEqual(a.state.gpr, b.state.gpr)
                     self.assertEqual(a.after, b.after)
 
 
