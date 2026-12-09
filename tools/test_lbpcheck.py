@@ -250,6 +250,12 @@ class InterpreterTest(unittest.TestCase):
         self.assertEqual(out.before, {0x0A000000 + i: 0xAA for i in range(4)})
         self.assertEqual(out.after, {0x0A000000: 4, 0x0A000001: 3, 0x0A000002: 2, 0x0A000003: 1})
 
+    def test_falling_off_the_end_after_a_local_call_is_a_jump(self):
+        # jal to a label inside the function, then run off its end: the exit is a fall-through, not that call
+        out = run_one(code(jal(BASE + 8), NOP, addiu("v0", "zero", 1)), {})
+        self.assertEqual((out.kind, out.target), ("jump", BASE + 12))
+        self.assertEqual(out.state.gpr[R["v0"]], 1)
+
     def test_self_test(self):
         self.assertEqual(I.self_test(quiet=True), 0)
 

@@ -18,9 +18,10 @@ everything it does not model, so a result is never made up:
     memory fault; a branch or jump in a delay slot is refused.
 
 The run ends with one of these kinds: `return` (the next instruction is the return sentinel), `call` or `jump`
-(control left the function through a linking or a plain transfer; `target` is where it went), `syscall` (the
-function reached a syscall), or a model stop: `fault`, `limit` (the step budget ran out), `unsupported`, `trap`,
-`break`. Every byte the run writes is recorded with its value before the run and after it.
+(control left the function through a linking or a plain transfer; `target` is where it went; falling off the end
+of the function's bytes is a `jump`), `syscall` (the function reached a syscall), or a model stop: `fault`,
+`limit` (the step budget ran out), `unsupported`, `trap`, `break`. Every byte the run writes is recorded with its
+value before the run and after it.
 """
 from __future__ import annotations
 
@@ -277,8 +278,10 @@ class Interpreter:
                 continue
             if result is None:
                 pc += 4
+                linked = False                  # falling off the end after this is a jump, not the last call
             elif result == "skip":              # a likely branch not taken annuls its delay slot
                 pc += 8
+                linked = False
             else:
                 pending, linked = result
                 pc += 4
