@@ -1,0 +1,30 @@
+/* LBPMATCH module=EBOOT.BIN start=0x08a30cc0 end=0x08a30d7c symbol=FUN_08a30cc0 lang=c++ cc=gcc404xs-O2 */
+/* Hand-written reconstruction from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
+#include "lbp/ref_pair.h"
+
+extern "C" void *DAT_08bc3d48[];
+extern "C" void *DAT_08bc3d30[];
+extern "C" void FUN_08a9e0cc(void *self);
+
+struct Base_08a30cc0 {
+    void **vptr;
+    int unk_04;
+    int unk_08;
+    ~Base_08a30cc0() {
+        vptr = DAT_08bc3d30;
+    }
+};
+
+struct Obj_08a30cc0 : Base_08a30cc0 {
+    RefPairPtr b;
+    RefPairPtr a;
+    ~Obj_08a30cc0() {
+        vptr = DAT_08bc3d48;
+    }
+};
+
+extern "C" void FUN_08a30cc0(Obj_08a30cc0 *self)
+{
+    self->~Obj_08a30cc0();
+    FUN_08a9e0cc(self);
+}

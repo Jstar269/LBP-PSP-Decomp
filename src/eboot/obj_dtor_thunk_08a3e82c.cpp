@@ -1,0 +1,22 @@
+/* LBPMATCH module=EBOOT.BIN start=0x08a3e82c end=0x08a3e8b8 symbol=_ZThn588_N12Obj_08a3e8c4D1Ev lang=c++ cc=gcc404xsg-O2 */
+/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/obj_deldtor_thunk_08a3e8b8.cpp; exact match verified; names and types await human review. */
+#include "lbp/two_vptr_bases.h"
+
+extern "C" Global_08a50fbc *FUN_08a50fbc();
+extern "C" void FUN_08a3fa40(void *, void *);
+struct PB_08bc4d50 {
+    virtual ~PB_08bc4d50() {}
+    virtual void w2();
+};
+struct Obj_08a3e8c4 : PA_08a6ae78, PB_08bc4d50 {
+    virtual void v2();
+    ~Obj_08a3e8c4() {
+        FUN_08a3fa40(&FUN_08a50fbc()->sub_c20, (PB_08bc4d50 *)this);
+    }
+    char unk_250[24];
+    Ref_088050b8 m_268;
+    Ref_088050b8 m_26c;
+};
+void Obj_08a3e8c4::v2()
+{
+}

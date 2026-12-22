@@ -1,0 +1,44 @@
+/* LBPMATCH module=EBOOT.BIN start=0x08a47acc end=0x08a47cac symbol=FUN_08a47acc lang=c++ cc=gcc404xs-O2 */
+/* Clone of src/eboot/map_insert_hint_089edf5c.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
+/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::insert_unique(iterator hint, const value&) (GCC 4.0) for unsigned keys. */
+#include "lbp/tree_insert_result.h"
+
+struct KeyLess {
+    bool operator()(const unsigned &a, const unsigned &b) const { return a < b; }
+};
+
+inline const unsigned &key_of(RbNode *node) { return static_cast<InsertNode<unsigned> *>(node)->key; }
+
+extern "C" InsertIter FUN_08a478d0(RbTree *, RbNode *, RbNode *, const unsigned &);
+extern "C" InsertResult FUN_08a479a4(RbTree *, const unsigned &);
+
+extern "C" InsertIter FUN_08a47acc(RbTree *tree, InsertIter position, const unsigned &value)
+{
+    KeyLess less;
+    if (position.node == &tree->header) {
+        if (tree->count > 0 && less(key_of(tree->header.right), value))
+            return FUN_08a478d0(tree, 0, tree->header.right, value);
+        return FUN_08a479a4(tree, value).first;
+    } else if (less(value, key_of(position.node))) {
+        InsertIter before = position;
+        if (position.node == tree->header.left)
+            return FUN_08a478d0(tree, tree->header.left, tree->header.left, value);
+        else if (less(key_of((before.node = FUN_08b898a8(before.node))), value)) {
+            if (before.node->right == 0)
+                return FUN_08a478d0(tree, 0, before.node, value);
+            return FUN_08a478d0(tree, position.node, position.node, value);
+        }
+        return FUN_08a479a4(tree, value).first;
+    } else if (less(key_of(position.node), value)) {
+        InsertIter after = position;
+        if (position.node == tree->header.right)
+            return FUN_08a478d0(tree, 0, tree->header.right, value);
+        else if (less(value, key_of((after.node = FUN_08b89838(after.node))))) {
+            if (position.node->right == 0)
+                return FUN_08a478d0(tree, 0, position.node, value);
+            return FUN_08a478d0(tree, after.node, after.node, value);
+        }
+        return FUN_08a479a4(tree, value).first;
+    }
+    return position;
+}

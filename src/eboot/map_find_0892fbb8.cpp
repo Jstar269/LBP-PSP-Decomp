@@ -1,0 +1,44 @@
+/* LBPMATCH module=EBOOT.BIN start=0x0892fbb8 end=0x0892fc0c symbol=_ZN12Map_0892fbb84findERKi lang=c++ cc=gcc404xs-Os */
+/* Hand-written reconstruction from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/map_find_0880c1d8.cpp; exact match verified; names and types await human review. */
+#include "lbp/rd1c_rbtree.h"
+
+struct Node_0892fbb8 : RbNode {
+    int key;
+};
+
+struct Iter_0892fbb8 {
+    RbNode *node;
+    Iter_0892fbb8(RbNode *n) : node(n) {}
+    bool operator==(const Iter_0892fbb8 &o) const { return node == o.node; }
+};
+
+struct Less_0892fbb8 {
+    bool operator()(const int &a, const int &b) const { return a < b; }
+};
+
+struct Map_0892fbb8 {
+    Less_0892fbb8 comp;
+    RbNode header;
+    unsigned count;
+
+    Node_0892fbb8 *begin_() { return static_cast<Node_0892fbb8 *>(header.parent); }
+    Node_0892fbb8 *end_() { return static_cast<Node_0892fbb8 *>(&header); }
+    static const int &key(const RbNode *x) { return static_cast<const Node_0892fbb8 *>(x)->key; }
+    static Node_0892fbb8 *left(RbNode *x) { return static_cast<Node_0892fbb8 *>(x->left); }
+    static Node_0892fbb8 *right(RbNode *x) { return static_cast<Node_0892fbb8 *>(x->right); }
+    Iter_0892fbb8 end() { return Iter_0892fbb8(end_()); }
+    Iter_0892fbb8 find(const int &k);
+};
+
+Iter_0892fbb8 Map_0892fbb8::find(const int &k)
+{
+    Node_0892fbb8 *x = begin_();
+    Node_0892fbb8 *y = end_();
+    while (x != 0)
+        if (!comp(key(x), k))
+            y = x, x = left(x);
+        else
+            x = right(x);
+    Iter_0892fbb8 j = Iter_0892fbb8(y);
+    return (j == end() || comp(k, key(j.node))) ? end() : j;
+}

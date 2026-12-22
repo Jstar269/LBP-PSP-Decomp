@@ -31,7 +31,9 @@ adds or changes:
                   loads: a line that is not `NAME = 0xADDRESS;` or a name bound to two addresses (tools/lbpmatch.py
                   load_symbols), or an address name (FUN_/DAT_/LAB_/PTR_/jtbl_xxxxxxxx) bound to another address
   header          a source in src/ or wip/ whose first line is not an LBPMATCH header with module, start, end and
-                  symbol, or that repeats the header further down; a source in src/ without one of the provenance
+                  symbol, or that repeats the header further down, or whose header tools/lbpmatch.py parse_header
+                  refuses (a `lang=`, `extra=` or `module=` value that is not plain, which could otherwise reach the
+                  maintainer's WSL shell or a path outside build/); a source in src/ without one of the provenance
                   notes CONTRIBUTING.md lists right after the header (tools/lbplint.py provenance_note: one-line
                   annotations may come first). A near miss in wip/ needs the header only (CONTRIBUTING.md, "Near
                   misses"), as hst-decomp's tools/hstprcheck.py
@@ -229,6 +231,19 @@ def report_differences(repo: Path) -> list[str]:
         return [f"the figures do not make a report ({type(exc).__name__}: {str(exc)[:100]})"]
 
 
+def header_problem(file: Path) -> str | None:
+    """Why tools/lbpmatch.py would refuse this source's header, or None. The maintainer re-verifies every source with
+    lbpmatch.py, which puts `lang=`, `extra=` and `module=` on a WSL command line or in a build path; its parse_header
+    refuses any value that is not plain (a shell command, a path outside build/). The same check here means a pull
+    request carrying such a header fails CI instead of passing it."""
+    import lbpmatch
+    try:
+        lbpmatch.parse_header(file)
+    except ValueError as e:
+        return str(e).removeprefix(f"{file}: ")
+    return None
+
+
 def check(repo: Path, base: str) -> list[str]:
     refusals: list[str] = []
     binaries = binary_paths(repo, base)
@@ -313,6 +328,8 @@ def check(repo: Path, base: str) -> list[str]:
                 refusals.append(f"header   {path}: line 1 is not a {MATCH} header with module, start, end, symbol")
             elif any(ln.lstrip().startswith(f"/* {MATCH} ") for ln in lines[1:]):
                 refusals.append(f"header   {path}: a second {MATCH} header after line 1")
+            elif (problem := header_problem(file)) is not None:
+                refusals.append(f"header   {path}: {problem}")
             elif path.startswith("src/") and lbplint.provenance_note(text)[0] is None:
                 refusals.append(f"header   {path}: no provenance note CONTRIBUTING.md lists right after the header")
             found = lbpgate.refusals(lbpgate.check_file(file, repo))

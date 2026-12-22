@@ -283,6 +283,23 @@ class PrCheckTests(unittest.TestCase):
         got = sorted(r.split()[0] + " " + r.split()[1] for r in self.refusals())
         self.assertEqual(got, ["gate src/eboot/asm.c:", "header src/eboot/no_header.c:", "header src/eboot/no_note.c:"])
 
+    def test_header_values_that_reach_a_shell_are_refused(self) -> None:
+        """A header lbpmatch.py refuses (its values reach the maintainer's WSL command line or a build path) fails the
+        check in src/ and in wip/, so CI does not pass a pull request that carries one; plain values still pass."""
+        body = "int FUN_00010000(void) { return 0; }\n"
+        bad = {"wip/lang_00010000.c": 'lang="c99; touch /tmp/x; true" cc=mwcc219',
+               "wip/extra_00010000.c": 'lang=c99 cc=gcc410-Os extra="-O2; touch /tmp/x; true"',
+               "wip/subst_00010000.c": 'lang=c99 cc=gcc410-Os extra="-O2 $(touch${IFS}/tmp/x)"',
+               "src/eboot/lang_00010000.c": 'lang="c++ `touch /tmp/x`"'}
+        for rel, keys in bad.items():
+            self.write(rel, HEADER.replace("lang=c99", keys) + (NOTE if rel.startswith("src/") else "") + body)
+        self.write("wip/escape_00010000.c", HEADER.replace("module=EBOOT.BIN", "module=../../../tmp/out") + body)
+        self.write("wip/plain_00010000.c", HEADER.replace("lang=c99", 'lang=c++ cc=gcc410-Os extra="-fno-common -O2"') + body)
+        self.commit("headers")
+        got = sorted(r.split()[0] + " " + r.split()[1] for r in self.refusals())
+        self.assertEqual(got, sorted(f"header {rel}:" for rel in [*bad, "wip/escape_00010000.c"]))
+        self.assertFalse([r for r in self.refusals() if str(self.repo) in r])    # repository-relative messages only
+
     def test_note_rules_agree_with_published_sources(self) -> None:
         body = "int FUN_00010000(void) { return 0; }\n"
         zlib = ("/* zlib 1.2.3 (zlib.net, zlib-1.2.3.tar.gz md5 debc62758716a169df9f62e6ab2bc634), inflate.c; the\n"

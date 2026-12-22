@@ -1,0 +1,8 @@
+/* LBPMATCH module=EBOOT.BIN start=0x089afe68 end=0x089afe80 symbol=FUN_089afe68 lang=c99 cc=gcc410-Os */
+/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/FUN_089b7844.c; exact match verified; names and types await human review. */
+extern void FUN_089afbc8(void *, int, int, int, int, int);
+
+void FUN_089afe68(void *obj)
+{
+    FUN_089afbc8(obj, 0x2fc, 0x2b, 0x2a, 1, 0);
+}

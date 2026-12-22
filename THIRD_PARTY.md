@@ -34,6 +34,11 @@ dedication: the project's own contribution to them stays GPL-3.0-or-later. The h
 describe libstdc++-style layouts (the red-black tree node, the copy-on-write string) were written from the game's
 machine code and hold no libstdc++ text: they are the project's own work, under CC0-1.0 (owner decision 2026-11-23).
 
+The game's own code also contains members of that library's container templates (`std::vector`, `std::map`,
+`std::list`), which the compiler generated for the game's types. `include/lbp/std_vector.h` and `include/lbp/std_tree.h`
+write such members out, so they are GPL-3.0-or-later too, and so is every source added since 2026-12-22 whose function
+is such a member. `REUSE.toml` lists them.
+
 ### Reconstructed game code
 
 Everything else in `src/` and `wip/` is the project's reconstruction of LittleBigPlanet's own code, under CC0-1.0.

@@ -1,0 +1,25 @@
+/* LBPMATCH module=EBOOT.BIN start=0x08a8c444 end=0x08a8c4d8 symbol=_ZThn588_N12Obj_08a8c4e4D1Ev lang=c++ cc=gcc404xsg-O2 */
+/* Hand-written reconstruction from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/obj_deldtor_thunk_08a8c4d8.cpp; exact match verified; names and types await human review. */
+#include "lbp/two_vptr_bases.h"
+
+extern "C" void FUN_08a322a4(void *, int);
+struct Mem_08a9bff8 {
+    char data[32];
+    ~Mem_08a9bff8();
+};
+struct Obj_08a8c4e4 : Base_08a364b0 {
+    virtual void v2();
+    ~Obj_08a8c4e4() {
+        if (m_2f4)
+            FUN_08a322a4(this, m_2f4);
+    }
+    char unk_250[164];
+    int m_2f4;
+    char unk_2f8[8];
+    Mem_08a9bff8 m_300;
+    Ref_088050b8 m_320;
+    Ref_088050b8 m_324;
+};
+void Obj_08a8c4e4::v2()
+{
+}

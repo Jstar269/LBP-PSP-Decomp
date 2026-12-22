@@ -1,0 +1,59 @@
+/* LBPMATCH module=EBOOT.BIN start=0x089f3c4c end=0x089f3d24 symbol=FUN_089f3c4c lang=c99 */
+/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/FUN_08a2daf0.c; exact match verified; names and types await human review. */
+struct SubA_089f3c4c {
+    char pad[32];
+    void *ptr;
+    int unk_24;
+};
+struct SubB_089f3c4c {
+    char pad[28];
+    void *ptr_1c;
+    void *ptr_20;
+    int unk_24;
+};
+struct SubC_089f3c4c {
+    char pad[28];
+    void *ptr_1c;
+    int unk_20;
+    void *ptr_24;
+};
+struct Obj_089f3c4c {
+    const void *vt;
+    char pad_04[36];
+    struct SubA_089f3c4c sub_28;
+    struct SubA_089f3c4c sub_50;
+    char pad_78[16];
+    struct SubB_089f3c4c sub_88;
+    struct SubC_089f3c4c sub_b0;
+    char pad_d8[20];
+    void *owned;
+};
+extern char DAT_08bc2aa8[];
+extern void FUN_08a9df6c(void *p);
+extern void FUN_088050b8(void *p);
+extern void FUN_08a9bff8(void *sub);
+extern void FUN_0899e45c(struct Obj_089f3c4c *self);
+
+void FUN_089f3c4c(struct Obj_089f3c4c *self)
+{
+    self->vt = DAT_08bc2aa8;
+    if (self->sub_28.ptr != 0)
+        FUN_08a9df6c(self->sub_28.ptr);
+    if (self->sub_50.ptr != 0)
+        FUN_08a9df6c(self->sub_50.ptr);
+    if (self->sub_88.ptr_1c != 0)
+        FUN_08a9df6c(self->sub_88.ptr_1c);
+    if (self->sub_88.ptr_20 != 0)
+        FUN_08a9df6c(self->sub_88.ptr_20);
+    if (self->sub_b0.ptr_1c != 0)
+        FUN_08a9df6c(self->sub_b0.ptr_1c);
+    if (self->sub_b0.ptr_24 != 0)
+        FUN_08a9df6c(self->sub_b0.ptr_24);
+    if (self->owned != 0)
+        FUN_088050b8(self->owned);
+    FUN_08a9bff8(&self->sub_b0);
+    FUN_08a9bff8(&self->sub_88);
+    FUN_08a9bff8(&self->sub_50);
+    FUN_08a9bff8(&self->sub_28);
+    FUN_0899e45c(self);
+}

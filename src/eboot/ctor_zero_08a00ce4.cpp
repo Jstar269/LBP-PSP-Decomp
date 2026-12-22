@@ -1,0 +1,17 @@
+/* LBPMATCH module=EBOOT.BIN start=0x08a00ce4 end=0x08a00d18 symbol=FUN_08a00ce4 lang=c++ cc=gcc404xs-O2 */
+/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/shape_ctor_08a0adf8.cpp; exact match verified; names and types await human review. */
+struct Obj_08a00ce4 {
+    void *const *vtable;
+    int pad[(0xf8 - 4) / 4];
+    int extra; /* +0xf8 */
+};
+
+extern "C" void *const DAT_08bc2e50[];
+extern "C" void FUN_089fb0c8(Obj_08a00ce4 *obj);
+
+extern "C" void FUN_08a00ce4(Obj_08a00ce4 *obj)
+{
+    FUN_089fb0c8(obj);
+    obj->vtable = DAT_08bc2e50;
+    obj->extra = 0;
+}

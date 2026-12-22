@@ -1,0 +1,5 @@
+/* LBPMATCH module=EBOOT.BIN start=0x0889aeb4 end=0x0889b014 symbol=_ZN9PodVectorIjE10insert_auxEPjRKj lang=c++ cc=gcc404xs-Os */
+/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. std::vector<T>::_M_insert_aux for a 4-byte POD (libstdc++, GCC 4.0). */
+#include "lbp/std_vector.h"
+
+template void PodVector<unsigned>::insert_aux(unsigned *, const unsigned &);

@@ -1,6 +1,6 @@
 {
  "schema": "lbp-decomp.milestone-record.v1",
- "generated": "2026-12-02",
+ "generated": "2026-12-22",
  "milestones": [
   {
    "id": "inventory",
@@ -13,16 +13,16 @@
   {
    "id": "game-code",
    "title": "Game code matched",
-   "progress": 21.746,
-   "detail": "622,128 of 2,860,880 code bytes of the public scope",
+   "progress": 26.096,
+   "detail": "746,584 of 2,860,880 code bytes of the public scope",
    "reached": null,
    "regressed": false
   },
   {
    "id": "all-code",
    "title": "All code matched",
-   "progress": 21.746,
-   "detail": "622,128 of 2,860,880 code bytes of the public scope (pspnet_ap_dialog_dummy.prx: Sony code kept out of this repository, not counted)",
+   "progress": 26.096,
+   "detail": "746,584 of 2,860,880 code bytes of the public scope (pspnet_ap_dialog_dummy.prx: Sony code kept out of this repository, not counted)",
    "reached": null,
    "regressed": false
   },
@@ -62,7 +62,7 @@
    "id": "platform-layer",
    "title": "Platform layer",
    "progress": 2.417,
-   "detail": "8 of 331 imported system functions complete in Nakagawa Recomp; 231 partial or unreviewed, 10 refused or fake, 82 missing",
+   "detail": "8 of 331 imported system functions complete in Nakagawa Recomp; 237 partial or unreviewed, 8 refused or fake, 78 missing",
    "reached": null,
    "regressed": false
   },
