@@ -18,9 +18,19 @@ everything it does not model, so a result is never made up:
     memory fault; a branch or jump in a delay slot is refused.
 
 The run ends with one of these kinds: `return` (the next instruction is the return sentinel), `call` or `jump`
-(control left the function through a linking or a plain transfer; `target` is where it went), `syscall` (the
-function reached a syscall), or a model stop: `fault`, `limit` (the step budget ran out), `unsupported`, `trap`,
-`break`. Every byte the run writes is recorded with its value before the run and after it.
+(control left the function through a linking or a plain transfer; `target` is where it went; falling off the end
+of the function's bytes is a `jump`), `syscall` (the function reached a syscall), or a model stop: `fault`,
+`limit` (the step budget ran out), `unsupported`, `trap`, `break`. Every byte the run writes is recorded with its
+value before the run and after it.
+
+With `follow` (a list of [lo, hi) code ranges, normally the module's own code without its import stubs), control
+that reaches those ranges keeps running there: a call into module code runs the callee and comes back, and a tail
+jump runs on to the return. The run then ends only where control leaves the function and those ranges (an import
+stub, a pointer into data, an unmapped address), at a syscall, or at a model stop.
+
+A rebuilt body of another length does not fit where the original was: the same address is then the candidate's own code
+on one side and the next function, or the rest of the original, on the other. `Track` watches a candidate's run for
+every use of such an address and ends it as `undecided`: such a run says nothing about the candidate.
 """
 from __future__ import annotations
 
@@ -138,6 +148,7 @@ class Outcome:
     steps: int = 0
     before: dict[int, int] = field(default_factory=dict)   # every written byte: its value before the run
     after: dict[int, int] = field(default_factory=dict)    # and after it
+    fell_off: bool = False        # control ran past the function's last instruction without a jump
 
     @property
     def completed(self) -> bool:
@@ -221,13 +232,117 @@ def is_transfer(w: int) -> bool:
     return op in (2, 3, 4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17)
 
 
+def is_absolute(w: int) -> bool:
+    """j, jal, jr, jalr: the target is an address, not a distance from the instruction."""
+    return w >> 26 in (2, 3) or (w >> 26 == 0 and (w & 0x3F) in (8, 9))
+
+
+JR_RA = 0x03E00008
+
+
+ACCESS_SIZES = {0x20: 1, 0x21: 2, 0x22: 4, 0x23: 4, 0x24: 1, 0x25: 2, 0x26: 4, 0x30: 4, 0x31: 4,          # loads
+                0x28: 1, 0x29: 2, 0x2A: 4, 0x2B: 4, 0x2E: 4, 0x38: 4, 0x39: 4}                            # stores
+STORES = (0x28, 0x29, 0x2A, 0x2B, 0x2E, 0x38, 0x39)
+
+
+class Track:
+    """How control reaches each address of one run, and whether the run still means anything.
+
+    The original runs in the module it came from, so its run is exact (`other_end` None). A candidate is placed over it,
+    at the same start. Its run is refused (`undecided`) when it uses an address whose meaning that changes:
+      * [lo, hi), between the two ends, reached by an absolute jump, by code outside the function, or as data. Under a
+        longer candidate it may mean the next function or the candidate's own tail; after a shorter one it is what is
+        left of the original. The candidate's own branches and the returns (`jr ra`) to its own calls are its own code;
+      * the inside of the function, reached from other code, or through a register when the candidate's placed data does
+        not hold that address (`labels`): it is then a place in the original;
+      * the function's bytes read by other code, or written by any;
+      * a byte of the candidate's placed data that differs from the module's (`foreign`), read by any code: a section
+        longer than the original's covers what follows it, so the byte may stand where the original has something else;
+      * a delay slot after the candidate's last instruction."""
+
+    def __init__(self, start: int, end: int, other_end: int | None = None,
+                 labels: frozenset[int] = frozenset(), foreign: frozenset[int] = frozenset()):
+        self.start, self.end, self.exact = start, end, other_end is None
+        self.lo, self.hi = sorted((end, end if other_end is None else other_end))
+        self.labels, self.foreign = labels, foreign
+        self.trail: list[tuple[int, int]] = []      # the last two instructions that ran: (address, word)
+        self.links: set[int] = set()                # the return addresses of the function's own calls
+        self.linked = False                         # the last arrival was a call
+        self.fell_off = False
+
+    def own(self, pc: int) -> bool:
+        return self.start <= pc < self.end
+
+    def arrive(self, pc: int) -> bool:
+        """Control reaches pc (also a delay slot, or an address outside the run). True when a candidate of another
+        length ran off its end: what follows it here is not what would follow it in a rebuilt module."""
+        self.linked = False
+        if not self.trail:
+            return False
+        at, w = self.trail[-1]
+        src, t = self.trail[0]
+        if len(self.trail) == 2 and is_transfer(t) and at == src + 4 and (is_absolute(t) or pc != at + 4):
+            self.linked = is_link_transfer(t)
+            if t != JR_RA or pc not in self.links:      # a call may go to the address the last call returns to
+                self._jumped(src, t, pc)
+                return False
+            if pc < self.end:
+                return False
+        elif not self.own(at) or pc < self.end:
+            return False
+        elif is_transfer(w) and pc == at + 4:
+            if not self.exact:
+                raise Refused("undecided", "the last instruction is a jump without its delay slot")
+            return False
+        self.fell_off, self.linked = True, False
+        return self.lo != self.hi
+
+    def _jumped(self, src: int, t: int, pc: int) -> None:
+        if self.exact:
+            return
+        own_branch = self.own(src) and not is_absolute(t)
+        if self.lo <= pc < self.hi and not (own_branch and self.own(pc)):
+            raise Refused("undecided", "a jump to an address between the ends of the two bodies")
+        through_register = t >> 26 == 0
+        if self.start < pc < self.lo and not (self.own(src) and (not through_register or pc in self.labels)):
+            raise Refused("undecided", "a jump to a place inside the original function")
+
+    def access(self, pc: int, w: int, gpr: list[int]) -> None:
+        """The instruction w at pc is about to run: refuses a load or store of bytes that are not the module's."""
+        op = w >> 26
+        if self.exact or op not in ACCESS_SIZES:
+            return
+        size, write, own = ACCESS_SIZES[op], op in STORES, self.own(pc)
+        a = (gpr[_rs(w)] + sx16(w & 0xFFFF)) & MASK
+        if op in (0x22, 0x26, 0x2A, 0x2E):
+            a &= ~3
+        if a < self.hi and self.lo < a + size:
+            raise Refused("undecided", "data access between the ends of the two bodies")
+        if a < self.end and self.start < a + size and (write or not own):
+            raise Refused("undecided", "data access to the function's own code")
+        if not write and self.foreign and any(a + i in self.foreign for i in range(size)):
+            raise Refused("undecided", "a load of data that the candidate replaced")
+
+    def ran(self, pc: int, w: int) -> None:
+        self.trail = [*self.trail[-1:], (pc, w)]
+        if is_link_transfer(w) and self.own(pc):
+            self.links.add(pc + 8)
+
+
 class Interpreter:
-    def __init__(self, memory: Memory, state: CpuState, start: int, end: int, max_steps: int = 100000):
+    def __init__(self, memory: Memory, state: CpuState, start: int, end: int, max_steps: int = 100000,
+                 follow: tuple[tuple[int, int], ...] | list[tuple[int, int]] = (), track: Track | None = None):
         self.mem = memory
         self.s = state
         self.start, self.end = start, end
         self.max_steps = max_steps
+        self.follow = tuple((lo & MASK, hi & MASK) for lo, hi in follow)
+        self.track = track or Track(start, end)
         self.link_bit = False
+
+    def inside(self, pc: int) -> bool:
+        """The run goes on at pc: the function's own bytes, or code it follows into."""
+        return self.start <= pc < self.end or any(lo <= pc < hi for lo, hi in self.follow)
 
     # registers -------------------------------------------------------------------------------------------------
     def r(self, i: int) -> int:
@@ -248,13 +363,16 @@ class Interpreter:
     def run(self) -> Outcome:
         pc = self.start
         pending: int | None = None          # the delay slot's successor, while a delay slot runs
-        linked = False                      # the transfer that set `pending` was a linking one
         steps = 0
         while True:
-            if pending is None and not self.start <= pc < self.end:
+            try:
+                ended = self.track.arrive(pc)
+            except Refused as e:
+                return self._out(e.kind, pc, steps, detail=f"{e.detail} at 0x{pc:08x}")
+            if ended or (pending is None and not self.inside(pc)):
                 if pc == RETURN_SENTINEL:
                     return self._out("return", pc, steps)
-                return self._out("call" if linked else "jump", pc, steps, target=pc)
+                return self._out("call" if self.track.linked else "jump", pc, steps, target=pc)
             if steps >= self.max_steps:
                 return self._out("limit", pc, steps, detail=f"step budget of {self.max_steps} instructions ran out")
             before = self.s.copy()
@@ -264,6 +382,7 @@ class Interpreter:
                     raise Refused("unsupported", f"branch or jump in a delay slot at 0x{pc:08x}")
                 if (w >> 26) == 0 and (w & 0x3F) == 0x0C:
                     return self._out("syscall", pc, steps, target=(w >> 6) & 0xFFFFF)
+                self.track.access(pc, w, self.s.gpr)
                 result = self.execute(w, pc)
             except Fault as e:
                 self.s = before
@@ -272,6 +391,7 @@ class Interpreter:
                 self.s = before
                 return self._out(e.kind, pc, steps, detail=f"{e.detail} (instruction 0x{w:08x} at 0x{pc:08x})")
             steps += 1
+            self.track.ran(pc, w)
             if pending is not None:
                 pc, pending = pending, None
                 continue
@@ -280,12 +400,13 @@ class Interpreter:
             elif result == "skip":              # a likely branch not taken annuls its delay slot
                 pc += 8
             else:
-                pending, linked = result
+                pending = result[0]
                 pc += 4
 
     def _out(self, kind: str, pc: int, steps: int, target: int | None = None, detail: str = "") -> Outcome:
         before = dict(sorted(self.mem.before.items()))
-        return Outcome(kind, self.s.copy(), pc, target, detail, steps, before, self.mem.written())
+        return Outcome(kind, self.s.copy(), pc, target, detail, steps, before, self.mem.written(),
+                       self.track.fell_off)
 
     # one instruction: None (fall through), "skip", or (successor after the delay slot, linking) --------------
     def execute(self, w: int, pc: int):
@@ -608,9 +729,11 @@ class Interpreter:
             raise Refused("unsupported", f"COP1 single-precision function 0x{f:02x}")
 
 
-def run(memory: Memory, state: CpuState, start: int, end: int, max_steps: int = 100000) -> Outcome:
-    """Run the function at [start, end) from `state` (its ra should be RETURN_SENTINEL) over `memory`."""
-    return Interpreter(memory, state.copy(), start, end, max_steps).run()
+def run(memory: Memory, state: CpuState, start: int, end: int, max_steps: int = 100000,
+        follow: tuple[tuple[int, int], ...] | list[tuple[int, int]] = (), track: Track | None = None) -> Outcome:
+    """Run the function at [start, end) from `state` (its ra should be RETURN_SENTINEL) over `memory`, running on
+    into the code ranges in `follow`; `track` is the Track of a candidate placed over the original."""
+    return Interpreter(memory, state.copy(), start, end, max_steps, follow, track).run()
 
 
 # ------------------------------------------------------------------------------------------------------------------

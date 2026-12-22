@@ -429,6 +429,25 @@ class CorrectionTests(unittest.TestCase):
                          problems)
         self.assertEqual(len(problems), 1, problems)
 
+    def test_an_unmatched_function_matched_privately_as_sony_code_can_be_recorded(self) -> None:
+        # issue 5: an unmatched game-region function of the public scope is matched privately by a source held back as
+        # Sony code (class sony-sdk). It leaves the public scope but stays in the module, so the report's not-published
+        # unit takes it in (one function, its bytes) and moved() accepts it; the whole module's figures and the
+        # report's totals stay, and only the smaller scope is a drop, which a recorded correction covers
+        rows = [r for r in ROWS if r[0] != 0x2000]
+        figs = module_figures(rows, functions=len(ROWS) + 1)        # the module's function count does not change
+        cand = published(figs=figs, report=R.build_report(figs, {"EBOOT.BIN": rows}))
+        old_np, new_np = ({u["name"]: u for u in json.loads(doc[OBJ])["units"]}["EBOOT.BIN/not-published"]["measures"]
+                          for doc in (published(), cand))
+        self.assertEqual((new_np["total_functions"] - old_np["total_functions"],
+                          int(new_np["total_code"]) - int(old_np["total_code"])), (1, 0x100))
+        self.assertEqual(L.moved(OBJ, report(), json.loads(cand[OBJ])), [])
+        problems, unrecorded, _ = L.check_figures(published(), cand)
+        self.assertEqual(problems, [f"{FIGS} EBOOT.BIN.public_scope_bytes: 448 published, now 192",
+                                    f"{FIGS} EBOOT.BIN.public_scope_functions: 4 published, now 3"])
+        fix = entry(*[(u["file"], u["figure"], u["old"], u["new"]) for u in unrecorded])
+        self.assertEqual(L.check_figures(published(), dict(cand, **{FIX: corrections(fix)})), ([], [], [fix]))
+
     def test_a_vanished_figure_file_is_never_a_correction(self) -> None:
         cand = published()
         del cand[BADGE]
@@ -543,23 +562,34 @@ def noted(files: dict[str, str]) -> dict[str, str]:
     return dict(files, **{G.COMPLETION_REL: page(G.render_corrections(fixes))})
 
 
+def configure(repo: Path) -> None:
+    for key, value in (("user.name", "Test"), ("user.email", "test@example.invalid"), ("commit.gpgsign", "false")):
+        git(repo, "config", key, value)
+
+
 class PublishStepTests(unittest.TestCase):
     """`sync` and its dry run `guard` read the published figures and corrections from the public repository's HEAD and
-    the candidate ones from the built tree, and refuse before anything is mirrored."""
+    from its published branch (origin/main, fetched first; here a bare repository on disk) and the candidate ones from
+    the built tree, and refuse before anything is mirrored."""
 
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         base = Path(self.tmp.name)
-        self.public, self.tree = base / "public", base / "tree"
+        self.public, self.tree, self.remote = base / "public", base / "tree", base / "remote.git"
         self.public.mkdir()
-        git(self.public, "init", "-q")
-        for key, value in (("user.name", "Test"), ("user.email", "test@example.invalid"), ("commit.gpgsign", "false")):
-            git(self.public, "config", key, value)
+        git(base, "init", "-q", "--bare", "-b", "main", str(self.remote))
+        git(self.public, "init", "-q", "-b", "main")
+        configure(self.public)
+        git(self.public, "remote", "add", "origin", str(self.remote))
         write(self.public, dict(published(), **{"ORIGINS.json": "{}\n"}))
         git(self.public, "add", "-A")
         git(self.public, "commit", "-q", "-m", "published")
+        git(self.public, "push", "-q", "origin", "HEAD:main")
         self.head = git(self.public, "rev-parse", "HEAD")
+        patch = mock.patch.object(L, "PUBLIC_URL", str(self.remote))       # the bare repository plays the public one
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def step(self, files: dict[str, str]) -> tuple[str | None, str]:
         """Step `never_lower` on a fresh tree of `files` (with the note its record needs unless `files` has a
@@ -575,10 +605,15 @@ class PublishStepTests(unittest.TestCase):
                 return str(e), out.getvalue()
         return None, out.getvalue()
 
-    def publish(self, files: dict[str, str]) -> None:
+    def commit(self, files: dict[str, str]) -> None:
+        """A local commit of `files` in the public repository, not pushed."""
         write(self.public, files)
         git(self.public, "add", "-A")
         git(self.public, "commit", "-q", "-m", "published again")
+
+    def publish(self, files: dict[str, str]) -> None:
+        self.commit(files)
+        git(self.public, "push", "-q", "origin", "HEAD:main")
 
     def test_an_unrecorded_drop_refuses_and_names_the_entry_it_would_need(self) -> None:
         refused, _ = self.step(dict(published(), **{REC: json.dumps(record(21.5))}))
@@ -637,6 +672,111 @@ class PublishStepTests(unittest.TestCase):
         refused, _ = self.step(dict(corrected, **{FIX: corrections(dict(fix, approved_by="someone else"))}))
         self.assertRefusedWithoutEntry(refused, "a published correction was changed or removed")
 
+    def test_a_figure_lowered_in_an_unpushed_local_commit_is_not_the_baseline(self) -> None:
+        # issue 3: the local HEAD holds a lower figure that readers never saw; the published branch still says 22.1
+        lowered = dict(published(), **{REC: json.dumps(record(21.5))})
+        self.commit(lowered)
+        refused, _ = self.step(lowered)
+        self.assertIsNotNone(refused)
+        self.assertIn(f"against origin/main: {REC} game-code.progress: 22.1 published, now 21.5", refused)
+        need = json.loads(refused[refused.index("["):])
+        self.assertEqual(need, [{"file": REC, "figure": "game-code.progress", "old": 22.1, "new": 21.5}])
+
+    def push_elsewhere(self, files: dict[str, str]) -> None:
+        """The published branch moves on from another checkout; this one is not updated."""
+        other = self.remote.parent / f"other-{getattr(self, 'trees', 0)}-{len(files)}"
+        git(self.remote.parent, "clone", "-q", str(self.remote), str(other))
+        configure(other)
+        write(other, files)
+        git(other, "commit", "-q", "-am", "published elsewhere")
+        git(other, "push", "-q", "origin", "HEAD:main")
+
+    def test_a_checkout_behind_or_diverged_from_the_published_branch_refuses(self) -> None:
+        # behind: publishing from it would need a merge the guard never sees, so it is fast-forwarded first
+        self.push_elsewhere({REC: json.dumps(record(30.0))})
+        for files in (dict(published(), **{REC: json.dumps(record(25.0))}),
+                      dict(published(), **{REC: json.dumps(record(30.0))})):
+            refused, _ = self.step(files)
+            self.assertIn("the public checkout is behind or diverged from origin/main", refused or "")
+        self.assertEqual(git(self.public, "rev-parse", "HEAD"), self.head)      # fetched, not merged
+        git(self.public, "merge", "-q", "--ff-only", "origin/main")
+        refused, _ = self.step(dict(published(), **{REC: json.dumps(record(25.0))}))
+        self.assertIn(f"{REC} game-code.progress: 30 published, now 25", refused or "")
+        self.assertIsNone(self.step(dict(published(), **{REC: json.dumps(record(30.0))}))[0])
+        # diverged: a local commit and another published one
+        self.commit({BADGE: json.dumps(badge(0.0, 16.0))})
+        self.push_elsewhere({REC: json.dumps(record(31.0))})
+        both = {REC: json.dumps(record(31.0)), BADGE: json.dumps(badge(0.0, 16.0))}
+        refused, _ = self.step(dict(published(), **both))
+        self.assertIn("the public checkout is behind or diverged from origin/main", refused or "")
+
+    def test_origin_must_fetch_and_push_the_public_repository(self) -> None:
+        # a stale mirror as the fetch URL and the real repository as the push URL: the guard would read the mirror
+        mirror = self.remote.parent / "mirror.git"
+        git(self.remote.parent, "clone", "-q", "--bare", str(self.remote), str(mirror))
+        git(self.public, "remote", "set-url", "origin", str(mirror))
+        git(self.public, "remote", "set-url", "--push", "origin", str(self.remote))
+        refused, _ = self.step(published())
+        self.assertIn("but pushes to", refused or "")
+        # the same URL both ways, but not the public repository
+        git(self.public, "remote", "set-url", "--push", "origin", str(mirror))
+        refused, _ = self.step(published())
+        self.assertIn(f"not the public repository {self.remote}", refused or "")
+        # the public repository both ways passes, and the success line names it
+        git(self.public, "remote", "set-url", "origin", str(self.remote))
+        git(self.public, "remote", "set-url", "--push", "origin", str(self.remote))
+        refused, out = self.step(published())
+        self.assertIsNone(refused)
+        self.assertIn(f"of {self.remote})", out)
+
+    def test_spellings_of_one_repository_compare_equal(self) -> None:
+        https = "https://github.com/Jstar269/LBP-PSP-Decomp"
+        same = {L.same_repository(u) for u in (https,
+                                               "https://github.com/jstar269/lbp-psp-decomp.git",
+                                               "https://github.com/Jstar269/LBP-PSP-Decomp/",
+                                               https.replace("https://github.com/", "git@github.com:") + ".git",
+                                               "ssh://git@github.com/Jstar269/LBP-PSP-Decomp")}
+        self.assertEqual(len(same), 1)
+        self.assertNotEqual(L.same_repository("https://github.com/Jstar269/LBP-PSP-Decomp-Fork"), same.pop())
+
+    def test_a_figure_lowered_both_locally_and_by_the_candidate_is_advised_once(self) -> None:
+        # HEAD (unpushed) 21.8, published 22.1, candidate 21.5: one entry, against what readers saw, and a reset first
+        self.commit({REC: json.dumps(record(21.8))})
+        refused, _ = self.step(dict(published(), **{REC: json.dumps(record(21.5))}))
+        need = json.loads((refused or "[]")[(refused or "[").index("["):])
+        self.assertEqual(need, [{"file": REC, "figure": "game-code.progress", "old": 22.1, "new": 21.5}])
+        self.assertIn(f"{REC} game-code.progress: the public checkout's HEAD holds 21.8, not the published 22.1: reset "
+                      "it to origin/main", refused or "")
+        git(self.public, "reset", "-q", "--hard", "origin/main")
+        fixed = dict(published(), **{REC: json.dumps(record(21.5)), FIX: corrections(entry(*[(n["file"], n["figure"],
+                                                                                               n["old"], n["new"])
+                                                                                             for n in need]))})
+        self.assertIsNone(self.step(fixed)[0])
+
+    def test_an_unpushed_correction_is_new_against_the_published_branch(self) -> None:
+        corrected = dict(published(), **{REC: json.dumps(record(21.5)), FIX: corrections(entry(CorrectionTests.GAME))})
+        self.commit(corrected)
+        refused, out = self.step(corrected)
+        self.assertIsNone(refused)
+        self.assertIn(f"recorded correction of #7 (approved 2000-01-02 by the maintainer): {REC} game-code.progress "
+                      "22.1 to 21.5", out)
+        refused, _ = self.step(dict(corrected, **{REC: json.dumps(record(21.0))}))
+        self.assertIn(f"{REC} game-code.progress: 21.5 published, now 21", refused or "")
+        self.assertIn("against origin/main: ", refused or "")
+
+    def test_a_published_branch_that_cannot_be_fetched_refuses(self) -> None:
+        for name, url in (("no repository", self.remote.parent / "no-such-remote.git"),
+                          ("an empty repository", self.remote.parent / "empty.git")):
+            with self.subTest(name):
+                if name == "an empty repository":
+                    git(self.remote.parent, "init", "-q", "--bare", "-b", "main", str(url))
+                git(self.public, "remote", "set-url", "origin", str(url))
+                with mock.patch.object(L, "PUBLIC_URL", str(url)):
+                    refused, _ = self.step(published())
+                self.assertIn("the published branch could not be fetched", refused or "")
+        git(self.public, "remote", "remove", "origin")
+        self.assertIn("has no remote origin", self.step(published())[0] or "")
+
     def test_the_lower_figure_is_published_only_with_its_note(self) -> None:
         corrected = dict(published(), **{REC: json.dumps(record(21.5)), FIX: corrections(entry(CorrectionTests.GAME))})
         for name, note in (("the empty list", "No correction has been recorded."), ("no block", None)):
@@ -675,6 +815,7 @@ class PublishStepTests(unittest.TestCase):
             self.assertEqual(L.sync(self.public, "Publish"), 0)
         self.assertNotEqual(git(self.public, "rev-parse", "HEAD"), self.head)
         self.assertEqual(git(self.public, "show", f"HEAD:{FIX}"), lower[FIX])
+        self.assertEqual(git(self.remote, "rev-parse", "main"), self.head)         # sync never pushes
 
     def test_the_dry_run_mirrors_and_commits_nothing(self) -> None:
         higher = dict(published(), **{REC: json.dumps(record(30.0)), "ORIGINS.json": "{}\n", "new.txt": "x\n"})
@@ -687,6 +828,44 @@ class PublishStepTests(unittest.TestCase):
             L.dry_run(self.public)
         self.assertEqual(git(self.public, "rev-parse", "HEAD"), self.head)
         self.assertEqual(git(self.public, "status", "--porcelain"), "")
+
+    def test_t2_expired_by_a_harvest_refuses_and_says_to_rebuild(self) -> None:
+        # issue 4: T2 was published as measured; a harvest changed the ledger, so the candidate says "not measured"
+        self.publish(published(figs=module_figures(t2=T2)))
+        refused, _ = self.step(published())
+        self.assertIsNotNone(refused)
+        self.assertIn(f"{FIGS} EBOOT.BIN.t2.public_t2_bytes: 128 published, now missing", refused)
+        self.assertIn("T2 was published as measured and is not measured any more for EBOOT.BIN (now: not measured (no "
+                      "whole-module build report: python tools/lbpbuild.py))", refused)
+        self.assertIn("Run `python tools/lbpbuild.py` and sync again", refused)
+        self.assertIn("never recorded as a correction", refused)
+        # never offered as figures to record: no correction recipe, no entry list (docs/COMPLETION.md)
+        self.assertNotIn("exactly these figures", refused)
+        self.assertNotIn("[", refused)
+        # with another drop, only that one is listed to record
+        refused, _ = self.step(published(record=record(21.5)))
+        self.assertIn("Run `python tools/lbpbuild.py` and sync again", refused or "")
+        self.assertIn("(not the expired T2 figures above, which are never recorded)", refused or "")
+        need = json.loads((refused or "[")[(refused or "[").index("["):])
+        self.assertEqual(need, [{"file": REC, "figure": "game-code.progress", "old": 22.1, "new": 21.5}])
+        # the rebuilt, identical image publishes T2 again; any other drop gets no such line
+        self.assertIsNone(self.step(published(figs=module_figures(t2=T2)))[0])
+        refused, _ = self.step(published(figs=module_figures(t2=T2), record=record(21.5)))
+        self.assertNotIn("lbpbuild", refused or "lbpbuild")
+
+    def test_a_measured_t2_that_falls_or_disappears_is_not_an_expiry(self) -> None:
+        # a measured T2 with lower numbers, and a module whose t2 is gone, are drops to explain, not a stale build
+        self.publish(published(figs=module_figures(t2=T2)))
+        no_t2 = module_figures(t2=T2)
+        del no_t2["EBOOT.BIN"]["t2"]
+        for name, figs, figure in (("lower numbers", module_figures(t2=dict(T2, public_t2_bytes=0x40)),
+                                    "EBOOT.BIN.t2.public_t2_bytes"),
+                                   ("t2 gone", no_t2, "EBOOT.BIN.t2.image_bytes")):
+            with self.subTest(name):
+                refused, _ = self.step(published(figs=figs))
+                self.assertIsNotNone(refused)
+                self.assertNotIn("lbpbuild", refused)
+                self.assertIn(figure, {n["figure"] for n in json.loads(refused[refused.index("["):])})
 
 
 class BlockTests(unittest.TestCase):

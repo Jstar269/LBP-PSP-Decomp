@@ -50,6 +50,7 @@ def mflo(rd): return special(0x12, rd)
 def jr(rs): return special(0x08, "zero", rs)
 def addiu(rt, rs, imm): return itype(0x09, rt, rs, imm)
 def ori(rt, rs, imm): return itype(0x0D, rt, rs, imm)
+def lui(rt, imm): return itype(0x0F, rt, "zero", imm)
 def lw(rt, base, imm): return itype(0x23, rt, base, imm)
 def sw(rt, base, imm): return itype(0x2B, rt, base, imm)
 def lwl(rt, base, imm): return itype(0x22, rt, base, imm)
@@ -57,6 +58,7 @@ def lwr(rt, base, imm): return itype(0x26, rt, base, imm)
 def bne(rs, rt, off): return itype(0x05, rt, rs, off)
 def beql(rs, rt, off): return itype(0x14, rt, rs, off)
 def jal(target): return (3 << 26) | ((target >> 2) & 0x03FFFFFF)
+def j(target): return (2 << 26) | ((target >> 2) & 0x03FFFFFF)
 def ext(rt, rs, pos, size): return (0x1F << 26) | (_r(rs) << 21) | (_r(rt) << 16) | ((size - 1) << 11) | (pos << 6)
 def ins(rt, rs, pos, size): return (0x1F << 26) | (_r(rs) << 21) | (_r(rt) << 16) | ((pos + size - 1) << 11) | (pos << 6) | 4
 def mtc1(rt, fs): return (0x11 << 26) | (4 << 21) | (_r(rt) << 16) | (fs << 11)
@@ -163,7 +165,7 @@ class ExitTest(unittest.TestCase):
         b = code(addiu("sp", "sp", -16), sw("ra", "sp", 8), jal(0x08A00000), addiu("a0", "a1", 4),
                  lw("ra", "sp", 8), jr("ra"), addiu("sp", "sp", 16))
         rep = check(a, b)
-        self.assertEqual(rep.verdict, "SAME_RESULTS", rep.line())
+        self.assertEqual(rep.verdict, "SAME_TO_CALL", rep.line())
 
     def test_call_with_a_wrong_argument(self):
         rep = check(self.call(4), self.call(5))
@@ -250,8 +252,20 @@ class InterpreterTest(unittest.TestCase):
         self.assertEqual(out.before, {0x0A000000 + i: 0xAA for i in range(4)})
         self.assertEqual(out.after, {0x0A000000: 4, 0x0A000001: 3, 0x0A000002: 2, 0x0A000003: 1})
 
+    def test_falling_off_the_end_after_a_local_call_is_a_jump(self):
+        # jal to a label inside the function, then run off its end: the exit is a fall-through, not that call
+        out = run_one(code(jal(BASE + 8), NOP, addiu("v0", "zero", 1)), {})
+        self.assertEqual((out.kind, out.target), ("jump", BASE + 12))
+        self.assertEqual(out.state.gpr[R["v0"]], 1)
+
     def test_self_test(self):
         self.assertEqual(I.self_test(quiet=True), 0)
+
+
+    def test_falling_off_the_end_after_an_untaken_likely_branch_is_a_jump(self):
+        # the branch annuls its delay slot, so the call before it is not what left the function
+        out = run_one(code(jal(BASE + 8), NOP, beql("a0", "zero", 4), NOP), {"a0": 1})
+        self.assertEqual((out.kind, out.target, out.fell_off), ("jump", BASE + 16, True))
 
 
 class CapturedStateTest(unittest.TestCase):
@@ -279,6 +293,71 @@ class CapturedStateTest(unittest.TestCase):
                 C.captured_states(p)
 
 
+class IncompleteStateTest(unittest.TestCase):
+    @staticmethod
+    def state(label, blocks=()):
+        cpu = I.CpuState()
+        cpu.gpr[R["ra"]] = I.RETURN_SENTINEL
+        cpu.gpr[R["sp"]] = C.ENTRY_SP
+        return C.StartState(label, cpu, list(blocks), C.ENTRY_SP)
+
+    def test_unmappable_state_does_not_hide_a_difference_in_either_order(self):
+        original = code(jr("ra"), addiu("v0", "zero", 1))
+        candidate = code(jr("ra"), addiu("v0", "zero", 2))
+        valid = self.state("valid")
+        invalid = self.state("overlap", [(C.SCRATCH_BASE, bytes(8)), (C.SCRATCH_BASE + 4, bytes(8))])
+        for inputs in ([valid, invalid], [invalid, valid]):
+            with self.subTest(order=[s.label for s in inputs]):
+                rep = check(original, candidate, states=inputs)
+                self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+                self.assertEqual((rep.states, rep.same, rep.different), (2, 0, 1))
+                self.assertEqual(sum(rep.not_checked.values()), 1)
+                self.assertIn("original not checked: the memory map does not fit", rep.text)
+                self.assertEqual(rep.first_difference["state"], "valid")
+                self.assertEqual(rep.first_difference["difference"],
+                                 "v0: original 0x00000001, candidate 0x00000002")
+
+    def test_candidate_map_failure_is_counted_and_later_states_run(self):
+        original = code(jr("ra"), addiu("v0", "zero", 1))
+        candidate = code(NOP, jr("ra"), addiu("v0", "zero", 1))
+        # The shorter original fits before this block; only the longer candidate overlaps it.
+        invalid = self.state("candidate overlap", [(BASE + len(original), bytes(8))])
+        valid = self.state("valid")
+        for inputs in ([invalid], [invalid, valid], [valid, invalid]):
+            with self.subTest(order=[s.label for s in inputs]):
+                rep = check(original, candidate, states=inputs)
+                self.assertEqual(rep.verdict, "NOT_CHECKED" if len(inputs) == 1 else "SAME_RESULTS", rep.line())
+                self.assertEqual((rep.same, rep.different), (len(inputs) - 1, 0))
+                self.assertEqual(sum(rep.not_checked.values()), 1)
+                self.assertIn("candidate not checked: the memory map does not fit", rep.text)
+
+    def test_runner_failure_stops_retries_but_preserves_a_proven_difference(self):
+        original = code(jr("ra"), addiu("v0", "zero", 1))
+        different = code(jr("ra"), addiu("v0", "zero", 2))
+        valid, unavailable, later = (self.state(name) for name in ("valid", "unavailable", "later"))
+        cases = [
+            (different, [valid, unavailable, later], "DIFFERENT", 0, 1, 2, 3),
+            (original, [valid, unavailable, later], "NOT_CHECKED", 1, 0, 2, 3),
+            (different, [unavailable, valid, later], "NOT_CHECKED", 0, 0, 3, 1),
+        ]
+        for candidate, inputs, verdict, same, different_count, skipped, calls in cases:
+            with self.subTest(verdict=verdict, first=inputs[0].label, same=same):
+                attempts = []
+
+                def runner(fn, state, candidate_side, max_steps, follow=()):
+                    attempts.append((state.label, candidate_side))
+                    if state.label == "unavailable":
+                        raise C.NotChecked("synthetic runner unavailable")
+                    return C.run_builtin(fn, state, candidate_side, max_steps)
+
+                rep = check(original, candidate, states=inputs, runner=runner)
+                self.assertEqual(rep.verdict, verdict, rep.line())
+                self.assertEqual((rep.states, rep.same, rep.different), (3, same, different_count))
+                self.assertEqual(sum(rep.not_checked.values()), skipped)
+                self.assertEqual(len(attempts), calls)
+                self.assertIn("synthetic runner unavailable", rep.text)
+
+
 class CommandLineTest(unittest.TestCase):
     def run_cli(self, original: bytes, candidate: bytes, *extra: str) -> tuple[int, str, list | None]:
         with tempfile.TemporaryDirectory() as tmp:
@@ -302,6 +381,27 @@ class CommandLineTest(unittest.TestCase):
         code_, text, data = self.run_cli(ORIGINAL, WRONG_IMMEDIATE)
         self.assertEqual(code_, 1, text)
         self.assertIn("first difference v0", text)
+
+    def test_unmappable_capture_does_not_replace_exit_one_or_json_difference(self):
+        original = code(jr("ra"), addiu("v0", "zero", 1))
+        candidate = code(jr("ra"), addiu("v0", "zero", 2))
+        with tempfile.TemporaryDirectory() as tmp:
+            capture = Path(tmp) / "states.json"
+            capture.write_text(json.dumps([
+                {"format": C.STATE_FORMAT},
+                {"format": C.STATE_FORMAT, "memory": [
+                    {"address": hex(C.SCRATCH_BASE), "hex": "00" * 8},
+                    {"address": hex(C.SCRATCH_BASE + 4), "hex": "00" * 8},
+                ]},
+            ]), encoding="utf-8")
+            status, text, data = self.run_cli(original, candidate, "--states", "0", "--captured", str(capture))
+        self.assertEqual(status, 1, text)
+        self.assertIn("DIFFERENT", text)
+        self.assertIn("1 not checked", text)
+        self.assertEqual(data[0]["verdict"], "DIFFERENT")
+        self.assertEqual((data[0]["states"], data[0]["same"], data[0]["different"]), (2, 0, 1))
+        self.assertEqual(sum(data[0]["not_checked"].values()), 1)
+        self.assertEqual(data[0]["first_difference"]["state"], "captured states.json[0]")
 
     def test_nakagawa_not_configured(self):
         env_backup = os.environ.pop(C.RUN_ELF_ENV, None)
@@ -403,6 +503,129 @@ class SourceModeTest(unittest.TestCase):
         self.assertIn("first difference v0", rep.text)
 
 
+CALLEE = BASE + 0x100                                      # module code: returns *a0
+STUB = BASE + 0x180                                        # an import stub (jr ra; nop), not module code
+MODULE_CODE = [(BASE, STUB)]
+
+
+def passes_local(value: int, slot: int = 0) -> bytes:
+    """Stores `value` in a local, passes its address to CALLEE and returns what CALLEE returns."""
+    return code(addiu("sp", "sp", -16), sw("ra", "sp", 12), addiu("v1", "zero", value), sw("v1", "sp", slot),
+                jal(CALLEE), addiu("a0", "sp", slot), lw("ra", "sp", 12), jr("ra"), addiu("sp", "sp", 16))
+
+
+def module_with(function: bytes) -> list[tuple[int, bytes]]:
+    callee = code(jr("ra"), lw("v0", "a0", 0))
+    stub = code(jr("ra"), NOP)
+    image = function.ljust(CALLEE - BASE, b"\0") + callee.ljust(STUB - CALLEE, b"\0") + stub
+    return [(BASE, image.ljust(0x200, b"\0"))]
+
+
+def follow_check(original: bytes, candidate: bytes, follow: bool = True, code_ranges=MODULE_CODE, **kw) -> C.Report:
+    fn = C.Function("synthetic", BASE, original, candidate, segments=module_with(original), code=list(code_ranges))
+    return C.check(fn, kw.pop("states", None) or states(), kw.pop("runner", C.run_builtin), follow_calls=follow, **kw)
+
+
+def text_elf(sections: list[tuple[str, int, int, int]]) -> bytes:
+    """A section-header-only ELF: (name, type, flags, address) sections of 0x20 bytes each, no contents."""
+    names = b"\0" + b"".join(n.encode() + b"\0" for n, *_ in sections) + b".shstrtab\0"
+    head = struct.pack("<4sBBBB8xHHIIIIIHHHHHH", b"\x7fELF", 1, 1, 1, 0, 2, 8, 1, 0, 0, 52, 0, 52, 0, 0, 40,
+                       len(sections) + 2, len(sections) + 1)
+    shdrs, pos = [bytes(40)], 1
+    for name, typ, flags, addr in sections:
+        shdrs.append(struct.pack("<10I", pos, typ, flags, addr, 0, 0x20, 0, 0, 4, 0))
+        pos += len(name) + 1
+    shdrs.append(struct.pack("<10I", pos, 3, 0, 0, 52 + 40 * (len(sections) + 2), len(names), 0, 0, 1, 0))
+    return head + b"".join(shdrs) + names
+
+
+class FollowCallsTest(unittest.TestCase):
+    """--follow-calls: calls and tail jumps into module code run on, so what a callee computes is compared."""
+
+    def test_a_wrong_local_passed_to_a_callee_is_found_when_following(self):
+        # Without following, the run stops at the call and the frame is not compared: the wrong local is not seen.
+        self.assertEqual(follow_check(passes_local(5), passes_local(6), follow=False).verdict, "SAME_TO_CALL")
+        rep = follow_check(passes_local(5), passes_local(6))
+        self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+        self.assertTrue(rep.first_difference["difference"].startswith("v0: original 0x00000005, candidate "
+                                                                     "0x00000006"), rep.line())
+        self.assertEqual(rep.first_difference["original_exit"], "returned")
+        self.assertIn("calls into the module's code were followed", rep.text)
+        self.assertTrue(rep.as_json()["follow_calls"])
+
+    def test_another_frame_layout_still_gives_same_results(self):
+        rep = follow_check(passes_local(5, slot=0), passes_local(5, slot=4))
+        self.assertEqual(rep.verdict, "SAME_RESULTS", rep.line())
+        self.assertGreater(rep.same, 10)
+
+    def test_an_import_stub_is_not_followed(self):
+        f = code(addiu("sp", "sp", -8), sw("ra", "sp", 0), jal(STUB), addiu("a0", "a1", 4),
+                 lw("ra", "sp", 0), jr("ra"), addiu("sp", "sp", 8))
+        fn = C.Function("stub", BASE, f, f, segments=module_with(f), code=MODULE_CODE)
+        out = C.run_builtin(fn, states(1)[0], False, 10000, follow=tuple(MODULE_CODE))
+        self.assertEqual((out.kind, out.target), ("call", STUB))
+        rep = follow_check(f, code(addiu("sp", "sp", -8), sw("ra", "sp", 0), jal(STUB), addiu("a0", "a1", 5),
+                                   lw("ra", "sp", 0), jr("ra"), addiu("sp", "sp", 8)))
+        self.assertEqual(rep.verdict, "DIFFERENT")
+        self.assertTrue(rep.first_difference["difference"].startswith("a0: "), rep.line())
+        self.assertIn(f"called 0x{STUB:08x}", rep.first_difference["original_exit"])
+
+    def test_a_tail_jump_runs_to_the_return(self):
+        f = code(j(CALLEE), addiu("a0", "a1", 0))
+        out = C.run_builtin(C.Function("tail", BASE, f, f, segments=module_with(f)), states(1)[0], False, 10000,
+                            follow=tuple(MODULE_CODE))
+        self.assertEqual(out.kind, "return")
+        rep = follow_check(f, code(j(CALLEE), addiu("a0", "a1", 4)), states=states(8))
+        self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+        self.assertEqual(rep.first_difference["original_exit"], "returned")
+
+    def test_a_shorter_candidate_does_not_run_on_into_the_original(self):
+        # the candidate lacks the last instructions; what follows it in the module is the rest of the original
+        f = code(addiu("v0", "a0", 1), addiu("v0", "v0", 1), jr("ra"), NOP)
+        rep = follow_check(f, f[:4])
+        self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+        self.assertEqual(rep.first_difference["candidate_exit"], f"jumped to 0x{BASE + 4:08x}")
+
+    def test_code_that_a_longer_candidate_covers_is_not_checked(self):
+        # the callee is the next function, and the equivalent candidate is one instruction longer than the original
+        def f(callee: int, extra: int) -> bytes:
+            return code(addiu("sp", "sp", -8), sw("ra", "sp", 0), *[NOP] * extra, jal(callee), NOP, lw("ra", "sp", 0),
+                        jr("ra"), addiu("sp", "sp", 8))
+        after = BASE + len(f(0, 0))
+        for follow in (False, True):
+            with self.subTest(follow=follow):
+                rep = follow_check(f(after, 0), f(after, 1), follow=follow)
+                self.assertEqual((rep.verdict, rep.different), ("NOT_CHECKED", 0), rep.line())
+                self.assertIn("a jump to an address between the ends of the two bodies", rep.text)
+                self.assertEqual(follow_check(f(CALLEE, 0), f(CALLEE, 1), follow=follow).verdict,
+                                 "SAME_RESULTS" if follow else "SAME_TO_CALL")
+
+    def test_unknown_code_ranges_are_said(self):
+        rep = follow_check(passes_local(5), passes_local(6), code_ranges=[])
+        self.assertEqual(rep.verdict, "SAME_TO_CALL")
+        self.assertIn("calls were not followed: the module's code ranges are not known", rep.text)
+        self.assertFalse(rep.as_json()["follow_calls"])
+
+    def test_module_code_is_text_without_the_import_stubs(self):
+        elf = text_elf([(".text", 1, 6, 0), (".sceStub.text", 1, 6, 0x20), (".rodata", 1, 2, 0x40),
+                        (".text", 8, 6, 0x60)])                  # the last is NOBITS, not code
+        self.assertEqual(C.module_code(elf), [(0, 0x20)])
+        self.assertEqual(C.module_code(b"not an ELF at all, too short"), [])
+        self.assertEqual(C.module_code(text_elf([(".text", 1, 6, 0x08804000), (".sceStub.text", 1, 6, 0x08804020)])),
+                         [(0x08804000, 0x08804020)])
+
+    def test_command_line_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "a.bin", Path(tmp) / "b.bin"
+            a.write_bytes(ORIGINAL)
+            b.write_bytes(WRONG_IMMEDIATE)
+            js = Path(tmp) / "r.json"
+            rc = C.main(["--raw", str(a), str(b), "--address", hex(BASE), "--states", "8", "--follow-calls",
+                         "--json", str(js)])
+            self.assertEqual(rc, 1)
+            self.assertIn("calls were not followed", json.loads(js.read_text())[0]["text"])
+
+
 def nakagawa_run_elf() -> Path | None:
     """A run_elf to cross-check with: LBPCHECK_RUN_ELF, or one built (once) from a Nakagawa checkout."""
     exe = os.environ.get(C.RUN_ELF_ENV, "").strip()
@@ -427,6 +650,236 @@ def nakagawa_run_elf() -> Path | None:
 
 
 RUN_ELF = nakagawa_run_elf()
+
+
+DATA = BASE + 0x1C0                                        # the module's data, after the import stub
+HIGH = BASE >> 16
+RETURN = code(jr("ra"), NOP)
+
+
+def calls(target: int, frame: int = 8, before: int = 0) -> bytes:
+    """Calls target and returns; `before` instructions that do nothing come first."""
+    return code(*[NOP] * before, addiu("sp", "sp", -frame), sw("ra", "sp", 0), jal(target), NOP, lw("ra", "sp", 0),
+                jr("ra"), addiu("sp", "sp", frame))
+
+
+def lends_local(frame: int) -> bytes:
+    """Passes the address of a local to CALLEE."""
+    return code(addiu("sp", "sp", -frame), sw("ra", "sp", frame - 4), sw("a1", "sp", 0), jal(CALLEE),
+                addiu("a0", "sp", 0), lw("ra", "sp", frame - 4), jr("ra"), addiu("sp", "sp", frame))
+
+
+def stores_pointer(frame: int) -> bytes:
+    return code(addiu("sp", "sp", -frame), sw("sp", "a2", 0), jr("ra"), addiu("sp", "sp", frame))
+
+
+def by_table(before: int, after: int) -> bytes:
+    """Jumps to the address held at DATA; the label it means is the second-last instruction."""
+    return code(*[NOP] * before, lui("t0", HIGH), lw("t1", "t0", DATA & 0xFFFF), jr("t1"), NOP, *[NOP] * after,
+                jr("ra"), addiu("v0", "zero", 1))
+
+
+def loads(address: int, before: int = 0) -> bytes:
+    return code(*[NOP] * before, lui("t0", HIGH), lw("v0", "t0", address & 0xFFFF), jr("ra"), NOP)
+
+
+def one_path(tail: bytes) -> bytes:
+    """Returns when a0 is even, and jumps to the function after the seven instructions when it is odd."""
+    return code(sll("t0", "a0", 31), bne("t0", "zero", 3), NOP, jr("ra"), NOP, j(BASE + 28), NOP) + tail
+
+
+SAME, CALL, DIFF, OPEN = "SAME_RESULTS", "SAME_TO_CALL", "DIFFERENT", "NOT_CHECKED"
+# name: (original, candidate, the module's other parts, verdict without and with --follow-calls). The parts are what
+# follows the original (`next`), CALLEE, the bytes at DATA and the candidate's placed data. OPEN is "cannot decide",
+# CALL "the same up to a call".
+LAYOUT_CASES = {
+    "a longer candidate runs off its end into the next function":
+        (code(addiu("v0", "a0", 1), jr("ra"), NOP), code(addiu("v0", "a0", 1), NOP, NOP, NOP),
+         {"next": code(sw("a1", "a2", 0), jr("ra"), NOP)}, DIFF, DIFF),
+    "a candidate of the same length runs off its end":
+        (code(addiu("v0", "a0", 1), jr("ra"), NOP), code(addiu("v0", "a0", 1), NOP, NOP), {"next": RETURN}, DIFF, DIFF),
+    "both sides run off their ends, which differ":
+        (code(addiu("v0", "a0", 1), NOP, NOP), code(addiu("v0", "a0", 1), NOP), {"next": RETURN}, OPEN, OPEN),
+    "a candidate ends after a call that returns": (calls(CALLEE), calls(CALLEE)[:16], {"callee": RETURN}, CALL, DIFF),
+    "the last jump has no delay slot": (code(jr("ra"), addiu("v0", "a0", 1)), code(jr("ra")), {}, OPEN, OPEN),
+    "a longer candidate jumps to the next function and runs its own bytes":
+        (RETURN, code(j(BASE + 8), NOP) + RETURN, {"next": code(sw("a1", "a2", 0), jr("ra"), NOP)}, OPEN, OPEN),
+    "both sides jump to the next function":
+        (code(j(BASE + 8), NOP), code(NOP, j(BASE + 8), NOP), {"next": RETURN}, OPEN, OPEN),
+    "one path of a longer candidate jumps to the next function":
+        (one_path(b""), one_path(RETURN), {"next": RETURN}, OPEN, OPEN),
+    "a longer candidate loads a word after the original":
+        (loads(BASE + 16), loads(BASE + 16, 1), {"next": code(5)}, OPEN, OPEN),
+    "a table of the original leads into a longer candidate":
+        (by_table(0, 0), by_table(1, 0), {"data": code(BASE + 16)}, OPEN, OPEN),
+    "a table of the original leads to what a shorter candidate left":
+        (by_table(2, 0), by_table(0, 0), {"data": code(BASE + 24)}, OPEN, OPEN),
+    "a table of the original leads into a longer candidate that has other data":
+        (by_table(0, 0), by_table(1, 0), {"data": code(BASE + 16), "at": 8, "overlay": code(7)}, OPEN, OPEN),
+    "the candidate's own table differs from the original's":
+        (by_table(0, 0), by_table(1, 0), {"data": code(BASE + 16), "overlay": code(BASE + 20)}, OPEN, OPEN),
+    "the candidate's own table is the original's":
+        (by_table(1, 0), code(addiu("t7", "zero", 1)) + by_table(0, 0),
+         {"data": code(BASE + 20), "overlay": code(BASE + 20)}, SAME, SAME),
+    "a longer candidate loads another word, which its own data covers with the right value":
+        (loads(DATA), loads(DATA + 4, 1), {"data": code(5, 9), "overlay": code(5, 5)}, OPEN, OPEN),
+    "the candidate loads another word, whose last byte its own data covers":
+        (loads(DATA), loads(DATA + 4, 1), {"data": code(5, 5 | 9 << 24), "at": 7, "overlay": bytes(1)}, OPEN, OPEN),
+    "the candidate loads data that is the original's":
+        (loads(DATA), loads(DATA, 1), {"data": code(5, 9), "overlay": code(5)}, SAME, SAME),
+    "the next function is at the return address of the call to it":
+        (calls(BASE + 28), calls(BASE + 28, 8, 3), {"next": RETURN}, OPEN, OPEN),
+    "a callee makes calls of its own":
+        (calls(CALLEE), calls(CALLEE, 16, 1), {"callee": calls(CALLEE + 32) + bytes(4) + RETURN}, CALL, SAME),
+    "both sides write over the function":
+        (code(lui("t0", HIGH), sw("zero", "t0", 0), jr("ra"), NOP),
+         code(NOP, lui("t0", HIGH), sw("zero", "t0", 0), jr("ra"), NOP), {}, OPEN, OPEN),
+    "the original calls an import directly and the candidate through another function":
+        (calls(STUB), calls(CALLEE), {"callee": code(j(STUB), NOP)}, DIFF, DIFF),
+    "only one side stores a pointer to a local":
+        (stores_pointer(16), stores_pointer(16).replace(code(sw("sp", "a2", 0)), code(sw("a1", "a2", 0))),
+         {}, DIFF, DIFF),
+    "a callee jumps into the function":
+        (code(j(CALLEE), NOP) + RETURN, code(j(CALLEE), NOP, NOP) + RETURN,
+         {"callee": code(j(BASE + 8), NOP)}, SAME, OPEN),
+    "a callee reads the function's bytes":
+        (calls(CALLEE), calls(CALLEE, 16), {"callee": loads(BASE)}, CALL, OPEN),
+    "a callee reads data that the candidate's longer section covers":
+        (calls(CALLEE), calls(CALLEE, 16), {"callee": loads(DATA + 4), "overlay": code(0, 9)}, CALL, OPEN),
+    "a callee writes over the function": (calls(CALLEE), calls(CALLEE, 16),
+        {"callee": code(lui("t0", HIGH), sw("zero", "t0", 0), jr("ra"), NOP)}, CALL, OPEN),
+    "a callee jumps to an import while the frames differ":
+        (lends_local(16), lends_local(24), {"callee": code(j(STUB), NOP)}, CALL, CALL),
+    "a callee jumps to an import with another argument":
+        (lends_local(16), lends_local(24).replace(code(sw("a1", "sp", 0)), code(addiu("a1", "a1", 1))),
+         {"callee": code(j(STUB), NOP)}, DIFF, DIFF),
+    "one side calls and the other jumps":
+        (calls(CALLEE), code(j(CALLEE), NOP), {"callee": code(j(STUB), NOP)}, DIFF, OPEN),
+    "a pointer to a local is stored and the frames differ": (stores_pointer(16), stores_pointer(24), {}, OPEN, OPEN),
+    "calls and branches in the longer part":
+        (calls(CALLEE), code(beql("zero", "zero", 5), NOP) + calls(CALLEE, 8, 8), {"callee": RETURN}, CALL, SAME),
+}
+
+
+def layout_check(name: str, follow: bool, runner=None, n: int = 40) -> C.Report:
+    original, candidate, parts, _, _ = LAYOUT_CASES[name]
+    image = bytearray(0x200)
+    for at, data in ((0, original + parts.get("next", b"")), (0x100, parts.get("callee", RETURN)), (0x180, RETURN),
+                     (0x1C0, parts.get("data", b""))):
+        image[at:at + len(data)] = data
+    overlays = [(DATA + parts.get("at", 0), parts["overlay"])] if "overlay" in parts else []
+    fn = C.Function(name, BASE, original, candidate, [(BASE, bytes(image))], overlays, code=list(MODULE_CODE))
+    return C.check(fn, states(n), runner or C.run_builtin, follow_calls=follow)
+
+
+class LayoutTest(unittest.TestCase):
+    """A candidate stands at the original's address, so an address near the ends can mean two things: that is
+    never SAME_RESULTS."""
+
+    def check_all(self, runner=None, n: int = 40) -> None:
+        for name, case in LAYOUT_CASES.items():
+            for follow in (False, True):
+                with self.subTest(name, follow=follow):
+                    rep = layout_check(name, follow, runner, n)
+                    self.assertEqual(rep.verdict, case[3 + follow], rep.line())
+                    self.assertEqual(rep.undecided > 0, rep.verdict == OPEN, rep.line())
+                    self.assertEqual("cannot decide" in rep.text, rep.verdict == OPEN, rep.line())
+
+    def test_every_layout_case(self):
+        self.check_all()
+
+    def test_one_undecided_state_is_enough(self):
+        rep = layout_check("one path of a longer candidate jumps to the next function", False)
+        self.assertGreater(rep.same, 0)
+        self.assertGreater(rep.as_json()["undecided"], 0)
+
+    def test_same_up_to_a_call_says_what_was_compared(self):
+        # another local passed to an import, and other code after it: neither is compared, so it is never the full claim
+        original = passes_local(5).replace(code(jal(CALLEE)), code(jal(STUB)))
+        after = original.replace(code(lw("ra", "sp", 12)), code(addiu("v0", "zero", 1), lw("ra", "sp", 12)))
+        local = passes_local(6).replace(code(jal(CALLEE)), code(jal(STUB)))
+        for name, candidate in (("local", local), ("after", after)):
+            for follow in (False, True):
+                with self.subTest(name, follow=follow):
+                    fn = C.Function(name, BASE, original, candidate, module_with(original), names={STUB: "sceTest"},
+                                    code=list(MODULE_CODE))
+                    rep = C.check(fn, states(), C.run_builtin, follow_calls=follow)
+                    self.assertEqual(rep.verdict, CALL, rep.line())
+                    self.assertIn("same up to the call of sceTest on all 40 checked states; code after it and locals "
+                                  "passed to it are not compared", rep.text)
+                    self.assertNotIn("behaves like", rep.text)
+                    self.assertEqual(rep.as_json()["up_to_call"], {"sceTest": 40})
+
+    def test_one_state_that_ends_at_a_call_is_enough(self):
+        original = code(sll("t0", "a0", 31), bne("t0", "zero", 3), NOP, jr("ra"), NOP) + calls(STUB)
+        candidate = original.replace(code(sll("t0", "a0", 31)), code(NOP, sll("t0", "a0", 31)))
+        rep = follow_check(original, candidate)
+        self.assertEqual(rep.verdict, CALL, rep.line())
+        ended = sum(rep.up_to_call.values())
+        self.assertTrue(0 < ended < rep.same)
+        self.assertIn(f"same results on {rep.same - ended} checked states; on {ended} more the same up to the call of "
+                      f"0x{STUB:08x}; code after it", rep.text)
+
+    def test_a_last_jump_to_an_import_is_the_whole_function(self):
+        f = code(j(STUB), addiu("a0", "a1", 4))
+        rep = follow_check(f, code(NOP) + f)
+        self.assertEqual(rep.verdict, SAME, rep.line())
+        self.assertFalse(rep.as_json()["up_to_call"])
+
+    def test_the_command_line_does_not_pass_a_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "a.bin", Path(tmp) / "b.bin"
+            a.write_bytes(calls(STUB))
+            b.write_bytes(calls(STUB, 16))
+            self.assertEqual(C.main(["--raw", str(a), str(b), "--address", hex(BASE), "--states", "8"]), 2)
+
+    def test_captured_data_is_the_original_data(self):
+        # the captured word, not the one in the module's file, is what the candidate's placed data must agree with
+        original, candidate = loads(DATA), loads(DATA, 1)
+        for captured, overlay, verdict in ((9, 5, OPEN), (9, 9, SAME)):
+            with self.subTest(overlay=overlay):
+                fn = C.Function("f", BASE, original, candidate, [(BASE, original.ljust(0x1C0, b"\0") + code(5))],
+                                [(DATA, code(overlay))])
+                sts = states(4)
+                for st in sts:
+                    st.blocks.append((DATA, code(captured)))
+                self.assertEqual(C.check(fn, sts, C.run_builtin).verdict, verdict)
+
+    def test_an_access_that_touches_one_byte_is_refused(self):
+        # bodies of 6 and 14 bytes: [BASE + 6, BASE + 14) means two things, and so does the replaced byte at DATA + 4
+        track = I.Track(BASE, BASE + 14, BASE + 6, foreign=frozenset({DATA + 4}))
+        for name, w, address, refused in (
+                ("across the lower end", lw("v0", "t0", 0), BASE + 4, True),
+                ("across the upper end", lw("v0", "t0", 0), BASE + 12, True),
+                ("above it", lw("v0", "t0", 0), BASE + 16, False),
+                ("own code below", lw("v0", "t0", 0), BASE, False),
+                ("unaligned, the word below", lwl("v0", "t0", 0), BASE + 3, False),
+                ("unaligned, the word across", lwr("v0", "t0", 0), BASE + 15, True),
+                ("unaligned, the replaced byte below the address", lwl("v0", "t0", 0), DATA + 7, True),
+                ("unaligned, the word before the replaced byte", lwl("v0", "t0", 0), DATA + 3, False),
+                ("a store on the replaced byte", sw("v0", "t0", 0), DATA + 4, False)):
+            gpr = [0] * 32
+            gpr[R["t0"]] = address
+            with self.subTest(name):
+                try:
+                    track.access(BASE, w, gpr)
+                    self.assertFalse(refused)
+                except I.Refused as e:
+                    self.assertEqual((refused, e.kind), (True, "undecided"))
+
+    def test_code_before_the_function_is_followed(self):
+        start = BASE + 0x40
+        image = code(jr("ra"), addiu("v0", "a0", 0)).ljust(0x40, b"\0")
+        for extra in (0, 1):
+            with self.subTest(extra=extra):
+                a = calls(BASE)
+                b = code(*[NOP] * extra) + a.replace(code(jal(BASE), NOP), code(jal(BASE), addiu("a0", "a0", 1)))
+                fn = C.Function("f", start, a, b, [(BASE, (image + a).ljust(0x200, b"\0"))],
+                                code=[(BASE, BASE + 0x180)])
+                rep = C.check(fn, states(), C.run_builtin, follow_calls=True)
+                self.assertEqual(rep.verdict, DIFF, rep.line())
+                self.assertEqual(rep.first_difference["original_exit"], "returned")
+                self.assertTrue(rep.first_difference["difference"].startswith("v0: "), rep.line())
 
 
 @unittest.skipUnless(RUN_ELF, "Nakagawa's run_elf is not available (set LBPCHECK_RUN_ELF or LBPCHECK_NAKAGAWA_SRC)")
@@ -467,6 +920,26 @@ class NakagawaTest(unittest.TestCase):
                     self.assertEqual(a.state.gpr, b.state.gpr)
                     self.assertEqual((a.state.hi, a.state.lo), (b.state.hi, b.state.lo))
                     self.assertEqual(a.state.fpr, b.state.fpr)
+                    self.assertEqual(a.after, b.after)
+
+    def test_every_layout_case(self):
+        LayoutTest.check_all(self, self.nk, 16)
+
+    def test_following_calls_agrees_with_the_builtin_interpreter(self):
+        rep = follow_check(passes_local(5), passes_local(6), runner=self.nk, states=states(8))
+        self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+        self.assertEqual(rep.first_difference["original_exit"], "returned")
+        f = passes_local(5)
+        stub_call = code(addiu("sp", "sp", -8), sw("ra", "sp", 0), jal(STUB), NOP, lw("ra", "sp", 0), jr("ra"),
+                         addiu("sp", "sp", 8))
+        for name, g in (("passes_local", f), ("stub", stub_call)):
+            fn = C.Function(name, BASE, g, g, segments=module_with(g))
+            for st in states(6):
+                a = C.run_builtin(fn, st, False, 10000, follow=tuple(MODULE_CODE))
+                b = self.nk(fn, st, False, 10000, follow=tuple(MODULE_CODE))
+                with self.subTest(function=name, state=st.label):
+                    self.assertEqual((a.kind, a.target), (b.kind, b.target), (a.detail, b.detail))
+                    self.assertEqual(a.state.gpr, b.state.gpr)
                     self.assertEqual(a.after, b.after)
 
 

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Synthetic tests for the accepted ledger and proof verifier (lbpproof.py; ported from hst-decomp's test_hstproof.py).
-No WSL, no toolchain, no retail bytes."""
+No toolchain, no retail bytes; ToolchainHashing needs WSL (files of its own in /tmp) and is skipped without it."""
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import struct
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -401,6 +404,121 @@ class DiffDescriptionTests(unittest.TestCase):
         desc = P.describe_toolchain_diff(old_tc, new_tc)
         self.assertIn("profiles: gcc404xs-Os", desc)
         self.assertIn("h1.h changed", desc)
+
+
+    def test_a_lost_file_is_named_as_gone(self) -> None:
+        def core(**files: str) -> dict:
+            return {"programs": {"kit": {"files": files, "present": True, "sha256": P.digest(files)}}}
+        self.assertEqual(P.describe_toolchain_diff(core(ld="1", cc1="2", nm="3"), core(ld="9", nm="3", ar="4")),
+                         ["kit: ar (new), cc1 (gone), ld"])
+
+
+def ordinary_wsl_user() -> bool:
+    if shutil.which("wsl.exe") is None:
+        return False
+    return subprocess.run(["wsl.exe", "-e", "sh", "-c", "[ $(id -u) != 0 ]"], capture_output=True).returncode == 0
+
+
+class ToolchainHashing(unittest.TestCase):
+    """wsl_groups and host_group: an absent entry is recorded, one that cannot be read stops the reading by name."""
+
+    def hash(self, prepare: str = "", spec: tuple = ("bin", "lib")) -> dict:
+        if not ordinary_wsl_user():
+            self.skipTest("needs WSL with an ordinary user (root reads every file)")
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            t = P.run_wsl_script("mktemp -d /tmp/lbphash-test.XXXXXX", work, "folder").strip()
+            self.addCleanup(subprocess.run, ["wsl.exe", "-e", "sh", "-c", f"chmod -R u+rwx {t}; rm -rf {t}"], check=False)
+            P.run_wsl_script(f"mkdir -p {t}/kit/bin {t}/kit/lib; cd {t}/kit; echo a > bin/ld; echo b > bin/as; "
+                             f"echo c > lib/specs; ln -s ld bin/ar; {prepare}", work, "prepare")
+            groups, self.env = P.wsl_groups([("kit", f"{t}/kit", list(spec))], work)
+            return groups["kit"]
+
+    def assertStops(self, needle: str, prepare: str, spec: tuple = ("bin", "lib")) -> None:
+        with self.assertRaises(P.ProofError) as cm:
+            self.hash(prepare, spec)
+        self.assertRegex(str(cm.exception), rf"(?s)cannot read .*{needle}")
+
+    def test_every_file_and_link_is_hashed(self) -> None:
+        kit = self.hash()
+        self.assertEqual(kit["files"], {"bin/ld": P.sha256(b"a\n"), "bin/ar": P.sha256(b"a\n"), "bin/as": P.sha256(b"b\n"),
+                                        "lib/specs": P.sha256(b"c\n")})
+        self.assertEqual((kit["links"], kit["missing"], kit["present"]), ({"bin/ar": "ld"}, [], True))
+        self.assertFalse([x for x in self.env if x.startswith("LC_ALL=")])      # the script adds nothing to it
+
+    def test_an_absent_entry_or_group_is_recorded(self) -> None:
+        self.assertEqual(self.hash(spec=("bin/ld", "psp/lib"))["missing"], ["psp/lib"])
+        self.assertEqual(self.hash("cd ..; mv kit other")["present"], False)
+
+    def test_an_unreadable_file_stops_the_reading(self) -> None:
+        self.assertStops("bin/as.*Permission denied", "chmod 000 bin/as")
+
+    def test_an_unreadable_directory_stops_the_reading(self) -> None:
+        self.assertStops("lib.*Permission denied", "chmod 000 lib")
+
+    def test_an_entry_that_cannot_be_looked_up_is_not_absent(self) -> None:
+        self.assertStops("bin/ld.*Permission denied", "chmod 000 bin", ("bin/ld",))
+        self.assertStops("kit.*Permission denied", "chmod 000 ..")
+
+    def test_a_link_to_nothing_stops_the_reading(self) -> None:
+        self.assertStops("bin/ar", "mv bin/ld bin/other")
+
+    def with_program(self, name: str, body: str) -> None:
+        """Hash a kit while `name` is a program of the test's own, first on the PATH of the hash script."""
+        if not ordinary_wsl_user():
+            self.skipTest("needs WSL")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = P.run_wsl_script("mktemp -d /tmp/lbphash-test.XXXXXX", Path(tmp), "folder").strip()
+            self.addCleanup(subprocess.run, ["wsl.exe", "-e", "sh", "-c", f"rm -rf {t}"], check=False)
+            P.run_wsl_script(f"mkdir {t}/kit {t}/path; echo a > {t}/kit/ld; echo b > {t}/kit/as; "
+                             f"printf '#!/bin/sh\\n%s\\n' '{body}' > {t}/path/{name}; chmod +x {t}/path/{name}", Path(tmp), "prepare")
+            script = P.HASH_SCRIPT.replace("set -u", f"set -u\nPATH={t}/path:$PATH", 1)
+            with patch.object(P, "HASH_SCRIPT", script):
+                self.kit = P.wsl_groups([("kit", f"{t}/kit", ["."])], Path(tmp))[0]["kit"]
+
+    def test_a_hash_that_is_left_out_stops_the_reading(self) -> None:
+        self.with_program("sha256sum", "exec /usr/bin/sha256sum \"$@\"")          # the same program: nothing stops
+        self.assertEqual(sorted(self.kit["files"]), ["as", "ld"])
+        with self.assertRaises(P.ProofError) as cm:
+            self.with_program("sha256sum", "shift; exec /usr/bin/sha256sum \"$@\"")  # one file fewer, status 0
+        self.assertRegex(str(cm.exception), r"cannot read every file of .*/kit/\.")
+
+    def test_a_listing_that_fails_stops_the_reading(self) -> None:
+        for call, what in (("-print0", "the files"), ("-printf", "the links")):
+            with self.subTest(what), self.assertRaises(P.ProofError) as cm:
+                self.with_program("find", f"/usr/bin/find \"$@\"; case \"$*\" in *{call}*) echo {call} went wrong >&2; exit 1;; esac")
+            self.assertRegex(str(cm.exception), rf"cannot read .*/kit/\. \({call} went wrong")
+
+    def test_a_cut_off_output_is_refused(self) -> None:
+        whole = "F kit 00  ld\nE-BEGIN\nHOME=/x\nE-END\n"
+        for out in (whole.replace("E-END\n", ""), "F kit 00  ld\n", "", "sh: something\n" + whole):
+            with self.subTest(out=out), patch.object(P, "run_wsl_script", return_value=out), \
+                    self.assertRaises(P.ProofError) as cm:
+                P.wsl_groups([("kit", "/kit", ["."])], Path())
+            self.assertEqual(cm.exception.code, "toolchain-read")
+        with patch.object(P, "run_wsl_script", return_value=whole):
+            self.assertEqual(P.wsl_groups([("kit", "/kit", ["."])], Path())[0]["kit"]["files"], {"ld": "00"})
+
+    def test_an_unreadable_file_on_the_host_stops_the_reading(self) -> None:
+        def deny(real, name: str):
+            def f(p, *a, **k):
+                if Path(p).name == name:
+                    raise PermissionError(13, "Permission denied", str(p))
+                return real(p, *a, **k)
+            return f
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "snc"
+            (base / "bin").mkdir(parents=True)
+            for n in ("cc.exe", "bin/ld.exe"):
+                (base / n).write_bytes(b"x")
+            self.assertEqual(sorted(P.host_group(base)["files"]), ["bin/ld.exe", "cc.exe"])
+            self.assertEqual(P.host_group(Path(tmp) / "none")["present"], False)
+            for owner, name, denied in ((Path, "read_bytes", "ld.exe"), (os, "scandir", "bin"), (os, "lstat", "snc")):
+                with self.subTest(call=name), patch.object(owner, name, deny(getattr(owner, name), denied)), \
+                        self.assertRaises(P.ProofError) as cm:
+                    P.host_group(base)
+                self.assertRegex(str(cm.exception), f"cannot read .*{denied}: Permission denied")
 
 
 class SymbolAndClosureTests(unittest.TestCase):

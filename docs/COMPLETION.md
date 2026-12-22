@@ -67,7 +67,7 @@ The tier ladder of the published figures, over the same strict scope (generated;
 
 | Tier | Bytes | Share of the strict scope (4,088,394 B) |
 |---|---|---|
-| T1: function matches (published sources) | 746,584 B | 18.261% |
+| T1: function matches (published sources) | 769,940 B | 18.832% |
 | T2: whole-module build | not measured | 0.000% |
 | T3: shifted build | not measured | 0.000% |
 | T4: strict (reviewed) | 0 B | 0.000% |
@@ -132,15 +132,21 @@ only as a recorded correction:
   figure it lowers: the figure file, the figure's key as the publish step names it, the published value (`old`) and
   the corrected value (`new`, or null for a figure that no longer has a value);
 - the publish step (`tools/lbppublic.py sync`) compares every figure of `data/public-figures.json`, `progress.json`,
-  `docs/milestones.json` and `docs/objdiff-report.json` with the published one. The entries that are not published
-  yet must match exactly the figures that go down, with those values; any other drop, and any recorded figure that
+  `docs/milestones.json` and `docs/objdiff-report.json` with the published one: the copy on the public repository's
+  published branch (fetched first from the public repository, which must also be where the push goes) and the copy
+  at its local checkout's head, which must be that branch or ahead of it (a checkout behind or diverged is updated
+  first), so that neither a local commit nor a stale checkout becomes the baseline. The entries that are not published yet must match
+  exactly the figures that go down, with those values; any other drop, and any recorded figure that
   does not go down to its recorded value, refuses the publish. Published entries are never changed or removed, and no
   option skips the check;
 - the list below names every correction, so the note is published with the lower figure.
 
 A matched function that disappears from the objdiff report (it leaves the public scope, for example as Sony code) is
 a drop like the figures it lowers: its key is `<unit>.function.<name>@<address>`, its published value the matched
-bytes and its corrected value null. Any other function that leaves its unit (moved to a unit where it is not matched or
+bytes and its corrected value null. An unmatched function that leaves the public scope the same way (matched
+privately by a source held back as Sony code) is taken in by its module's not-published unit; the smaller public
+scope (`public_scope_bytes`, `public_scope_functions`) is then a drop that needs a recorded correction. Any other
+function that leaves its unit (moved to a unit where it is not matched or
 is smaller, or unmatched and not taken in by the module's unlisted unit) is never a correction. Neither is a drop
 caused by missing inputs or lost sources (a whole-module build that is no longer current, for example): those are
 fixed, not recorded.

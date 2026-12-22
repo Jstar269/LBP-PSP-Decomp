@@ -139,11 +139,29 @@ tool, its states and its output are the same as hst-decomp's `tools/hstcheck.py`
   registers a0-a3, t0-t3, f12-f19 and the saved ones. Temporaries, HI/LO and the function's own stack frame are not
   compared there, because register allocation and frame layout change them without changing behaviour; `--strict`
   compares all of them.
+- **Following calls.** Stopping at the first call leaves blind spots: a non-leaf function is compared only up to that
+  call, and a local whose address it passes (a struct filled in for the callee) is in the uncompared frame, so a wrong
+  value there is not seen. `--follow-calls` runs calls and tail jumps into the module's own code (as
+  `tools/lbpbounds.py` finds it; import stubs, data and unmapped addresses still end the run) on both sides, so the
+  callee's result shows the difference, and compares where control finally leaves: the return, or the first import,
+  syscall or call out of module code at any depth. More states may then stop on something the interpreter does not
+  model (VFPU code in a callee, the step budget); they are counted as not checked. A module whose code ranges cannot
+  be read is run without following, and the report says so.
+- **When it cannot decide.** A candidate runs at the original's address, so when the two bodies differ in length, some
+  addresses are its own code on one side and the next function, or the rest of the original, on the other. A run that
+  uses such an address (a jump, a load or a store) is counted as `cannot decide`. So is a load of placed data (a
+  string, a jump table) where the original has other bytes, and a stored pointer to a local when the frame layouts
+  differ. One such state is enough: the verdict is then `NOT_CHECKED` or, when another state shows a difference,
+  `DIFFERENT`, never one of the two `SAME` verdicts. A candidate that runs off its end where the original does not is
+  `DIFFERENT`.
 - **Verdicts.** `SAME_RESULTS` ("behaves like the original on N states") is a separate tier, never counted as matched:
-  only EXACT counts, and no proof, ledger or progress figure reads it. `DIFFERENT` names the first state and the first
-  differing exit, register or address. `NOT_CHECKED` gives the reason. A state the retail side cannot finish (it
-  leaves the modelled memory, runs out of steps or meets an instruction the interpreter does not model) is not
-  checked and is counted by reason; one the candidate cannot finish where retail did is a difference.
+  only EXACT counts, and no proof, ledger or progress figure reads it. `SAME_TO_CALL` is weaker: at least one state
+  ended at a call (an import, or any call without `--follow-calls`), so it is the same only up to that call. The report
+  names the call; code after it and locals passed to it are not compared. When one side calls an import directly and
+  the other through a function of its own, the verdict is `DIFFERENT`. `DIFFERENT` names the first state and the first
+  differing exit, register or address. `NOT_CHECKED` gives the reason. A state the retail side cannot finish (it leaves
+  the modelled memory, runs out of steps or meets an instruction the interpreter does not model) is not checked and is
+  counted by reason; one the candidate cannot finish where retail did is a difference.
 - **Interpreter.** `tools/lbpinterp.py`, project-authored from the MIPS32 ISA and the Allegrex extensions (no other
   interpreter's code), refuses by name what it does not model: the VFPU (so inline VFPU asm is `NOT_CHECKED`), COP0
   and system instructions, division by zero, rounding modes other than nearest, FPU traps. Its FPU is IEEE single with
@@ -179,7 +197,7 @@ New here:
 | `lbppublish.py` | The would-be public tree (`--out`): tracked files minus Sony SDK / startup / unattributed sources (`lbporigin.py` classes from `data/origin-regions.json` and notes), disc-derived tables, the symbol map and maintainer files; `--audit` checks a tree (including that its objdiff report agrees with its figures); writes `data/public-figures.json` (bytes and function counts of the whole executable, Sony SDK code included, the headline; of the public scope, for the milestones; and the data bytes as objdiff counts them), `data/public-functions.txt` (the public scope's functions behind them) and, from those, `docs/objdiff-report.json`. Never touches a remote. |
 | `lbpreport.py` | The objdiff progress report for bytematch.dev and recomp.fyi: `build_report` (used by `lbppublish.py`), and `--tree <public tree> [--check]` to write or compare a tree's report. One unit per recovered translation unit (`EBOOT.BIN/tu-<index>@<first address>`, from `data/translation-units.json`), then one per published source outside them, one `EBOOT.BIN/not-yet-recovered/FUN_<address>` per remaining function of the public scope, and one `EBOOT.BIN/not-published` unit for the rest of the executable's code (Sony SDK code, Sony's startup code and code not attributed yet, counted in the total, never matched, no functions listed): names, addresses, sizes and source paths the tree already publishes, never game bytes. |
 | `lbpqueue.py` | Batches for matching agents (`try/agent-queue/<name>-NN.json`): `--kind families` (one representative per unmatched clone family), `near` (lbpgen candidates within 35% of the words, wip leads), `singles`, `library`; flags `ins_zero_low`/`vfpu`; skips what earlier batches and lanes reserved or attempted. |
-| `lbpcheck.py` | Behavioural check of a near miss: runs the retail function and the candidate `lbpmatch.py` linked from the same random (and, with `--captured`, captured) states in `lbpinterp.py` and reports `SAME_RESULTS` ("behaves like the original on N states", never counted as matched), `DIFFERENT` with the first differing register or address, or `NOT_CHECKED` with the reason. See [Behavioural check of a near miss](#behavioural-check-of-a-near-miss). |
+| `lbpcheck.py` | Behavioural check of a near miss: runs the retail function and the candidate `lbpmatch.py` linked from the same random (and, with `--captured`, captured) states in `lbpinterp.py` and reports `SAME_RESULTS` ("behaves like the original on N states", never counted as matched), `SAME_TO_CALL` (the same up to a call it names), `DIFFERENT` with the first differing register or address, or `NOT_CHECKED` with the reason. See [Behavioural check of a near miss](#behavioural-check-of-a-near-miss). |
 | `lbplane.py` | Maintainers only (not in the public tree): external agent lanes (`rewrite-harvest <lane>` takes a readability lane's rewrites of existing sources through the matcher and the gate, then refreshes their clones): `make <lane> <batch>` (isolated copy under `ext_root`, own build/), `harvest <lane>` (gate, main-tree re-verification, install EXACT only, re-proof with the committed symbols, then the promotion gate; wip/notes), `status`. Lane agents follow `docs/LANE-BRIEF.md`; their findings arrive in `docs/LANE-NOTES.md`. |
 | `lbpreadable.py` | Readability score of the publishable sources (Ghidra-style names, `undefined` types, offset casts, the pasted typedef block); `lbpqueue.py --kind readability` ranks by it times (1 + clones). Rules for a pass: `docs/READABILITY-BRIEF.md`. |
 | `lbpreuse.py` | Licensing: `check` (every tracked file covered by `REUSE.toml`, every licence text present) and `generate --write` (the newlib, zlib and libstdc++ annotation blocks and `third_party/newlib/README.md`). |

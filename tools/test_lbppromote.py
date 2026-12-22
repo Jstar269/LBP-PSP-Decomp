@@ -200,7 +200,13 @@ def tearDownModule() -> None:
         _rmtree(WORK)
 
 
+# what the tools print when the real wsl.exe drops out: the refusal is right, but it says nothing about the mutation
+WSL_DROPPED = re.compile(r"script failed \((?:-1|4294967295)\)|Wsl/Service/\w+|wsl\.exe still does not answer")
+
+
 class GateCase(unittest.TestCase):
+    outages_are_faked = False       # WslOutages makes its own and must see its own messages
+
     def setUp(self) -> None:
         if BASE is None:
             self.skipTest(SKIP_REASON)
@@ -219,15 +225,24 @@ class GateCase(unittest.TestCase):
         out = r.stdout + r.stderr
         self.assertEqual(r.returncode, 1, out)
         self.assertIn("REFUSED", out)
+        self.assertEqual(self.sb.state(), self.before, "a refused promotion changed the ledger or journal")
+        self.skip_after_an_outage(out, needles)
         for n in needles:
             self.assertRegex(out, n)
-        self.assertEqual(self.sb.state(), self.before, "a refused promotion changed the ledger or journal")
+
+    def skip_after_an_outage(self, out: str, needles: tuple) -> None:
+        """Nothing was accepted (checked before this call). When the real wsl.exe dropped out and the expected reason is
+        not there, the mutation was not judged: the test is skipped by name, neither passed nor failed."""
+        if not self.outages_are_faked and WSL_DROPPED.search(out) and not all(re.search(n, out) for n in needles):
+            self.skipTest("nothing was accepted, but wsl.exe dropped out before the mutation was judged")
 
     def assertCandidateRefused(self, r: subprocess.CompletedProcess, rel: str, needle: str) -> None:
         out = r.stdout + r.stderr
+        self.assertIn(r.returncode, (1, 3), out)
+        self.assertNotIn(rel, {p["source"] for p in self.sb.proofs()})
+        self.skip_after_an_outage(out, (rf"not promoted: {re.escape(rel)}: .*{needle}",))
         self.assertEqual(r.returncode, 3, out)
         self.assertRegex(out, rf"not promoted: {re.escape(rel)}: .*{needle}")
-        self.assertNotIn(rel, {p["source"] for p in self.sb.proofs()})
 
     def assertCheckFails(self, *needles: str, args: tuple = ()) -> None:
         r = self.sb.check(*args)
@@ -307,6 +322,432 @@ class Controls(GateCase):
         self.assertEqual((last["event"], last["reason"]), ("retract", "test: the source is wrong"))
         self.assertEqual(self.sb.check("--base", "HEAD").returncode, 0)   # a recorded retraction is allowed
         self.assertNotEqual(self.sb.gate("retract", "EBOOT.BIN", "0x08b1526c", "--reason", " ").returncode, 0)
+
+
+# Loaded as sitecustomize by the promoter and the matcher it starts: only a "wsl.exe" call goes to FAKE_WSL instead.
+WSL_HOOK = r"""
+import os, subprocess, sys, time
+if os.environ.get("FAKE_WSL_PLAN"):
+    class Popen(subprocess.Popen):
+        def __init__(self, args, *a, **k):
+            if isinstance(args, list) and args[:1] == ["wsl.exe"]:
+                args = [sys.executable, "-I", os.environ["FAKE_WSL"], *args[1:]]
+            super().__init__(args, *a, **k)
+    subprocess.Popen = Popen
+    time.sleep = lambda _s, _sleep=time.sleep: _sleep(min(_s, 0.01))
+"""
+# Stands in for wsl.exe: logs the call, then runs the real one or fails as the plan says. The plan's `step` matches the
+# start of a script's name (compile, link, own, toolchain) or `probe`; its first `times` calls fail:
+#   timeout   the service does not answer, nothing runs
+#   partial   everything runs, one of the objects goes missing, then the call fails
+#   log       everything runs, the objects go missing and the rest stays, then the call fails
+#   late      everything runs, then the call fails
+#   crash     nothing runs, but a compile log of the step before names a crash (its object is there)
+#   linkerror the same with an error in a link log
+#   wait      the call fails and its jobs run while the caller waits (before the small call answers)
+#   repeat    the call fails and its jobs run only after the repeat has finished
+#   include   include/ could not be copied: the script's own status 97 and message, nothing runs
+#   unstaged  the first job of the batch reports that it could not copy its source; the call succeeds
+#   died      the step runs, then its first compile log ends in a crash (own compile: status 134 too) and its object is
+#             a different one; the call succeeds
+#   diednone  the same without an object
+#   broken    the same as died with an ordinary error in the log and status 1
+#   status0 to status3  the batch runs, then the first exit status is gone, unreadable, empty or 1; the call succeeds
+#   misread   the toolchain hashing runs, the hash of the first psp-ld comes back wrong; the call succeeds
+#   misreads  the same, wrong in a different way each time
+FAKE_WSL = r"""
+import json, os, pathlib, re, subprocess, sys
+plan = json.loads(os.environ["FAKE_WSL_PLAN"])
+calls = pathlib.Path(os.environ["FAKE_WSL_CALLS"])
+pending = calls.with_name("pending.json")
+args = sys.argv[1:]
+name = "probe" if "-c" in args else args[-1].rsplit("/", 1)[-1]
+with calls.open("a") as fh:
+    fh.write(name + "\n")
+hit = bool(re.match(plan["step"], name))
+steps = [n for n in calls.read_text().split() if re.match(plan["step"], n)]
+fail = hit and len(steps) <= plan["times"]
+mode = plan["mode"]
+root = os.environ.get("LBPMATCH_BUILD_ROOT")
+
+def real():
+    # a failure of the real wsl.exe is noted: the test's counts then mean nothing (WslOutages.calls)
+    r = subprocess.run(["wsl.exe", *args], capture_output=True)
+    sys.stdout.buffer.write(r.stdout)
+    sys.stderr.buffer.write(r.stderr)
+    if r.returncode in (-1, 0xFFFFFFFF, 97) or b"Cannot allocate memory" in r.stderr:
+        with calls.open("a") as fh:
+            fh.write("REAL-FAILURE:" + name + "\n")
+    return r.returncode
+
+def go_on():
+    # the jobs of the dropped call run now: the own compile's script, or a compile log in the matcher's directories
+    job = json.loads(pending.read_text())
+    pending.unlink()
+    if job["root"]:
+        next(pathlib.Path(job["root"]).glob("*/*__*")).joinpath("compile.log").write_text("late")
+    else:
+        subprocess.run(["wsl.exe", *job["args"]])
+
+if name == "probe" and mode == "wait" and pending.exists():
+    go_on()
+if not fail:
+    code = real()
+    if hit and mode == "repeat" and pending.exists():
+        go_on()
+    sys.exit(code)
+if mode.startswith("misread"):
+    r = subprocess.run(["wsl.exe", *args], capture_output=True)
+    digit = b"%x" % (len(steps) if mode == "misreads" else 0)
+    sys.stdout.buffer.write(re.sub(rb"(?m)^(F \S+ )[0-9a-f]{8}(\w+  .*psp-ld)$", rb"\g<1>" + digit * 8 + rb"\g<2>", r.stdout, count=1))
+    sys.exit(r.returncode)
+if mode == "include":
+    sys.stderr.write("cannot copy include/ into WSL\n")
+    sys.exit(97)
+code = real() if mode in ("partial", "log", "late", "unstaged", "died", "diednone", "broken") or mode.startswith("status") else 0
+if name.startswith("own"):
+    run = pathlib.Path(args[-1].replace("/mnt/" + args[-1][5], args[-1][5] + ":", 1)).parent
+    objects = sorted(run.glob(name[:-3] + "/*/obj.o"))
+else:
+    objects = sorted(pathlib.Path(root).glob("*/*/obj.o")) if root and name != "probe" else []
+if mode.startswith("status"):
+    s = objects[0].with_name("compile.status")
+    assert s.read_text() == "0\n"
+    s.unlink()
+    if mode != "status0":
+        s.write_text({"status1": "zero\n", "status2": "", "status3": "1\n"}[mode])
+    sys.exit(code)
+if mode in ("died", "diednone", "broken"):
+    o = objects[0]
+    o.with_name("compile.log").write_text("x.c:1: error: stop\n" if mode == "broken" else "Aborted (core dumped)\n")
+    if name.startswith("own"):
+        o.with_name("compile.status").write_text("1\n" if mode == "broken" else "134\n")
+        o.write_bytes(o.read_bytes() + b"left by the crash")
+    if mode == "diednone":
+        o.unlink()
+    sys.exit(code)
+if mode in ("crash", "linkerror"):
+    log, text = {"crash": ("compile.log", "Aborted (core dumped)"), "linkerror": ("link.log", "undefined reference")}[mode]
+    objects[0].with_name(log).write_text(text)
+for o in {"partial": objects[:1], "log": objects, "unstaged": objects[:1]}.get(mode, []):
+    o.unlink()
+    if mode == "unstaged":
+        o.with_name("compile.status").unlink()
+        o.with_name("compile.log").write_text("compile job: staging the source in WSL failed (see the run output)\n")
+if mode == "unstaged":
+    sys.exit(code)
+if mode in ("wait", "repeat"):
+    pending.write_text(json.dumps({"args": args, "root": None if name.startswith("own") else root}))
+sys.stdout.buffer.write("A connection attempt failed.\r\nError code: Wsl/Service/WSAETIMEDOUT\r\n".encode("utf-16-le"))
+sys.stdout.flush()
+os._exit(-1)
+"""
+
+
+class WslOutages(GateCase):
+    """A step is repeated only when wsl.exe failed and measured nothing (lbppromote.py, WSL OUTAGES)."""
+    outages_are_faked = True
+
+    def outage(self, step: str, times: int, mode: str = "timeout", *rels: str,
+               command: tuple = ()) -> subprocess.CompletedProcess:
+        rels = rels or (NEW, NEW_BIG)
+        self.copy(*(r for r in rels if not (self.dir / r).exists()))
+        hook = self.dir / "try" / "hook"
+        hook.mkdir(exist_ok=True)
+        (hook / "sitecustomize.py").write_text(WSL_HOOK, encoding="utf-8")
+        (hook / "fake_wsl.py").write_text(FAKE_WSL, encoding="utf-8")
+        self.log = hook / "calls.txt"
+        self.log.unlink(missing_ok=True)
+        (hook / "pending.json").unlink(missing_ok=True)
+        return self.sb.gate(*(command or ("promote", *rels)), env={
+            "PYTHONPATH": str(hook), "FAKE_WSL": str(hook / "fake_wsl.py"), "FAKE_WSL_CALLS": str(self.log),
+            "FAKE_WSL_PLAN": json.dumps({"step": step, "times": times, "mode": mode})})
+
+    def calls(self, step: str) -> int:
+        real = [n for n in self.log.read_text().split() if n.startswith("REAL-FAILURE")]
+        self.assertEqual(real, [], "the real wsl.exe failed during this test; its counts mean nothing")
+        return sum(n.startswith(step) for n in self.log.read_text().split())
+
+    def retries(self, rel: str) -> list[tuple]:
+        proof = next(p for p in self.sb.proofs() if p["source"] == rel)
+        return [(x["step"], x["attempt"], x["error"]) for x in proof.get("wsl_retries", [])]
+
+    def assertPromoted(self, r: subprocess.CompletedProcess) -> None:
+        self.calls("")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue({NEW, NEW_BIG} <= {p["source"] for p in self.sb.proofs()})
+        self.assertEqual(self.sb.check("--base", "HEAD").returncode, 0)
+
+    def test_no_outage_records_nothing(self) -> None:
+        self.assertPromoted(self.outage("link", 0))
+        self.assertEqual((self.calls("link"), self.calls("probe"), self.retries(NEW)), (1, 0, []))
+
+    def test_link_step_fails_once(self) -> None:
+        self.assertPromoted(self.outage("link", 1))
+        self.assertEqual((self.calls("link"), self.calls("probe")), (2, 1))
+        for rel in (NEW, NEW_BIG):
+            self.assertEqual(self.retries(rel), [("matcher 1/1", 1, "Wsl/Service/WSAETIMEDOUT")])
+
+    def test_compile_step_fails_twice(self) -> None:
+        self.assertPromoted(self.outage("compile", 2))
+        self.assertEqual((self.calls("compile"), self.calls("probe")), (3, 2))
+        self.assertEqual([a for _s, a, _e in self.retries(NEW)], [1, 2])
+
+    def test_compile_step_fails_once_without_a_native_source(self) -> None:
+        r = self.outage("compile", 1, "timeout", NEW)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.calls("compile"), self.calls("probe")), (2, 1))
+        self.assertEqual(self.retries(NEW), [("matcher 1/1", 1, "Wsl/Service/WSAETIMEDOUT")])
+
+    def test_three_failures_are_refused(self) -> None:
+        r = self.outage("link", 3)
+        self.assertEqual((self.calls("link"), self.calls("probe")), (3, 2))
+        self.assertCandidateRefused(r, NEW, "produced no result")
+        self.assertCandidateRefused(r, NEW_BIG, "produced no result")
+
+    def test_a_partial_result_is_refused_and_not_repeated(self) -> None:
+        r = self.outage("compile", 1, "partial")
+        self.assertEqual((self.calls("compile"), self.calls("probe")), (1, 0))
+        self.assertCandidateRefused(r, NEW, "produced no result")
+        self.assertCandidateRefused(r, NEW_BIG, "produced no result")
+
+    def test_a_compile_log_without_its_object_is_a_result(self) -> None:
+        r = self.outage("compile", 1, "log")
+        self.assertEqual((self.calls("compile"), self.calls("probe")), (1, 0))
+        self.assertCandidateRefused(r, NEW, "produced no result")
+
+    def test_a_mismatch_is_never_repeated(self) -> None:
+        for times in (0, 1):       # alone, and after an outage: the repeat's mismatch is final
+            with self.subTest(outages=times):
+                self.copy(NEW)
+                self.mismatch()
+                r = self.outage("link", times)
+                self.assertEqual((self.calls("link"), self.calls("probe")), (1 + times, times))
+                self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+                self.assertRegex(r.stdout + r.stderr, rf"not promoted: {re.escape(NEW)}: mismatch: .*MISMATCH")
+
+    def test_a_compiler_error_is_never_repeated(self) -> None:
+        self.copy(NEW)
+        self.sb.write(NEW, self.sb.text(NEW) + "\n#error stop\n")
+        r = self.outage("link", 0)
+        self.assertEqual((self.calls("compile"), self.calls("probe")), (1, 0))
+        self.assertCandidateRefused(r, NEW, "COMPILE_FAILED")
+
+    def test_a_crash_or_a_link_error_before_the_outage_is_a_result(self) -> None:
+        for mode in ("crash", "linkerror"):
+            with self.subTest(mode=mode):
+                r = self.outage("link", 1, mode)
+                self.assertEqual((self.calls("compile"), self.calls("link"), self.calls("probe")), (1, 1, 0))
+                self.assertCandidateRefused(r, NEW, "produced no result")
+                self.assertCandidateRefused(r, NEW_BIG, "produced no result")
+
+    def crashes(self, rel: str) -> list[tuple]:
+        proof = next(p for p in self.sb.proofs() if p["source"] == rel)
+        return [(x["stage"], x["reason"], x["object_sha256"] is not None) for x in proof.get("crash_retries", [])]
+
+    def test_a_compiler_crash_is_retried_once(self) -> None:
+        for step, stage in (("compile", "matcher"), ("own", "own-compile")):
+            for mode in ("died", "diednone"):
+                with self.subTest(step=step, mode=mode):
+                    self.sb.git("checkout", "-q", "--", "data")
+                    self.assertPromoted(self.outage(step, 1, mode))
+                    self.assertEqual((self.calls(step), self.calls("probe")), (2, 0))
+                    self.assertEqual(self.crashes(NEW), [(stage, "Aborted", mode == "died")])
+                    self.assertEqual((self.crashes(NEW_BIG), self.retries(NEW)), ([], []))
+
+    def test_a_second_crash_is_refused(self) -> None:
+        for step, needle in (("compile", "crashed after it wrote the object|COMPILE_CRASHED"), ("own", "exited with 134|no object")):
+            for mode in ("died", "diednone"):
+                with self.subTest(step=step, mode=mode):
+                    r = self.outage(step, 2, mode)
+                    self.assertEqual(self.calls(step), 2)
+                    self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+                    self.assertRegex(r.stdout + r.stderr, rf"not promoted: {re.escape(NEW)}: .*({needle})")
+                    self.sb.git("checkout", "-q", "--", "data")
+
+    def test_a_crash_in_each_step_is_refused(self) -> None:
+        # one retry for both steps together: the matcher's crash uses it up
+        r = self.outage("compile|own", 3, "died")       # compile, its retry, own compile
+        self.assertEqual((self.calls("compile"), self.calls("own")), (2, 1))
+        self.assertCandidateRefused(r, NEW, "crashed after it wrote the object")
+
+    def test_an_error_that_left_an_object_is_not_retried(self) -> None:
+        r = self.outage("own", 1, "broken")
+        self.assertEqual(self.calls("own"), 1)
+        self.assertCandidateRefused(r, NEW, "exited with 1 although")
+
+    def test_a_matcher_call_that_goes_on_is_refused(self) -> None:
+        for mode, runs, needle in (("wait", 1, "produced no result"), ("repeat", 2, "went on in WSL")):
+            with self.subTest(mode=mode):
+                r = self.outage("compile", 1, mode)
+                self.assertEqual((self.calls("compile"), self.calls("probe")), (runs, 1))
+                self.assertCandidateRefused(r, NEW, needle)
+                self.assertCandidateRefused(r, NEW_BIG, needle)
+
+    def test_an_own_compile_that_goes_on_is_refused(self) -> None:
+        self.assertRefused(self.outage("own", 1, "wait"), "the dropped attempt went on")
+        self.assertEqual((self.calls("own"), self.calls("probe")), (1, 1))
+        r = self.outage("own", 1, "repeat")
+        self.assertEqual((self.calls("own"), self.calls("probe")), (2, 1))
+        self.assertCandidateRefused(r, NEW, "went on in WSL")
+
+    def test_include_that_was_not_copied(self) -> None:
+        for step in ("compile", "own"):
+            with self.subTest(step=step):
+                self.sb.git("checkout", "-q", "--", "data")
+                self.assertPromoted(self.outage(step, 2, "include"))
+                self.assertEqual((self.calls(step), self.calls("probe")), (3, 2))
+                self.assertEqual([(a, e) for _s, a, e in self.retries(NEW)], [(n, "include/ not copied") for n in (1, 2)])
+
+    def test_own_compile_fails_once(self) -> None:
+        self.assertPromoted(self.outage("own", 1))
+        self.assertEqual((self.calls("own"), self.calls("probe")), (2, 1))
+        self.assertEqual(self.retries(NEW), [("own compile", 1, "Wsl/Service/WSAETIMEDOUT")])
+        self.assertEqual(self.retries(NEW_BIG), [])        # SNC runs natively: the outage did not touch it
+
+    def test_the_small_call_fails_once(self) -> None:
+        self.assertPromoted(self.outage("own|probe", 2))        # the batch, then the first small call
+        self.assertEqual((self.calls("own"), self.calls("probe")), (2, 2))
+        self.assertEqual(self.retries(NEW), [("own compile", 2, "Wsl/Service/WSAETIMEDOUT")])
+
+    def test_own_compile_fails_three_times(self) -> None:
+        self.assertRefused(self.outage("own", 3), "own-compile")
+        self.assertEqual((self.calls("own"), self.calls("probe")), (3, 2))
+
+    def test_own_compile_that_left_something_is_not_repeated(self) -> None:
+        for mode in ("late", "log"):
+            with self.subTest(mode=mode):
+                self.assertRefused(self.outage("own", 1, mode), "own-compile")
+                self.assertEqual((self.calls("own"), self.calls("probe")), (1, 0))
+
+    def test_a_source_that_was_not_copied_is_repeated_alone(self) -> None:
+        self.assertPromoted(self.outage("own", 2, "unstaged"))
+        self.assertEqual((self.calls("own"), self.calls("probe")), (3, 2))
+        self.assertEqual(self.retries(NEW), [("own compile, source not copied", n, "staging failed") for n in (1, 2)])
+
+    def test_a_source_that_is_never_copied_is_refused(self) -> None:
+        r = self.outage("own", 3, "unstaged")
+        self.assertEqual((self.calls("own"), self.calls("probe")), (3, 2))
+        self.assertCandidateRefused(r, NEW, "staging the source in WSL failed")
+
+    def test_no_repeat_while_the_small_call_fails(self) -> None:
+        r = self.outage("compile|probe", 99)
+        self.assertEqual((self.calls("compile"), self.calls("probe")), (1, 2))
+        self.assertCandidateRefused(r, NEW, "produced no result")
+
+    def test_a_wrong_reading_of_the_toolchain_is_made_again_and_recorded(self) -> None:
+        for mode, times in (("misread", 1), ("misreads", 2), ("timeout", 1)):
+            with self.subTest(mode=mode):
+                self.sb.git("checkout", "-q", "--", "data")
+                self.assertPromoted(self.outage("toolchain", times, mode))
+                self.assertEqual(self.calls("toolchain"), times + 1)
+                proofs = {p["source"]: p for p in self.sb.proofs()}
+                readings = proofs[NEW]["toolchain_readings"]
+                self.assertEqual([x["reading"] for x in readings], list(range(1, times + 2)))
+                self.assertEqual(readings[-1], {"reading": times + 1, "toolchain": proofs[NEW]["toolchain"]})
+                self.assertRegex(json.dumps(readings[0]), "psp-ld" if mode != "timeout" else '"error": "wsl"')
+                self.assertNotIn("toolchain_readings", proofs[G171])       # proved in an earlier run
+                event = json.loads((self.dir / "data" / "accepted-journal.jsonl").read_text().splitlines()[-1])
+                self.assertEqual(event["toolchain_readings"], readings)
+
+    def test_a_toolchain_difference_in_two_readings_is_refused(self) -> None:
+        self.assertRefused(self.outage("toolchain", 2, "misread"), "toolchain-drift", "psp-ld")
+        self.assertRefused(self.outage("toolchain", 3, "misreads"), "toolchain-drift", "no two readings", "psp-ld")
+
+    def test_a_wrong_reading_does_not_enter_the_lock(self) -> None:
+        lock = self.dir / "data" / "toolchain-manifest.json"
+        before = lock.read_bytes()
+        (self.dir / "include" / "lbppromote_test.h").write_text("/* new */\n", encoding="utf-8")
+        migrate = ("migrate-toolchain", "--reason", "test")
+        self.assertRefused(self.outage("toolchain", 2, "misreads", command=migrate), "toolchain-drift", "no two readings")
+        self.assertEqual(lock.read_bytes(), before)
+        r = self.outage("toolchain", 1, "misreads", command=migrate)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.sb.check().returncode, 0)               # the lock is the toolchain as it is
+
+    def mismatch(self) -> None:
+        text = self.sb.text(NEW)
+        header, body = text.split("*/", 1)
+        self.sb.write(NEW, header + "*/" + body.replace("{", "{ extern int DAT_08bef8f4; DAT_08bef8f4 = 1;", 1))
+
+
+FAKE_CC = """#!/bin/sh
+for a; do [ "$prev" = -o ] && obj=$a; prev=$a; done
+printf o > "$obj"
+case $prev in fail*) echo "$prev: error: stop"; exit 1 ;; kill*) kill -ABRT $$ ;; esac
+exit 0
+"""
+
+
+class OwnExitStatus(unittest.TestCase):
+    """run_own_compile through the real sh and xargs with a fake compiler that always leaves an object."""
+
+    def compile(self, kind: str, *names: str) -> tuple:
+        import lbppromote as Q
+        root = Path(tempfile.mkdtemp(prefix="lbpown-"))
+        self.addCleanup(_rmtree, root)
+        for d in ("src", "include", "kit"):
+            (root / d).mkdir()
+        (root / "kit" / "cc").write_text(FAKE_CC, encoding="utf-8", newline="\n")
+        cmd = root / "kit" / "snc.cmd"
+        cmd.write_text("@echo off\r\nif %5==fail.c exit /b 1\r\nexit /b 0\r\n", encoding="utf-8")
+        prof = {"gcc": {"compiler": "psp-gcc", "kit": "gcc_home", "driver": "cc", "flags": ""},
+                "snc": {"compiler": "snc", "exe": "snc.cmd", "flags": ""}}[kind]
+        run = Q.Run(root, {"profiles": {"p": prof}, "primary": "p"}, "a" * 64, {"target_digest": "b" * 64, "modules": []},
+                    {}, 2)
+        cands = []
+        for n in names:
+            (root / "src" / n).write_text("int f;\n", encoding="utf-8")
+            cands.append(Q.Candidate(root / "src" / n, f"src/{n}"))
+            cands[-1].header = {"module": "EBOOT.BIN", "start": 0, "end": 8, "symbol": "f", "lang": "c99"}
+        with mock.patch.object(Q.P, "kit_home", return_value=Q.P.to_wsl(root / "kit")), \
+                mock.patch.object(Q.M, "snc_exe", return_value=cmd):
+            return run, run.run_own_compile(cands)
+
+    def test_gcc_jobs_keep_the_compilers_status(self) -> None:
+        if not have_toolchain():
+            self.skipTest(NO_TOOLCHAIN)
+        run, out = self.compile("gcc", "good.c", "fail.c", "kill.c")
+        self.assertTrue(all(o.is_file() for o in out.values()))       # every one left an object
+        self.assertEqual([run.own_exit(out[f"src/{n}.c"]) for n in ("good", "fail", "kill")], [0, 1, 134])
+
+    @unittest.skipUnless(os.name == "nt", "SNC runs natively on Windows only")
+    def test_native_jobs_keep_the_compilers_status(self) -> None:
+        run, out = self.compile("snc", "good.c", "fail.c")
+        self.assertEqual([run.own_exit(out[f"src/{n}.c"]) for n in ("good", "fail")], [0, 1])
+
+
+class RefusalAsserts(unittest.TestCase):
+    """The two refusal checks of GateCase themselves: an outage never excuses an accepted proof."""
+
+    def case(self, faked: bool = False, proofs: tuple = (), state: str = "same") -> GateCase:
+        c = GateCase("setUp")
+        c.outages_are_faked, c.before = faked, "same"
+        c.sb = mock.Mock(state=lambda: state, proofs=lambda: [{"source": p} for p in proofs])
+        return c
+
+    def result(self, code: int, out: str) -> mock.Mock:
+        return mock.Mock(returncode=code, stdout=out, stderr="")
+
+    def test_an_outage_skips_only_when_nothing_was_accepted(self) -> None:
+        dropped = self.result(1, "REFUSED: wsl: toolchain-hash script failed (4294967295): ")
+        for check in (lambda c: c.assertRefused(dropped, "LOST"), lambda c: c.assertCandidateRefused(dropped, NEW, "LOST")):
+            with self.assertRaises(unittest.SkipTest):
+                check(self.case())
+            with self.assertRaises(AssertionError):
+                check(self.case(faked=True))
+        with self.assertRaises(AssertionError):
+            self.case(state="other").assertRefused(dropped, "LOST")
+        with self.assertRaises(AssertionError):
+            self.case(proofs=(NEW,)).assertCandidateRefused(dropped, NEW, "LOST")
+        with self.assertRaises(AssertionError):
+            self.case().assertRefused(self.result(0, "promoted; Wsl/Service/WSAETIMEDOUT"), "LOST")
+
+    def test_without_an_outage_the_reason_must_be_there(self) -> None:
+        self.case().assertRefused(self.result(1, "REFUSED: LOST"), "LOST")
+        self.case().assertRefused(self.result(1, "wsl.exe still does not answer\nREFUSED: LOST"), "LOST")
+        with self.assertRaises(AssertionError):
+            self.case().assertRefused(self.result(1, "REFUSED: something else"), "LOST")
 
 
 class Wiring(GateCase):

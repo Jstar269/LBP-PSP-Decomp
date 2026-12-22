@@ -5,19 +5,26 @@
     python tools/lbppublic.py guard --repo <public repository>
     python tools/lbppublic.py check --repo <public repository> [--commit REV]
 
-The public repository is a SEPARATE git repository (its own history, no link to this one; this repository has no
-remote and its pre-push hook refuses every push). It only ever receives what tools/lbppublish.py copies.
+The public repository is a SEPARATE git repository (its own history, no link to this one; this repository's only
+remote is the private backup, and its pre-push hook refuses a push anywhere else). It only ever receives what
+tools/lbppublish.py copies.
 
 `sync` builds the filtered tree with lbppublish.py into a temporary directory, audits it (lbppublish.py --audit),
-runs the never-lower guard (below) against the public repository's HEAD, mirrors the tree into the public repository's
-work tree (adding, replacing and deleting tracked files; `.git` and ignored files are left alone), runs `check`, and
-commits there when anything changed. It never pushes: pushing is a separate, deliberate step of the owner's publishing
-procedure (AGENTS.md). `guard` is the dry run of the same build, audit and guard: it mirrors and commits nothing.
+runs the never-lower guard (below) against the public repository's HEAD and its published branch, mirrors the tree
+into the public repository's work tree (adding, replacing and deleting tracked files; `.git` and ignored files are left
+alone), runs `check`, and commits there when anything changed. It never pushes: pushing is a separate, deliberate step
+of the owner's publishing procedure (AGENTS.md); its one network use is the read-only fetch of the published branch.
+`guard` is the dry run of the same build, audit and guard: it mirrors and commits nothing.
 
 NEVER-LOWER GUARD (docs/COMPLETION.md, "Corrections"). Every figure of every figure file (FIGURE_FILES: figures()
-says which values are figures) in the new tree is compared with the published one, the copy at the public
-repository's HEAD; a file that was never published has no baseline. A figure that goes down (by more than EPS),
-becomes null or disappears refuses the sync unless a recorded correction covers the drop; a published figure file
+says which values are figures) in the new tree is compared with the published one, twice: the copy at the public
+repository's HEAD and the copy on its published branch, origin/main, fetched first, so that a figure lowered in a
+local commit is not taken as the published value; either refusing refuses. The guard refuses before comparing unless
+origin's fetch and push URLs are both the public repository (PUBLIC_URL), the fetch succeeds (no prompt, a time
+limit), and HEAD is origin/main or descends from it (a checkout behind or diverged is fast-forwarded first: the merge
+that publishing it would need is never checked). A first publish to an empty public repository therefore cannot go
+through `sync`: there is no published main to compare with. A file that was never published has no baseline. A
+figure that goes down (by more than EPS), becomes null or disappears refuses the sync unless a recorded correction covers the drop; a published figure file
 that disappears, or a function that leaves the objdiff report unaccounted for (moved()), always refuses. A correction
 is an entry of data/figure-corrections.json (CORRECTIONS) that the published copy of that file does not have yet: it
 names the pull request of the maintainers' repository (not public) that corrects the measurement, the reason, who
@@ -40,6 +47,7 @@ import argparse
 import datetime
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -226,8 +234,11 @@ def moved(name: str, old_doc, new_doc) -> list[str]:
     at least as large as before and, if it was matched, still matched (hst-decomp asks every moved function to be
     matched; here a recovered translation unit also takes in unmatched functions); or, for a function that was
     unmatched, absorbed by the module's unlisted unit (an auto-generated unit that lists no functions), whose
-    total_functions and total_code grow by at least the absorbed count and bytes. This report has no unlisted unit, so
-    an unmatched function that leaves the public scope is not accounted for. These are never a correction."""
+    total_functions and total_code grow by at least the absorbed count and bytes. That unit is the module's
+    `not-published` unit (tools/lbpreport.py): an unmatched function that leaves the public scope but stays in the
+    module (matched privately by a source held back as Sony code, for example) is taken in there, and the smaller
+    public scope is a drop that only a recorded correction publishes. A function that leaves the module's figures too
+    is not accounted for. These refusals are never a correction."""
     return _departures(name, old_doc, new_doc)[0]
 
 
@@ -489,14 +500,80 @@ def guard(published: dict[str, str | None], candidate: dict[str, str]) -> list[s
     return check_figures(published, candidate)[0]
 
 
-def published_texts(repo: Path) -> dict[str, str | None]:
-    """{path: text at the public repository's HEAD, or None when it has none} of FIGURE_FILES and CORRECTIONS."""
+def published_texts(repo: Path, rev: str = "HEAD") -> dict[str, str | None]:
+    """{path: text at commit `rev` of the public repository, or None when it has none} of FIGURE_FILES and
+    CORRECTIONS."""
     out = {}
     for name in (*FIGURE_FILES, CORRECTIONS):
-        r = subprocess.run(["git", "show", f"HEAD:{name}"], cwd=repo, capture_output=True, text=True,
+        r = subprocess.run(["git", "show", f"{rev}:{name}"], cwd=repo, capture_output=True, text=True,
                            encoding="utf-8")
         out[name] = r.stdout if r.returncode == 0 else None
     return out
+
+
+# what readers see: the public repository's published branch, as its remote-tracking ref after a fetch
+REMOTE = "origin"
+REMOTE_BRANCH = "main"
+PUBLIC_URL = "https://github.com/Jstar269/LBP-PSP-Decomp"     # AGENTS.md "Publishing"
+FETCH_TIMEOUT = 300     # seconds
+
+
+def same_repository(url: str) -> str:
+    """A repository URL in one spelling, so that the forms of one GitHub repository compare equal (https or ssh, with or
+    without `.git` or a trailing slash, any letter case); a local path is resolved."""
+    u = url.strip().rstrip("/")
+    u = u[:-4] if u.endswith(".git") else u
+    for prefix in ("git@github.com:", "ssh://git@github.com/", "http://github.com/", "https://www.github.com/"):
+        if u.startswith(prefix):
+            u = "https://github.com/" + u[len(prefix):]
+    if "://" not in u:
+        u = Path(u).resolve().as_posix()
+    return u.lower()
+
+
+def remote_url(repo: Path) -> str:
+    """origin's URL, refused unless its fetch and push URLs (insteadOf applied) are the same and name the public
+    repository: the guard reads the copy that `git push origin main` will change, not a mirror."""
+    urls = []
+    for extra in ((), ("--push",)):
+        r = subprocess.run(["git", "remote", "get-url", *extra, REMOTE], cwd=repo, capture_output=True, text=True)
+        if r.returncode:
+            raise Refused(f"the public repository has no remote {REMOTE} ({r.stderr.strip()})")
+        urls.append(r.stdout.strip())
+    fetch, push = urls
+    if same_repository(fetch) != same_repository(push):
+        raise Refused(f"{REMOTE} fetches from {fetch} but pushes to {push}: the guard would not read what the push "
+                      "changes")
+    if same_repository(fetch) != same_repository(PUBLIC_URL):
+        raise Refused(f"{REMOTE} is {fetch}, not the public repository {PUBLIC_URL}")
+    return fetch
+
+
+def remote_baseline(repo: Path) -> tuple[str, str]:
+    """(origin's URL, the commit of its published branch): remote_url(), then a fetch of the published branch into the
+    remote-tracking ref (read-only: nothing is pushed; no credential prompt, FETCH_TIMEOUT), then a check that HEAD is
+    that commit or descends from it. Raises Refused when any step fails, so the guard never runs against a stale,
+    missing or foreign copy, and never on a checkout whose publication would need an unchecked merge. A remote without
+    the branch (an empty repository) fails the fetch."""
+    url = remote_url(repo)
+    ref = f"refs/remotes/{REMOTE}/{REMOTE_BRANCH}"
+    try:
+        r = subprocess.run(["git", "fetch", "--quiet", "--no-tags", REMOTE, f"+refs/heads/{REMOTE_BRANCH}:{ref}"],
+                           cwd=repo, capture_output=True, text=True, timeout=FETCH_TIMEOUT,
+                           env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+    except subprocess.TimeoutExpired:
+        raise Refused(f"the published branch could not be fetched within {FETCH_TIMEOUT} s (git fetch {REMOTE} "
+                      f"{REMOTE_BRANCH})") from None
+    if r.returncode:
+        raise Refused(f"the published branch could not be fetched (git fetch {REMOTE} {REMOTE_BRANCH}: "
+                      f"{r.stderr.strip() or f'exit {r.returncode}'}); the guard compares with what readers see")
+    remote = git(repo, "rev-parse", ref).strip()
+    if subprocess.run(["git", "merge-base", "--is-ancestor", remote, "HEAD"], cwd=repo,
+                      capture_output=True).returncode:
+        raise Refused(f"the public checkout is behind or diverged from {REMOTE}/{REMOTE_BRANCH} ({remote[:12]}): "
+                      f"fast-forward it to {REMOTE}/{REMOTE_BRANCH} first (git merge --ff-only), or reset it there if "
+                      "it holds local commits that were never pushed")
+    return url, remote
 
 
 def note_problems(tree: Path) -> list[str]:
@@ -517,31 +594,82 @@ def note_problems(tree: Path) -> list[str]:
     return []
 
 
+def stale_t2(candidate: dict[str, str], unrecorded: list[dict]) -> tuple[str, list[dict]]:
+    """(the next step, as a line of the refusal, or ""; the entries of `unrecorded` it covers) when published T2
+    figures of a module drop because its candidate `t2` is back to `not measured`: data/public-figures.json counts T2
+    only for a byte-identical whole-module build of the current accepted ledger, so every harvest that changes the
+    ledger expires it until tools/lbpbuild.py runs again. That drop is refused like any other and is never a
+    correction (a stale build is fixed, docs/COMPLETION.md), so the refusal does not offer those entries as figures to
+    record. A measured T2 whose numbers fall, or a `t2` that is gone, is not an expiry."""
+    name = "data/public-figures.json"
+    t2 = [u for u in unrecorded if u["file"] == name and ".t2." in u["figure"]]
+    try:
+        figs = load_figures(candidate[name]) if t2 else {}
+    except (KeyError, ValueError):
+        return "", []
+    stale = {m: f["t2"] for m, f in figs.items() if isinstance(f, dict) and isinstance(f.get("t2"), str)}
+    expired = [u for u in t2 if u["figure"].rsplit(".t2.", 1)[0] in stale]
+    if not expired:
+        return "", []
+    modules = sorted({u["figure"].rsplit(".t2.", 1)[0] for u in expired})
+    return ("\nT2 was published as measured and is not measured any more for "
+            + ", ".join(f"{m} (now: {stale[m]})" for m in modules) + ": the accepted ledger changed after the last "
+            "whole-module build. Run `python tools/lbpbuild.py` and sync again. If the rebuilt image is no longer "
+            "byte-identical, T2 stays unpublished and the sync stays refused until the build is identical again: a "
+            "stale or broken build is fixed, never recorded as a correction."), expired
+
+
 def never_lower(repo: Path, tree: Path) -> None:
-    """Run the guard for the built `tree` against the public repository's HEAD; raises Refused."""
-    published = published_texts(repo)
+    """Run the guard for the built `tree` against two baselines, the public repository's HEAD and its published branch
+    (remote_baseline(): checked, fetched, and HEAD at it or ahead of it, so a figure lowered in a local commit is not
+    taken as the published value), and refuse when either refuses; raises Refused. Against each
+    baseline the new corrections are the entries it does not have yet (an unpushed one is new against the published
+    branch and must match the drop from its values)."""
+    url, remote = remote_baseline(repo)
+    head = subprocess.run(["git", "rev-parse", "--verify", "--quiet", "HEAD"], cwd=repo, capture_output=True,
+                          text=True).stdout.strip()
+    baselines = [("HEAD", published_texts(repo))]
+    if head != remote:
+        baselines.append((f"{REMOTE}/{REMOTE_BRANCH}", published_texts(repo, remote)))
     candidate = {name: (tree / name).read_text(encoding="utf-8") for name in (*FIGURE_FILES, CORRECTIONS)
                  if (tree / name).is_file()}
     for name in FIGURE_FILES:
-        if published[name] is None:
+        if all(published[name] is None for _, published in baselines):
             print(f"  {name}: never published, no baseline")
-    problems, unrecorded, applied = check_figures(published, candidate)
+    problems, applied = [], []
+    advice: dict[tuple[str, str], dict] = {}
+    for label, published in baselines:
+        found, missing, applied = check_figures(published, candidate)
+        problems += [p if label == "HEAD" else f"against {label}: {p}" for p in found
+                     if label == "HEAD" or p not in problems]
+        for u in missing:       # the published branch's entry wins: a correction records what readers saw
+            k = (u["file"], u["figure"])
+            if k in advice and advice[k] != u:
+                problems.append(f"{k[0]} {k[1]}: the public checkout's HEAD holds {advice[k]['old']!r}, not the "
+                                f"published {u['old']!r}: reset it to {REMOTE}/{REMOTE_BRANCH} (a local commit lowered "
+                                "it) before recording a correction")
+            advice[k] = u
+    unrecorded = list(advice.values())
     problems += note_problems(tree)
     if problems:
         msg = "a published figure would go down (never lower a published figure):\n  " + "\n  ".join(problems)
         if unrecorded:
-            msg += ("\nCheck the inputs (the campaign ledger, the accepted ledger, the whole-module build reports) and "
-                    "the sources first. Only if the lower figures correct a measurement error: the maintainer approves "
-                    f"the correction and it is committed here as a new entry of {CORRECTIONS} (docs/COMPLETION.md, "
-                    "\"Corrections\") with pr, reason, approved_by, approved_on and exactly these figures:\n"
-                    + json.dumps(unrecorded, indent=1))
+            rebuild, expired = stale_t2(candidate, unrecorded)
+            msg += rebuild
+            rest = [u for u in unrecorded if u not in expired]
+            if rest:
+                msg += ("\nCheck the inputs (the campaign ledger, the accepted ledger, the whole-module build reports) "
+                        "and the sources first. Only if the lower figures "
+                        + ("(not the expired T2 figures above, which are never recorded) " if expired else "")
+                        + "correct a measurement error: the maintainer approves the correction and it is committed "
+                        f"here as a new entry of {CORRECTIONS} (docs/COMPLETION.md, \"Corrections\") with pr, reason, "
+                        "approved_by, approved_on and exactly these figures:\n" + json.dumps(rest, indent=1))
         raise Refused(msg)
-    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo, capture_output=True, text=True)
-    for e in applied:
+    for e in applied:       # the last baseline's: the published branch's when HEAD is not at it
         print(f"recorded correction of #{e['pr']} (approved {e['approved_on']} by {e['approved_by']}): "
               + "; ".join(f"{f['file']} {f['figure']} {f['old']!r} to {f['new']!r}" for f in e["figures"]))
     print(f"never-lower guard: no figure of {', '.join(FIGURE_FILES)} is lower than the published one "
-          f"({head.stdout.strip() or 'no HEAD'})"
+          f"(HEAD {head[:12] or 'none'}, {REMOTE}/{REMOTE_BRANCH} {remote[:12]} of {url})"
           + (f" except the {sum(len(e['figures']) for e in applied)} recorded in {CORRECTIONS}" if applied else ""))
 
 

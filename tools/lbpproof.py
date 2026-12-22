@@ -632,19 +632,32 @@ def kit_home(kit: str) -> str:
     return {"gcc_home": M.gcc_home, "gcc4_home": M.gcc4_home}[kit]()
 
 
+# Hashes every file of each group. An entry (or a base directory) that is certainly not there is recorded as absent (M, X):
+# the lock holds such absences. Anything else that cannot be listed or read stops the script with its name (exit 98),
+# because a file left out here would look the same in every reading. It exports nothing: the environment is recorded
+# after it.
 HASH_SCRIPT = r"""
 set -u
+T=$(mktemp -d /tmp/lbphash.XXXXXX) || { echo "cannot make a temporary directory" >&2; exit 98; }
+trap 'rm -rf "$T"' EXIT
+stop() { echo "cannot read $*" >&2; exit 98; }
+absent() {
+  if LC_ALL=C ls -d -- "$1" > "$T/ls" 2> "$T/err"; then return 1; fi
+  if grep -q "No such file or directory" "$T/err"; then return 0; fi
+  stop "$2 ($(cat "$T/err"))"
+}
 hashset() {
   g=$1; base=$2; shift 2
-  if [ ! -d "$base" ]; then echo "X $g"; return 0; fi
-  cd "$base" || { echo "X $g"; return 0; }
+  if absent "$base" "$base"; then echo "X $g"; return 0; fi
+  cd "$base" || stop "$base"
   for s in "$@"; do
-    if [ -e "$s" ] || [ -L "$s" ]; then
-      find "$s" \( -type f -o -type l \) -print0 | sort -z | xargs -0 -r sha256sum | sed "s|^|F $g |"
-      find "$s" -type l -printf "L $g %p %l\n"
-    else
-      echo "M $g $s"
-    fi
+    if absent "$s" "$base/$s"; then echo "M $g $s"; continue; fi
+    find "$s" \( -type f -o -type l \) -print0 > "$T/list" 2> "$T/err" || stop "$base/$s ($(cat "$T/err"))"
+    sort -z "$T/list" > "$T/sorted" || stop "$base/$s (sort)"
+    xargs -0 -r sha256sum < "$T/sorted" > "$T/sums" 2> "$T/err" || stop "$base/$s ($(cat "$T/err"))"
+    [ "$(tr -cd "\\0" < "$T/list" | wc -c)" = "$(wc -l < "$T/sums")" ] || stop "every file of $base/$s"
+    sed "s|^|F $g |" "$T/sums"
+    find "$s" -type l -printf "L $g %p %l\n" 2> "$T/err" || stop "$base/$s ($(cat "$T/err"))"
   done
 }
 """
@@ -675,17 +688,74 @@ def program_groups(profiles: dict) -> list[tuple[str, str, list[str]]]:
     return groups
 
 
+def is_there(p: Path) -> bool:
+    """Whether `p` exists; ProofError when that cannot be known (Path.exists and is_file answer False then)."""
+    try:
+        os.lstat(p)
+    except FileNotFoundError:
+        return False
+    except OSError as e:
+        raise ProofError("toolchain-read", f"cannot read {p}: {e.strerror}") from None
+    return True
+
+
+def host_files(base: Path) -> list[tuple[Path, str | None]]:
+    """(path, SHA-256) of every file below `base`, (path, None) of a link to a directory. A directory that cannot be
+    listed or a file that cannot be read is a ProofError with its name, never left out."""
+    out: list[tuple[Path, str | None]] = []
+
+    def fail(e: OSError) -> None:
+        raise ProofError("toolchain-read", f"cannot read {e.filename}: {e.strerror}")
+
+    for d, dirs, files in os.walk(base, onerror=fail):
+        out += [(Path(d, n), None) for n in dirs if os.path.islink(os.path.join(d, n))]
+        for n in files:
+            try:
+                out.append((Path(d, n), file_sha256(Path(d, n))))
+            except OSError as e:
+                fail(OSError(e.errno, e.strerror, str(Path(d, n))))
+    return sorted(out, key=lambda x: x[0])
+
+
 def host_group(base: Path) -> dict:
     """A directory on the host hashed like a WSL group: every file below it, by relative path."""
-    rec = {"present": base.is_dir(), "files": {}, "links": {}, "missing": []}
+    rec = {"present": is_there(base), "files": {}, "links": {}, "missing": []}
     if rec["present"]:
-        for p in sorted(base.rglob("*")):
+        for p, sha in host_files(base):
             r = p.relative_to(base).as_posix()
             if p.is_symlink():
                 rec["links"][r] = os.readlink(p)
-            if p.is_file():
-                rec["files"][r] = file_sha256(p)
+            if sha is not None:
+                rec["files"][r] = sha
     return rec
+
+
+def wsl_groups(spec: list[tuple[str, str, list[str]]], workdir: Path) -> tuple[dict[str, dict], list[str]]:
+    """Every group of `spec` hashed in WSL, and the lines of the WSL environment."""
+    script = HASH_SCRIPT + "\n".join([f'hashset {name} "{base}" ' + " ".join(items) for name, base, items in spec]
+                                     + ['echo "E-BEGIN"', "env | sort", 'echo "E-END"'])
+    lines = run_wsl_script(script, workdir, "toolchain-hash").splitlines()
+    if lines[-1:] != ["E-END"] or "E-BEGIN" not in lines:
+        raise ProofError("toolchain-read", "the output of the toolchain hashing is not complete")
+    groups: dict[str, dict] = {name: {"present": True, "files": {}, "links": {}, "missing": []} for name, _b, _i in spec}
+    env_from = lines.index("E-BEGIN")
+    for line in lines[:env_from]:
+        kind, _, rest = line.partition(" ")
+        name, _, rest = rest.partition(" ")
+        rec = groups.get(name)
+        if rec is None or kind not in ("X", "M", "F", "L"):
+            raise ProofError("toolchain-read", f"unexpected line from the toolchain hashing: {line[:80]}")
+        if kind == "X":
+            rec["present"] = False
+        elif kind == "M":
+            rec["missing"].append(rest)
+        elif kind == "F":
+            h, _, p = rest.partition("  ")
+            rec["files"][p.removeprefix("./")] = h.lstrip("\\")
+        else:
+            p, _, target = rest.partition(" ")
+            rec["links"][p.removeprefix("./")] = target
+    return groups, lines[env_from + 1:-1]
 
 
 def live_toolchain(root: Path = ROOT, names=None, workdir: Path | None = None) -> dict:
@@ -694,36 +764,7 @@ def live_toolchain(root: Path = ROOT, names=None, workdir: Path | None = None) -
     names = sorted(used_profiles(root) if names is None else names)
     profiles = live_profiles(names)
     groups_spec = program_groups(profiles)
-    script = HASH_SCRIPT + "\n".join([f'hashset {g} "{base}" ' + " ".join(items) for g, base, items in groups_spec]
-                                     + ['echo "E-BEGIN"', "env | sort", 'echo "E-END"'])
-    out = run_wsl_script(script, workdir or root / "build" / "proof", "toolchain-hash")
-    groups: dict[str, dict] = {g: {"present": True, "files": {}, "links": {}, "missing": []} for g, _b, _i in groups_spec}
-    env_lines: list[str] = []
-    in_env = False
-    for line in out.splitlines():
-        if line == "E-BEGIN":
-            in_env = True
-            continue
-        if line == "E-END":
-            in_env = False
-            continue
-        if in_env:
-            env_lines.append(line)
-            continue
-        kind, _, rest = line.partition(" ")
-        g, _, rest = rest.partition(" ")
-        if g not in groups:
-            continue
-        if kind == "X":
-            groups[g]["present"] = False
-        elif kind == "M":
-            groups[g]["missing"].append(rest)
-        elif kind == "F":
-            h, _, p = rest.partition("  ")
-            groups[g]["files"][p.removeprefix("./")] = h.lstrip("\\")
-        elif kind == "L":
-            p, _, target = rest.partition(" ")
-            groups[g]["links"][p.removeprefix("./")] = target
+    groups, env_lines = wsl_groups(groups_spec, workdir or root / "build" / "proof")
     if any(p["compiler"] == "snc" for p in profiles.values()):
         groups["snc"] = host_group(M.snc_exe().parent)
     env = {}
@@ -752,11 +793,11 @@ def live_toolchain(root: Path = ROOT, names=None, workdir: Path | None = None) -
     for name, p in profiles.items():
         if p.get("B") and not any(f.startswith(p["B"]) for f in groups[f"{p['kit']}:{p['B'].split('/')[0]}"]["files"]):
             raise ProofError("toolchain-drift", f"profile {name}: its -B directory is missing")
-    include = {rel(p, root): file_sha256(p) for p in sorted((root / "include").rglob("*")) if p.is_file()}
+    include = {rel(p, root): sha for p, sha in host_files(root / "include") if sha is not None}
     code = {}
     for name in COMPARISON_CODE:
         p = root / name
-        code[name] = file_sha256(p) if p.exists() else None
+        code[name] = file_sha256(p) if is_there(p) else None
     return {"programs": groups, "environment": env, "host_environment": host_env, "profiles": profiles,
             "primary": M.PRIMARY_PROFILE, "include": include, "comparison_code": code}
 
@@ -801,11 +842,52 @@ def describe_toolchain_diff(old: dict, new: dict) -> list[str]:
             continue
         fa, fb = a.get("files") or {}, b.get("files") or {}
         changed = sorted(f for f in set(fa) | set(fb) if fa.get(f) != fb.get(f))
+        changed = [f if f in fa and f in fb else f"{f} (gone)" if f in fa else f"{f} (new)" for f in changed]
         what = ", ".join(changed[:6]) + (f" and {len(changed) - 6} more" if len(changed) > 6 else "")
         if a.get("present") != b.get("present"):
             what = "present" if b.get("present") else "absent"
         out.append(f"{g}: {what or 'links/layout'}")
     return out
+
+
+TOOLCHAIN_READINGS = 3
+
+
+def read_toolchain(root: Path, names, locked: dict) -> tuple[dict, list[dict]]:
+    """(live_toolchain, every reading made when one of them was wrong, else []). A read over /mnt/c can go wrong under
+    load, and one wrong hash must neither refuse a promotion nor enter the lock. This decides only which reading to
+    believe: one that is the locked core, or one that is the same as the reading before it. It accepts no toolchain: a
+    believed reading that is not the locked core is a real difference, which verify_toolchain refuses and which only a
+    migration may adopt, after re-proving. At most TOOLCHAIN_READINGS are made; if no two in a row agree, it refuses.
+    Each reading is listed by its number with its digest, or the error that ended it, and with the components in which
+    it differs from the believed one."""
+    readings: list[dict] = []
+    cores: list[dict | None] = []
+    for n in range(1, TOOLCHAIN_READINGS + 1):
+        try:
+            now = live_toolchain(root, names)
+        except ProofError as e:
+            if n == TOOLCHAIN_READINGS:
+                raise
+            print(f"toolchain: reading {n} failed ({e}); reading it again", file=sys.stderr)
+            readings.append({"reading": n, "error": e.code})
+            cores.append(None)
+            continue
+        readings.append({"reading": n, "toolchain": digest(now)})
+        cores.append(now)
+        agrees = n > 1 and readings[-2].get("toolchain") == digest(now)
+        if not agrees and digest(now) != digest(locked):
+            continue
+        wrong = False
+        for r, core in zip(readings, cores):
+            if core is not None and digest(core) != digest(now):
+                r["components"] = describe_toolchain_diff(now, core)
+                print(f"toolchain: reading {r['reading']} was wrong: {'; '.join(r['components'])}", file=sys.stderr)
+            wrong = wrong or r.get("toolchain") != digest(now)
+        return now, readings if wrong else []
+    seen = [c for c in cores if c is not None]
+    raise ProofError("toolchain-drift", "no two readings of the toolchain agree: "
+                     + "; ".join(describe_toolchain_diff(seen[0], seen[-1]) if len(seen) > 1 else ["readings failed"]))
 
 
 def verify_toolchain(manifest: dict, live: dict | None = None) -> dict:
@@ -1323,7 +1405,7 @@ def full_check(root: Path = ROOT, base: str | None = None, staged: bool = False,
         if quick:
             warnings.append("toolchain not hashed (--quick)")
         else:
-            verify_toolchain(tool, live_toolchain(root, locked_profile_names(tool)))
+            verify_toolchain(tool, read_toolchain(root, locked_profile_names(tool), tool["core"])[0])
     except ProofError as e:
         return [str(e)], warnings
     try:

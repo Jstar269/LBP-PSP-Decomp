@@ -212,7 +212,8 @@ in `wip/` are not built by `--all` and are not verified; they are leads for the 
 
 To see whether a near miss already computes what retail computes, run `python tools/lbpmatch.py <file>` and then
 `python tools/lbpcheck.py <file>`, and put its verdict in the trailing comments. `SAME_RESULTS` ("behaves like the
-original on N states") is a lead, not a match: only EXACT counts (docs/GUIDE.md, "Behavioural check of a near miss").
+original on N states") is a lead, not a match, and `SAME_TO_CALL` a weaker one (the same up to a call): only EXACT
+counts (docs/GUIDE.md, "Behavioural check of a near miss").
 
 ## Compiler notes
 
