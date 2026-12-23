@@ -9,6 +9,8 @@ Copies every file git tracks (`git ls-files`) into --out, byte for byte, except 
   * sources (src/, wip/) whose origin class is in EXCLUDED_CLASSES (tools/lbporigin.py, computed fresh: Sony SDK
     libraries, Sony crt0, Sony system modules, cross-project copies of hst-decomp Sony SDK functions, code not
     attributed yet). Matched newlib, zlib, libgcc and GNU libstdc++ sources are open-source and stay;
+  * headers (include/) that only sources left out for one of these reasons include, directly or through other
+    headers: they describe that code only. A header with one published user stays, and so does an unused one;
   * DISC_DERIVED files: tables made from the retail executable (the system module's function boundary list, the
     compiler sample, the target and toolchain manifests with retail digests and machine paths, the accepted ledger,
     which also names excluded sources). A user regenerates them from their own disc (tools/lbpfuncs.py). The symbol
@@ -65,6 +67,7 @@ import argparse
 import bisect
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -130,6 +133,8 @@ AUDIT_SELF = ("tools/lbppublish.py", "tools/test_lbppublish.py")   # they hold t
 KEY_TEXT = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY|(?i:\b(?:api[_-]?key|secret|token|password)\s*[:=]\s*\S{8,})|"
                       r"\b[0-9a-fA-F]{32}\b(?![0-9a-fA-F])")
 DIGEST_CONTEXT = re.compile(r"(?i)sha-?256|sha-?1|md5|digest|hash|nid|0x[0-9a-f]{8}")
+INCLUDE = re.compile(r'#\s*include\s*["<]([^">\n]+)[">]')   # matches inside a comment too
+HELD_HEADER = "header that only held-back sources include"
 GHIDRA_TEXT = re.compile(r"typedef unsigned char undefined;|WARNING: |undefined4\b")
 DISASM_LINE = re.compile(r"^\s*(?:[0-9a-f]{8}\s+){1,2}(?:addiu|lui|lw|sw|jal|jr|ins|ext|beqz|bnez|move)\b", re.M)
 
@@ -171,7 +176,42 @@ def plan(tracked: list[str], ignored: set[str], classes: dict[str, str], with_sy
             excluded["missing in the work tree"].append(path)
         else:
             keep.append(path)
+    held = held_headers(keep, [p for paths in excluded.values() for p in paths], root)
+    if held:
+        excluded[HELD_HEADER] = [p for p in keep if p in held]
+        keep = [p for p in keep if p not in held]
     return keep, excluded
+
+
+def held_headers(keep: list[str], left_out: list[str], root: Path) -> set[str]:
+    """The kept headers of include/ that sources left out of the public tree include, directly or through other
+    headers, and nothing published does. A header no source includes at all is not one of them."""
+    headers = {p for p in keep if p.startswith("include/") and p.endswith(".h")}
+
+    def included(path: str) -> set[str]:
+        """The headers `path` names: beside it first, then under include/, as the compiler looks."""
+        if not path.endswith((*lbporigin.SOURCE_SUFFIXES, ".h")) or (root / path).is_symlink() \
+                or not (root / path).is_file():
+            return set()
+        found = set()
+        for name in INCLUDE.findall((root / path).read_text(encoding="utf-8", errors="replace")):
+            places = [posixpath.normpath(posixpath.join(base, name)) for base in (posixpath.dirname(path), "include")]
+            found.update([p for p in places if p in headers][:1])
+        return found
+
+    uses = {h: included(h) for h in headers}
+
+    def reach(paths) -> set[str]:
+        seen: set[str] = set()
+        todo = {h for p in paths for h in included(p)}
+        while todo:
+            seen |= todo
+            todo = {h for p in todo for h in uses[p]} - seen
+        return seen
+
+    held = reach(p for p in left_out if p.endswith(lbporigin.SOURCE_SUFFIXES))
+    others = headers - held
+    return held - reach([*others, *(p for p in keep if p not in headers)])
 
 
 def functions(root: Path, module: str) -> dict[int, int]:

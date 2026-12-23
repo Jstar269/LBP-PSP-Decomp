@@ -152,6 +152,53 @@ class PublishTests(unittest.TestCase):
             keep2, _ = P.plan(tracked, set(), classes, root=root)   # the policy default publishes the symbol map
             self.assertIn("symbols/EBOOT.BIN.txt", keep2)
 
+    def held(self, files: dict[str, str], classes: dict[str, str], ignored: set[str] = frozenset(),
+             gone: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
+        """(held-back headers, kept headers) of a tree with these files, without `include/lbp/` and `.h`."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            keep, excluded = P.plan([*files, *gone], set(ignored), classes, root=root)
+        def short(paths: list[str]) -> list[str]:
+            return [p.removeprefix("include/lbp/").removesuffix(".h") for p in paths if p.endswith(".h")]
+        return short(excluded.get(P.HELD_HEADER, [])), short(keep)
+
+    def test_a_header_only_held_back_sources_include_is_held_back(self) -> None:
+        held, kept = self.held({
+            "src/eboot/g.c": '#include "lbp/shared.h"\n', "src/eboot/s.c": '#include "lbp/shared.h"\n  # include "lbp/sdk.h"\n',
+            "wip/x.c": '#include "lbp/unclassed.h"\n', "wip/near.c": '#include "lbp/near.h"\n',
+            "src/eboot/forced.c": '#include "lbp/forced.h"\n',
+            "include/lbp/shared.h": "", "include/lbp/sdk.h": '#include "lbp/sdk_inner.h"\n#include "lbp/base.h"\n',
+            "include/lbp/sdk_inner.h": '#include "sdk_deep.h"\n', "include/lbp/sdk_deep.h": "",
+            "include/lbp/base.h": "", "include/lbp/unused.h": '#include "lbp/base.h"\n', "include/lbp/near.h": "",
+            "include/lbp/unclassed.h": "", "include/lbp/forced.h": "",
+            "docs/GUIDE.md": '#include "lbp/sdk.h"\n'},        # only code counts as a user
+            {"src/eboot/g.c": "game", "src/eboot/s.c": "sony-sdk", "wip/near.c": "game", "src/eboot/forced.c": "game"},
+            {"src/eboot/forced.c"}, ("src/eboot/gone.c",))      # a tracked file missing in the work tree is no error
+        self.assertEqual(held, ["sdk", "sdk_inner", "sdk_deep", "unclassed", "forced"])
+        self.assertEqual(kept, ["shared", "base", "unused", "near"])
+
+    def test_every_spelling_of_a_published_include_keeps_the_header(self) -> None:
+        for source, line in (("g.cpp", '#include "lbp/a.h"'), ("g.c", "#include <lbp/a.h>"), ("g.c", "\t#\tinclude \"lbp/a.h\""),
+                             ("g.c", '/* why */ #include "lbp/a.h"'), ("g.c", '\ufeff#include "lbp/a.h"'),
+                             ("g.c", '#include "../../include/lbp/a.h"'), ("g.c", '#include "lbp/../lbp/a.h"')):
+            with self.subTest(source=source, line=line):
+                held, kept = self.held({f"src/eboot/{source}": line + "\n", "src/eboot/s.c": '#include "lbp/a.h"\n',
+                                        "include/lbp/a.h": ""},
+                                       {f"src/eboot/{source}": "game", "src/eboot/s.c": "sony-sdk"})
+                self.assertEqual((held, kept), ([], ["a"]))
+
+    def test_headers_that_include_each_other_or_share_a_name(self) -> None:
+        files = {"src/eboot/s.cpp": '#include "lbp/a.h"\n', "include/lbp/a.h": '#include "b.h"\n',
+                 "include/lbp/b.h": '#include "lbp/a.h"\n', "include/b.h": ""}
+        held, kept = self.held(files, {"src/eboot/s.cpp": "sony-sdk"})
+        self.assertEqual((held, kept), (["a", "b"], ["include/b"]))       # the one beside the includer is meant
+        held, _kept = self.held({**files, "src/eboot/g.c": '#include "lbp/b.h"\n'},
+                                {"src/eboot/s.cpp": "sony-sdk", "src/eboot/g.c": "game"})
+        self.assertEqual(held, [])
+
     def test_public_figures_leave_sony_code_out_of_the_denominator(self) -> None:
         inv = {"EBOOT.BIN": {0x1100: 0x1200, 0x1200: 0x1300, 0x6000: 0x6040, 0x6100: 0x6140, 0x7000: 0x7020}}
         proofs = [{"module": "EBOOT.BIN", "start": "0x00001100", "end": "0x00001200", "source": "src/g.c",

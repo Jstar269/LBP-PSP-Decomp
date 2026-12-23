@@ -3536,7 +3536,7 @@ EBOOT.BIN 088e441c 96 96 src/eboot/FUN_088e441c.cpp FUN_088e441c
 EBOOT.BIN 088e447c 128 128 src/eboot/FUN_088e447c.c FUN_088e447c
 EBOOT.BIN 088e44fc 16 16 src/eboot/dtor_vptr_088e44fc.c FUN_088e44fc
 EBOOT.BIN 088e450c 16 16 src/eboot/dtor_vptr_delete_088e450c.c FUN_088e450c
-EBOOT.BIN 088e451c 264 0 - -
+EBOOT.BIN 088e451c 264 264 src/eboot/refresh_selection_088e451c.cpp FUN_088e451c
 EBOOT.BIN 088e4624 728 0 - -
 EBOOT.BIN 088e48fc 492 0 - -
 EBOOT.BIN 088e4ae8 76 76 src/eboot/FUN_088e4ae8.c FUN_088e4ae8
@@ -9339,7 +9339,7 @@ EBOOT.BIN 08a44850 12 12 src/eboot/FUN_08a44850.c FUN_08a44850
 EBOOT.BIN 08a4485c 388 388 src/eboot/vector_insert_aux_08a4485c.cpp _ZN9PodVectorIjE10insert_auxEPjRKj
 EBOOT.BIN 08a449e0 92 92 src/eboot/FUN_08a449e0.c FUN_08a449e0
 EBOOT.BIN 08a44a3c 188 0 - -
-EBOOT.BIN 08a44af8 140 0 - -
+EBOOT.BIN 08a44af8 140 140 src/eboot/unique_pointers_08a44af8.cpp FUN_08a44af8
 EBOOT.BIN 08a44b84 448 0 - -
 EBOOT.BIN 08a44d44 388 388 src/eboot/vector_insert_aux_08a44d44.cpp _ZN9PodVectorIjE10insert_auxEPjRKj
 EBOOT.BIN 08a44ec8 100 0 - -
