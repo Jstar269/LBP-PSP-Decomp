@@ -190,6 +190,34 @@ class ExitTest(unittest.TestCase):
         self.assertEqual(rep.verdict, "NOT_CHECKED")
         self.assertIn("division by zero", rep.text)
 
+    def test_a_division_by_zero_on_one_side_only_is_a_difference(self):
+        divides = code(div("a0", "a1"), jr("ra"), addiu("v0", "zero", 1))
+        guarded = code(NOP, jr("ra"), addiu("v0", "zero", 1))
+        for name, original, candidate in (("candidate", guarded, divides), ("original", divides, guarded)):
+            with self.subTest(name):
+                rep = check(original, candidate, states=[self.state(a0=7, a1=2), self.state(a0=7, a1=0)])
+                self.assertEqual((rep.verdict, rep.same, rep.different), ("DIFFERENT", 1, 1))
+                self.assertIn(f"only the {name} divides by zero", rep.text)
+        rep = check(divides, divides, states=[self.state(a0=7, a1=2), self.state(a0=7, a1=0)])
+        self.assertEqual((rep.verdict, rep.same, sum(rep.not_checked.values())), ("SAME_RESULTS", 1, 1))
+        # the original divides by zero and the candidate cannot be judged: still not checked, not a difference
+        rep = check(divides, code(VFPU_VADD, jr("ra"), NOP), states=[self.state(a0=7, a1=0)])
+        self.assertEqual(rep.verdict, "NOT_CHECKED")
+
+    def test_a_float_result_that_differs_is_named_when_it_is_not_compared(self):
+        def returns_float(bits: int) -> bytes:
+            return code(lui("t0", bits >> 16), mtc1("t0", 0), jr("ra"), addiu("v0", "zero", 0))
+        one, two = returns_float(0x3F800000), returns_float(0x40000000)
+        for returns in ("int", "int64"):
+            rep = check(one, two, returns=returns, states=states(5)) if returns == "int" else \
+                check(code(addiu("v1", "zero", 0)) + one, code(addiu("v1", "zero", 0)) + two, returns=returns, states=states(5))
+            self.assertEqual((rep.verdict, rep.float_differs), ("SAME_RESULTS", 5))
+            self.assertIn(f"$f0 differs on 5 of the same states and was NOT compared (--returns {returns})", rep.text)
+            self.assertEqual(rep.as_json()["float_result_differs"], 5)
+        self.assertEqual(check(one, two, returns="float", states=states(5)).verdict, "DIFFERENT")
+        self.assertNotIn("$f0", check(one, one, states=states(5)).text)             # nothing to say when it is the same
+        self.assertNotIn("$f0", check(one, two, returns="void", states=states(5)).text)    # asked not to look at a result
+
     def test_candidate_fault_where_the_original_finished_is_a_difference(self):
         rep = check(code(jr("ra"), NOP), code(lw("v0", "zero", 0), jr("ra"), NOP), states=[self.state()])
         self.assertEqual(rep.verdict, "DIFFERENT")
@@ -284,6 +312,126 @@ class CapturedStateTest(unittest.TestCase):
         rep = check(ORIGINAL, WRONG_IMMEDIATE, states=sts)
         self.assertEqual(rep.verdict, "DIFFERENT")
         self.assertEqual(rep.first_difference["difference"], "v0: original 0x0000001c, candidate 0x0000001d")
+
+    @staticmethod
+    def snapshot(entry=BASE, gpr=None, blocks=(), version=3, size=1000, condition=0) -> bytes:
+        record = bytearray(1000)
+        for name, v in (gpr or {}).items():
+            struct.pack_into("<I", record, 4 * R[name], v)
+        struct.pack_into("<II", record, 128, 0x11, 0x22)                   # hi, lo
+        struct.pack_into("<I", record, 140 + 4 * 12, 0x3F800000)            # f12
+        struct.pack_into("<II", record, 268, 0, condition)                  # fcr31, the FP condition
+        out = b"NKSNAP01" + struct.pack("<II", version, size) + bytes(record) + struct.pack("<II", entry, len(blocks))
+        return out + b"".join(struct.pack("<II", a, len(d)) + d for a, d in blocks)
+
+    def read(self, data: bytes):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "call.nksnap").write_bytes(data)
+            return C.captured_states(Path(tmp))
+
+    def test_a_snapshot_is_a_starting_state(self):
+        st, = self.read(self.snapshot(gpr={"a0": 3, "a1": 4, "a2": 0x0A000010, "sp": 0x0A10C000, "ra": 0x1234}, condition=1,
+                                      blocks=[(BASE, ORIGINAL)]))
+        self.assertEqual((st.entry, st.sp, st.cpu.gpr[4], st.cpu.gpr[31]), (BASE, 0x0A10C000, 3, I.RETURN_SENTINEL))
+        self.assertEqual((st.cpu.hi, st.cpu.lo, st.cpu.fpr[12], st.cpu.fcr31), (0x11, 0x22, 0x3F800000, I.FCC0))
+        rep = check(ORIGINAL, WRONG_IMMEDIATE, states=[st])
+        self.assertEqual(rep.first_difference["difference"], "v0: original 0x0000001c, candidate 0x0000001d")
+
+    def test_a_damaged_or_newer_snapshot_is_refused(self):
+        good = self.snapshot(blocks=[(0x0A000000, bytes(8))])
+        for name, data, why in (("cut short", good[:-1], "cut short"), ("one byte more", good + b"x", "1 bytes after"),
+                                ("newer record", self.snapshot(version=4), "is version 4"),
+                                ("another size", self.snapshot(size=996), "with 996 bytes"),
+                                ("overlapping blocks", self.snapshot(blocks=[(BASE + 4, bytes(8)), (BASE, bytes(8))]),
+                                 "overlap"),
+                                ("no snapshot", b"x" * 2000, "not an nksnap")):
+            with self.subTest(name), self.assertRaisesRegex(C.NotChecked, why):
+                self.read(data)
+
+    def in_game(self, original: bytes, candidate: bytes, blocks, segment=b"", **registers) -> C.Report:
+        """The verdict on one snapshot whose blocks also hold the function's code, over a module file of `segment`."""
+        code_page = original.ljust(0x100, b"\0")
+        st, = self.read(self.snapshot(gpr={"sp": 0x09000000, **registers}, blocks=[(BASE, code_page), *blocks]))
+        fn = C.Function("f", BASE, original, candidate, [(BASE, original.ljust(0x1C0, b"\0") + segment)])
+        return C.check(fn, [st], C.run_builtin)
+
+    def test_a_global_has_the_value_it_had_in_the_game(self):
+        original = loads(DATA)
+        same = code(jr("ra"), addiu("v0", "zero", 9))
+        block = (DATA & ~0xFF, bytes(DATA & 0xFF) + code(9) + bytes(0x3C))
+        rep = self.in_game(original, same.ljust(len(original), b"\0"), [block], code(5))
+        self.assertEqual(rep.verdict, "SAME_RESULTS", rep.text)
+        rep = self.in_game(original, code(jr("ra"), addiu("v0", "zero", 5)).ljust(len(original), b"\0"), [block], code(5))
+        self.assertIn("original 0x00000009, candidate 0x00000005", rep.text)
+
+    def test_memory_a_snapshot_leaves_out_was_zero(self):
+        # the module's file has 7 there; in the game the whole page was 0, so the snapshot has no block for it
+        original = loads(DATA)
+        for value, verdict in ((7, "DIFFERENT"), (0, "SAME_RESULTS")):
+            with self.subTest(value=value):
+                constant = code(jr("ra"), addiu("v0", "zero", value)).ljust(len(original), b"\0")
+                rep = self.in_game(original, constant, [], code(7))
+                self.assertEqual(rep.verdict, verdict, rep.text)
+
+    def test_a_snapshot_without_the_functions_code_is_not_used(self):
+        st, = self.read(self.snapshot(gpr={"sp": 0x09000000}))
+        rep = check(ORIGINAL, ORIGINAL, states=[st])
+        self.assertEqual(rep.verdict, "NOT_CHECKED")
+        self.assertIn("does not hold the function's own code", rep.text)
+
+    def test_a_store_far_below_the_stack_pointer_is_not_the_functions_frame(self):
+        # in a real run another object can lie there; only the stack either side really used is left out
+        nothing = code(jr("ra"), addiu("v0", "zero", 1), NOP)
+        stray = code(sw("a0", "sp", -0x7000), jr("ra"), addiu("v0", "zero", 1))
+        rep = self.in_game(nothing, stray, [], a0=5)
+        self.assertEqual(rep.verdict, "DIFFERENT", rep.text)
+        self.assertIn("only the candidate wrote it", rep.text)
+        # nor does a deeper frame on the other side hide it
+        deep = code(addiu("sp", "sp", -128), NOP, jr("ra"), addiu("sp", "sp", 128))
+        stray = code(sw("a0", "sp", -0x40), NOP, jr("ra"), NOP)
+        for original, candidate, who in ((deep, stray, "candidate"), (stray, deep, "original")):
+            rep = self.in_game(original, candidate, [], a0=5)
+            self.assertIn(f"only the {who} wrote it", rep.text)
+        framed = code(addiu("sp", "sp", -16), sw("a0", "sp", 4), jr("ra"), addiu("sp", "sp", 16))
+        other = code(addiu("sp", "sp", -16), sw("a0", "sp", 8), jr("ra"), addiu("sp", "sp", 16))
+        self.assertEqual(self.in_game(framed, other, [], a0=5, v0=0).verdict, "SAME_RESULTS")
+
+    def test_a_store_over_replaced_data_is_compared_with_what_the_game_had(self):
+        # the game has 9 there and the candidate's own data 7: a candidate that stores 7 changes the game's memory
+        original = code(NOP, NOP, jr("ra"), NOP)
+        store = code(lui("t0", HIGH), addiu("t1", "zero", 7), jr("ra"), sw("t1", "t0", DATA & 0xFFFF))
+        for state, segment in ((states(1)[0], 9), (None, 0)):           # from the module's file, and from a snapshot
+            with self.subTest(segment=segment):
+                fn = C.Function("f", BASE, original, store, [(BASE, original.ljust(0x1C0, b"\0") + code(segment))],
+                                [(DATA, code(7))])
+                if state is None:
+                    state, = self.read(self.snapshot(gpr={"sp": 0x09000000, "v0": 1}, blocks=[
+                        (BASE, original.ljust(0x100, b"\0")), (DATA & ~0xFF, bytes(DATA & 0xFF) + code(9) + bytes(0x3C))]))
+                rep = C.check(fn, [state], C.run_builtin, returns="void")
+                self.assertEqual(rep.verdict, "DIFFERENT", rep.text)
+                self.assertIn("original 0x09, candidate 0x07 (only the candidate wrote it)", rep.text)
+
+    def test_placed_data_must_agree_with_the_game_not_with_the_file(self):
+        # the candidate's data equals the module's file, but the game had changed it: a load of it decides nothing
+        original = loads(DATA)
+        moved = loads(DATA, 1)
+        st, = self.read(self.snapshot(gpr={"sp": 0x09000000}, blocks=[
+            (BASE, original.ljust(0x100, b"\0")), (DATA & ~0xFF, bytes(DATA & 0xFF) + code(9) + bytes(0x3C))]))
+        fn = C.Function("f", BASE, original, moved, [(BASE, original.ljust(0x1C0, b"\0") + code(5))], [(DATA, code(5))])
+        self.assertEqual(C.check(fn, [st], C.run_builtin).verdict, "NOT_CHECKED")
+
+    def test_both_interpreters_report_how_deep_the_stack_went(self):
+        body = code(addiu("sp", "sp", -32), jr("ra"), addiu("sp", "sp", 32))
+        st = states(1)[0]
+        sp = st.cpu.gpr[29]
+        fn = C.Function("f", BASE, body, body)
+        self.assertEqual(C.run_builtin(fn, st, False, 100).low_sp, sp - 32)
+        words = struct.unpack("<3I", body)
+        trace = [f"{n} pc=0x{BASE + 4 * n:08x} op=0x{w:08x}" + extra for n, (w, extra) in enumerate(zip(
+            words, (f" r29=0x{sp - 32:08x}", "", f" r29=0x{sp:08x}")))]
+        mem, end = C.side_memory(fn, st, False)
+        out = C.Nakagawa.outcome(BASE, end, st.cpu, mem, trace, "returned", I.RETURN_SENTINEL, 0)
+        self.assertEqual((out.kind, out.low_sp), ("return", sp - 32))
 
     def test_other_formats_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -402,6 +550,16 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual((data[0]["states"], data[0]["same"], data[0]["different"]), (2, 0, 1))
         self.assertEqual(sum(data[0]["not_checked"].values()), 1)
         self.assertEqual(data[0]["first_difference"]["state"], "captured states.json[0]")
+
+    def test_a_snapshot_is_used_for_its_own_function_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, entry in (("mine", BASE), ("other", BASE + 0x100)):
+                (Path(tmp) / f"{name}.nksnap").write_bytes(CapturedStateTest.snapshot(
+                    entry, {"a0": 3, "a1": 4, "a2": 0x0A000010, "sp": C.ENTRY_SP},
+                    [(BASE, ORIGINAL)]))
+            _, text, data = self.run_cli(ORIGINAL, WRONG_IMMEDIATE, "--states", "0", "--captured", tmp)
+        self.assertEqual((data[0]["states"], data[0]["different"]), (1, 1), text)
+        self.assertEqual(data[0]["first_difference"]["state"], "captured mine.nksnap")
 
     def test_nakagawa_not_configured(self):
         env_backup = os.environ.pop(C.RUN_ELF_ENV, None)
@@ -882,6 +1040,18 @@ class LayoutTest(unittest.TestCase):
                 self.assertTrue(rep.first_difference["difference"].startswith("v0: "), rep.line())
 
 
+class NakagawaTraceTest(unittest.TestCase):
+    def test_a_division_by_zero_ends_the_run_in_a_trace_too(self):
+        # run_elf does not stop there: a trace that goes on (synthetic, in its line format) is cut at the division
+        mem, st = I.Memory(), I.CpuState()
+        st.gpr[R["a0"]] = 7
+        for divisor, kind in ((0, "unsupported"), (2, "return")):
+            st.gpr[R["a1"]] = divisor
+            lines = [f"0 pc=0x{BASE:08x} op=0x{div('a0', 'a1'):08x} hi=0x7 lo=0x3"]
+            out = C.Nakagawa.outcome(BASE, BASE + 12, st, mem, lines, "returned", 0, 0)
+            self.assertEqual((out.kind, C.divided_by_zero(out)), (kind, divisor == 0), out.detail)
+
+
 @unittest.skipUnless(RUN_ELF, "Nakagawa's run_elf is not available (set LBPCHECK_RUN_ELF or LBPCHECK_NAKAGAWA_SRC)")
 class NakagawaTest(unittest.TestCase):
     """Both interpreters run the same synthetic functions from the same states and must agree."""
@@ -921,6 +1091,20 @@ class NakagawaTest(unittest.TestCase):
                     self.assertEqual((a.state.hi, a.state.lo), (b.state.hi, b.state.lo))
                     self.assertEqual(a.state.fpr, b.state.fpr)
                     self.assertEqual(a.after, b.after)
+
+    def test_a_division_by_zero_on_one_side_only(self):
+        divides = code(div("a0", "a1"), jr("ra"), addiu("v0", "zero", 1))
+        guarded = code(NOP, jr("ra"), addiu("v0", "zero", 1))
+        def sts():
+            s = states(1)[0]
+            s.cpu.gpr[R["a0"]], s.cpu.gpr[R["a1"]] = 7, 0
+            return [s]
+        for name, original, candidate in (("candidate", guarded, divides), ("original", divides, guarded)):
+            with self.subTest(name):
+                rep = check(original, candidate, runner=self.nk, states=sts())
+                self.assertEqual(rep.verdict, "DIFFERENT", rep.line())
+                self.assertIn(f"only the {name} divides by zero", rep.text)
+        self.assertEqual(check(divides, divides, runner=self.nk, states=sts()).verdict, "NOT_CHECKED")
 
     def test_every_layout_case(self):
         LayoutTest.check_all(self, self.nk, 16)

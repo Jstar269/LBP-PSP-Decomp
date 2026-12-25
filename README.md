@@ -11,11 +11,15 @@
 
 **[Progress](#progress-at-a-glance) · [Guide](docs/GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Nakagawa Recomp](https://github.com/Jstar269/nakagawa-recomp) · [Hot Shots Tennis decomp](https://github.com/Jstar269/hst-decomp)**
 
-[![Code matched](https://bytematch.dev/Jstar269/lbp-psp-decomp.svg?label=code%20matched&measure=matched_code_percent)](https://bytematch.dev/Jstar269/lbp-psp-decomp)
-[![Functions matched](https://bytematch.dev/Jstar269/lbp-psp-decomp.svg?label=functions&measure=matched_functions)](https://bytematch.dev/Jstar269/lbp-psp-decomp)
-[![License: CC0-1.0](https://img.shields.io/badge/license-CC0--1.0-blue.svg)](#license)
+<!-- lbpfigures:begin readme-badges -->
+
+[![Code matched: 21.7%, functions matched: 43.3%](docs/progress-badge.svg)](docs/COMPLETION.md)
+[![CodeQL on main](https://github.com/Jstar269/lbp-psp-decomp/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/Jstar269/lbp-psp-decomp/actions/workflows/github-code-scanning/codeql?query=branch%3Amain)
 [![REUSE status](https://api.reuse.software/badge/github.com/Jstar269/lbp-psp-decomp)](https://api.reuse.software/info/github.com/Jstar269/lbp-psp-decomp)
-[![Platform: PSP (UCUS98744)](https://img.shields.io/badge/PSP-UCUS98744-555555.svg)](#lbp-psp-decomp)
+[![License: CC0-1.0 + GPL-3.0; third-party parts keep their own licences](docs/license-badge.svg)](#license)
+[![Platform: PSP, UCUS98744](docs/platform-badge.svg)](#lbp-psp-decomp)
+
+<!-- lbpfigures:end -->
 
 </div>
 
@@ -39,11 +43,11 @@ the work of [Nakagawa Recomp](https://github.com/Jstar269/nakagawa-recomp), whic
 
 | | Progress | What it counts |
 |---|---|---|
-| **Code matched** (T1) | **21.1%** | 806,112 of the 3,827,976 code bytes of the game's executable (`EBOOT.BIN`), Sony SDK code included, are in functions whose C or C++ source compiles, function by function, to the game's exact bytes. |
-| **Functions matched** (T1) | **42.8%** | 6,663 of the 15,584 functions of the executable. |
+| **Code matched** (T1) | **21.7%** | 831,088 of the 3,827,976 code bytes of the game's executable (`EBOOT.BIN`), Sony SDK code included, are in functions whose C or C++ source compiles, function by function, to the game's exact bytes. |
+| **Functions matched** (T1) | **43.3%** | 6,755 of the 15,584 functions of the executable. |
 | **Built from source** (T2) | not measured | No whole-module build of the current accepted proofs yet (`python tools/lbpbuild.py`). |
 
-Code and functions matched are the figures the trackers ([bytematch.dev](https://bytematch.dev/Jstar269/lbp-psp-decomp), [recomp.fyi](https://recomp.fyi)) show, and the ones to compare with other matching decompilations: objdiff's matched code and functions, exact matches only, over every function of the game's executable, including the Sony SDK code this repository does not publish ([how they compare](docs/COMPLETION.md#comparing-with-other-decompilations)). The project's strict finish line is in [`docs/COMPLETION.md`](docs/COMPLETION.md). Measured from the maintainer's private ledger of accepted proofs of 2026-12-22 by `tools/lbppublish.py`, which needs that ledger.
+Code and functions matched are the figures to compare with other matching decompilations: objdiff's matched code and functions, exact matches only, over every function of the game's executable, including the Sony SDK code this repository does not publish ([how they compare](docs/COMPLETION.md#comparing-with-other-decompilations)). The project's strict finish line is in [`docs/COMPLETION.md`](docs/COMPLETION.md). Measured from the maintainer's private ledger of accepted proofs of 2026-12-24 by `tools/lbppublish.py`, which needs that ledger.
 
 <!-- lbpfigures:end -->
 
@@ -89,20 +93,20 @@ output of the game to web tools such as decomp.me, pastebins or public issues.
 
 <!-- lbpfigures:begin readme-progress -->
 
-**6,663 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-12-22 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the whole executable, Sony SDK code included:
+**6,755 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-12-24 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the whole executable, Sony SDK code included:
 
 | Module | Matched / functions | Matched / code bytes | Share of bytes |
 |---|---|---|---|
-| `EBOOT.BIN` | 6,663 / 15,584 | 806,112 / 3,827,976 | 21.058 % |
+| `EBOOT.BIN` | 6,755 / 15,584 | 831,088 / 3,827,976 | 21.711 % |
 
-`EBOOT.BIN` public scope (the game's own code and the open-source libraries it links, which this repository publishes; Sony SDK code, Sony's startup code and the code not attributed yet are left out of the total, so this share is not comparable with other projects' figures): 6,663 / 11,694 functions, 806,112 / 2,860,880 code bytes (28.177 %).
+`EBOOT.BIN` public scope (the game's own code and the open-source libraries it links, which this repository publishes; Sony SDK code, Sony's startup code and the code not attributed yet are left out of the total, so this share is not comparable with other projects' figures): 6,755 / 11,756 functions, 831,088 / 2,880,032 code bytes (28.857 %).
 
 `EBOOT.BIN` built from source (T2): not measured (no whole-module build report: python tools/lbpbuild.py).
 
 <!-- lbpfigures:end -->
 
 Every source is re-verified with `python tools/lbpmatch.py` before it is published, and the figures count only the
-sources the promotion gate (`tools/lbppromote.py`) has accepted. Progress trackers (bytematch.dev, recomp.fyi, and the badges above) read
+sources the promotion gate (`tools/lbppromote.py`) has accepted. Progress trackers (bytematch.dev, recomp.fyi) can read
 [`docs/objdiff-report.json`](docs/objdiff-report.json), an objdiff report written in the same run as
 `data/public-figures.json` and from the same figures. Its units are the game's translation units, recovered from the
 program's static constructors ([`data/translation-units.json`](data/translation-units.json): the program keeps no file
@@ -155,8 +159,8 @@ GPL-2.0-or-later with the runtime exception; the sources `ORIGINS.json` classes 
 `std::map` and `std::list` members, written out or compiled inline, listed in `REUSE.toml`) and the GCC build kit in
 `toolchain/gcc4/` (patches to GCC and the scripts around them). Most of those listed members carried CC0-1.0 by
 mistake until 2026-12-22; the revisions published before that date stay as they are. Other third-party code keeps its
-own terms: newlib (the notices in each source; `third_party/newlib/`) and zlib 1.2.3 (zlib licence). CC0 covers only
-the project's own work, not the original game. Until 2026-11-23 the project's own work was offered under
+own terms: newlib (the notices in each source; `third_party/newlib/`), zlib 1.2.3 (zlib licence) and one `qsort` in
+the compiler kit (BSD-3-Clause). CC0 covers only the project's own work, not the original game. Until 2026-11-23 the project's own work was offered under
 GPL-3.0-or-later; the revisions published before that date remain available under that licence. `REUSE.toml` maps
 every file (`python tools/lbpreuse.py check`); [THIRD_PARTY.md](THIRD_PARTY.md) has the details.
 

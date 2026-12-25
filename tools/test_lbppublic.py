@@ -6,9 +6,11 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -34,6 +36,17 @@ ROWS = [(0x1000, 0x40, 0x40, "src/eboot/a_00001000.c", "do_a"), (0x1040, 0x40, 0
 C_1040 = (0x1040, 0x40, 0x40, "src/eboot/c_00001040.c", "FUN_00001040")      # 0x1040 once it is matched
 T2 = {"public_t2_bytes": 0x80, "public_t2_percent": 28.571, "public_t2_data_bytes": 8, "image_bytes": 0x10000,
       "image_identical": True, "image_t2_bytes": 0x88, "image_t2_percent": 0.208, "method": "synthetic"}
+
+
+def alive(pid: int) -> bool:
+    if os.name == "nt":         # os.kill(pid, 0) would end the process there
+        listed = subprocess.run(["tasklist", "/NH", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
+        return str(pid) in listed.split()
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
 
 
 def module_figures(rows=ROWS, t2=None, **over) -> dict:
@@ -380,11 +393,38 @@ class CorrectionTests(unittest.TestCase):
         self.assertTrue(any("named by the corrections of #7 and #8" in p for p in problems), problems)
 
     def test_a_figure_that_becomes_null_or_disappears_can_be_recorded(self) -> None:
-        old = published(figs=module_figures(t2=T2), record=record(22.1, 50.0))
+        old = published(record=record(22.1, 50.0))
         cand = published(record=record(22.1, None))
-        lost = [(FIGS, f"EBOOT.BIN.t2.{k}", float(v), None) for k, v in sorted(T2.items()) if k != "method"]
-        fix = entry((REC, "psp-rebuild.progress", 50.0, None), *lost)
+        fix = entry((REC, "psp-rebuild.progress", 50.0, None))
         self.assertEqual(L.check_figures(old, dict(cand, **{FIX: corrections(fix)})), ([], [], [fix]))
+
+    def test_an_expired_t2_is_never_a_correction(self) -> None:
+        old = published(figs=module_figures(t2=T2))
+        lost = [(FIGS, f"EBOOT.BIN.t2.{k}", float(v), None) for k, v in sorted(T2.items()) if k != "method"]
+        gone = module_figures()
+        del gone["EBOOT.BIN"]["t2"]
+        for name, figs in (("not measured", module_figures()), ("no t2 at all", gone)):
+            with self.subTest(name):
+                cand = dict(published(figs=figs), **{FIX: corrections(entry(*lost))})
+                problems, unrecorded, applied = L.check_figures(old, cand)
+                self.assertEqual(len(problems), len(lost), problems)
+                self.assertTrue(all("an expired build is rebuilt" in p for p in problems), problems)
+                self.assertEqual((unrecorded, applied), ([], []))
+
+    def test_an_expired_t3_is_never_a_correction_and_a_module_that_left_is_not_expired(self) -> None:
+        now = {FIGS: json.dumps({"EBOOT.BIN": {"t2": T2, "t3": "not measured"}})}
+        self.assertTrue(L.unmeasured(now, FIGS, "EBOOT.BIN.t3.bytes"))
+        self.assertFalse(L.unmeasured(now, FIGS, "EBOOT.BIN.t2.image_bytes"))
+        self.assertFalse(L.unmeasured(now, FIGS, "EBOOT.BIN.t1_bytes"))
+        self.assertFalse(L.unmeasured(now, FIGS, "other.prx.t2.image_bytes"))
+        self.assertFalse(L.unmeasured({**now, REC: "{}"}, REC, "EBOOT.BIN.t3.bytes"))
+
+    def test_a_measured_t2_that_is_lower_can_still_be_recorded(self) -> None:
+        key = next(k for k, v in sorted(T2.items()) if k != "method" and not isinstance(v, bool))
+        lower = dict(T2, **{key: T2[key] - 1})
+        fix = entry((FIGS, f"EBOOT.BIN.t2.{key}", float(T2[key]), float(T2[key] - 1)))
+        cand = dict(published(figs=module_figures(t2=lower)), **{FIX: corrections(fix)})
+        self.assertEqual(L.check_figures(published(figs=module_figures(t2=T2)), cand), ([], [], [fix]))
 
     def test_a_function_leaving_the_report_is_never_a_correction(self) -> None:
         less = [r if r[0] != 0x1080 else (0x1080, 0x40, 0, None, None) for r in ROWS]
@@ -587,9 +627,11 @@ class PublishStepTests(unittest.TestCase):
         git(self.public, "commit", "-q", "-m", "published")
         git(self.public, "push", "-q", "origin", "HEAD:main")
         self.head = git(self.public, "rev-parse", "HEAD")
-        patch = mock.patch.object(L, "PUBLIC_URL", str(self.remote))       # the bare repository plays the public one
-        patch.start()
-        self.addCleanup(patch.stop)
+        for name, stand_in in (("PUBLIC_URL", str(self.remote)),        # the bare repository plays the public one
+                               ("audit", lambda tree: True)):           # these files are figures only, not a tree
+            patch = mock.patch.object(L, name, stand_in)
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def step(self, files: dict[str, str]) -> tuple[str | None, str]:
         """Step `never_lower` on a fresh tree of `files` (with the note its record needs unless `files` has a
@@ -725,6 +767,12 @@ class PublishStepTests(unittest.TestCase):
         # the public repository both ways passes, and the success line names it
         git(self.public, "remote", "set-url", "origin", str(self.remote))
         git(self.public, "remote", "set-url", "--push", "origin", str(self.remote))
+        self.assertIsNone(self.step(published())[0])
+        # a push goes to every push URL, so a second one must be the public repository too
+        git(self.public, "remote", "set-url", "--add", "--push", "origin", str(mirror))
+        refused, _ = self.step(published())
+        self.assertIn(f"but pushes to {mirror}", refused or "")
+        git(self.public, "config", "--unset-all", "remote.origin.pushurl")
         refused, out = self.step(published())
         self.assertIsNone(refused)
         self.assertIn(f"of {self.remote})", out)
@@ -737,7 +785,203 @@ class PublishStepTests(unittest.TestCase):
                                                https.replace("https://github.com/", "git@github.com:") + ".git",
                                                "ssh://git@github.com/Jstar269/LBP-PSP-Decomp")}
         self.assertEqual(len(same), 1)
-        self.assertNotEqual(L.same_repository("https://github.com/Jstar269/LBP-PSP-Decomp-Fork"), same.pop())
+        one = same.pop()
+        self.assertNotEqual(L.same_repository("https://github.com/Jstar269/LBP-PSP-Decomp-Fork"), one)
+        self.assertNotEqual(L.same_repository("http://github.com/Jstar269/LBP-PSP-Decomp"), one)
+
+    def test_the_limit_ends_a_hung_transport_and_what_it_started(self) -> None:
+        # git's transport is a child that inherits stderr: with a pipe, the limit would last as long as the child
+        note = self.remote.parent / "child.txt"
+        child = "import time; time.sleep(60)"
+        parent = (f"import subprocess, sys, time; p = subprocess.Popen([sys.executable, '-c', {child!r}]); "
+                  f"open({str(note)!r}, 'w').write(str(p.pid)); time.sleep(60)")
+        start = time.monotonic()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            L.run_bounded([sys.executable, "-c", parent], self.public, 4)
+        self.assertLess(time.monotonic() - start, 30)
+        self.assertGone(note)
+
+    def assertGone(self, note: Path) -> None:
+        pid = int(note.read_text())
+        for _ in range(50):
+            if not alive(pid):
+                break
+            time.sleep(0.2)
+        self.assertFalse(alive(pid))
+
+    def test_an_interrupted_command_does_not_run_on(self) -> None:
+        note = self.remote.parent / "self.txt"
+        code = f"import os, time; open({str(note)!r}, 'w').write(str(os.getpid())); time.sleep(60)"
+        wait = subprocess.Popen.wait
+
+        def interrupted(p, timeout=None):
+            if timeout != 50:
+                return wait(p, timeout)
+            while not (note.is_file() and note.read_text()):
+                time.sleep(0.05)
+            raise KeyboardInterrupt
+        with mock.patch.object(subprocess.Popen, "wait", interrupted), self.assertRaises(KeyboardInterrupt):
+            L.run_bounded([sys.executable, "-c", code], self.public, 50)
+        self.assertGone(note)
+
+    def test_a_bounded_command_never_asks_for_a_password(self) -> None:
+        code = "import os, sys; sys.stderr.write(os.environ['GIT_TERMINAL_PROMPT'] + os.environ['GIT_NO_REPLACE_OBJECTS'])"
+        self.assertEqual(L.run_bounded([sys.executable, "-c", code], self.public, 60), (0, "01"))
+
+    def test_a_bounded_command_gives_its_status_and_its_error_text(self) -> None:
+        code = "import sys; sys.stderr.write('why\\n'); sys.exit(3)"
+        self.assertEqual(L.run_bounded([sys.executable, "-c", code], self.public, 60), (3, "why"))
+
+    def push(self) -> tuple[str | None, str]:
+        """`push` as the command line runs it: (the refusal or None, what it printed)."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            try:
+                L.push(self.public)
+            except SystemExit as e:
+                return str(e.code), out.getvalue()
+        return None, out.getvalue()
+
+    def main(self) -> str:
+        return git(self.remote, "rev-parse", "main")
+
+    def test_push_publishes_the_checked_commit(self) -> None:
+        self.commit(noted(dict(published(), **{REC: json.dumps(record(30.0))})))
+        refused, out = self.push()
+        self.assertIsNone(refused)
+        self.assertEqual(self.main(), git(self.public, "rev-parse", "HEAD"))
+        self.assertIn("(1 commit(s)) to origin/main", out)
+        self.assertIn("nothing to push", self.push()[1])
+
+    def test_push_refuses_a_commit_that_lowers_a_published_figure(self) -> None:
+        self.commit(noted(dict(published(), **{REC: json.dumps(record(21.5))})))
+        refused, _ = self.push()
+        self.assertIn(f"{REC} game-code.progress: 22.1 published, now 21.5", refused or "")
+        self.assertEqual(self.main(), self.head)
+        # recorded, it goes out
+        self.commit(noted(dict(published(), **{REC: json.dumps(record(21.5)),
+                                               FIX: corrections(entry(CorrectionTests.GAME))})))
+        self.assertIsNone(self.push()[0])
+
+    def test_push_refuses_a_private_file_in_any_commit_it_would_publish(self) -> None:
+        self.commit(noted(dict(published(), **{"docs/HANDOFF.md": "x\n"})))
+        git(self.public, "rm", "-q", "docs/HANDOFF.md")
+        git(self.public, "commit", "-q", "-m", "removed again")
+        refused, _ = self.push()
+        self.assertIn("holds what must not be published", refused or "")
+        self.assertEqual(self.main(), self.head)
+
+    def test_a_publish_from_elsewhere_after_the_sync_is_never_merged(self) -> None:
+        # issue 16: the sync was checked, then another checkout published a higher figure
+        self.commit(noted(dict(published(), **{REC: json.dumps(record(25.0))})))
+        self.push_elsewhere({REC: json.dumps(record(30.0))})
+        theirs = self.main()
+        refused, _ = self.push()
+        self.assertIn("run `sync` again; never merge or rebase", refused or "")
+        # merged with the lower figure taken from this side, as a conflict resolution might
+        git(self.public, "merge", "-q", "-X", "ours", "origin/main", "-m", "merge")
+        self.assertIn('"progress": 25.0', (self.public / REC).read_text(encoding="utf-8"))
+        self.assertIn("is a merge commit", self.push()[0] or "")
+        # rebased, the lower figure is found
+        git(self.public, "reset", "-q", "--hard", "origin/main")
+        self.commit({REC: json.dumps(record(25.0))})
+        self.assertIn(f"{REC} game-code.progress: 30 published, now 25", self.push()[0] or "")
+        self.assertEqual(self.main(), theirs)
+
+    def test_a_publish_between_the_check_and_the_push_is_refused_by_the_server(self) -> None:
+        self.commit(noted(dict(published(), **{REC: json.dumps(record(25.0))})))
+        with self.after_the_checks(lambda: self.push_elsewhere({REC: json.dumps(record(30.0))})):
+            refused, _ = self.push()
+        self.assertIn("the push did not go through", refused or "")
+        self.assertIn("never merge or rebase", refused or "")
+        self.assertIn('"progress": 30.0', git(self.remote, "show", f"main:{REC}"))
+
+    def after_the_checks(self, act):
+        """`act` runs once push has checked everything, just before it pushes."""
+        checked = L.refuse_drops
+
+        def then(*args):
+            applied = checked(*args)
+            act()
+            return applied
+        return mock.patch.object(L, "refuse_drops", then)
+
+    def test_push_sends_the_commit_it_checked_and_nothing_else(self) -> None:
+        self.commit(noted(dict(published(), **{REC: json.dumps(record(25.0))})))
+        good = git(self.public, "rev-parse", "HEAD")
+        git(self.public, "config", "push.followTags", "true")
+        git(self.public, "tag", "-a", "v1", "-m", "x")
+        with self.after_the_checks(lambda: self.commit({REC: json.dumps(record(1.0))})):
+            self.assertIsNone(self.push()[0])
+        self.assertEqual(self.main(), good)                             # not the commit made meanwhile
+        self.assertEqual(git(self.remote, "tag"), "")
+
+    def test_push_only_from_main(self) -> None:
+        git(self.public, "switch", "-q", "-c", "topic")
+        self.commit(noted(dict(published(), **{REC: json.dumps(record(25.0))})))
+        self.assertIn("is on topic, not on main", self.push()[0] or "")
+        git(self.public, "switch", "-q", "--detach")
+        self.assertIn("is on no branch, not on main", self.push()[0] or "")
+        self.assertEqual(self.main(), self.head)
+
+    def test_a_push_that_ends_badly_says_what_really_happened(self) -> None:
+        run = L.run_bounded
+
+        def ends(arrives: bool, how):
+            def fake(args, cwd, seconds):
+                if args[1] != "push":
+                    return run(args, cwd, seconds)
+                if arrives:
+                    self.assertEqual(run(args, cwd, seconds)[0], 0)
+                if how == "late":
+                    raise subprocess.TimeoutExpired(args, seconds)
+                return how, "connection lost"
+            return mock.patch.object(L, "run_bounded", fake)
+        for n, how in enumerate((128, "late")):
+            self.commit(noted(dict(published(), **{REC: json.dumps(record(25.0 + n))})))
+            before = self.main()
+            with self.subTest(how=how), ends(False, how):
+                self.assertIn("the push did not go through", self.push()[0] or "")
+                self.assertEqual(self.main(), before)
+            with self.subTest(how=how, arrives=True), ends(True, how):
+                refused, out = self.push()
+                self.assertIsNone(refused)
+                self.assertIn("the commit arrived", out)
+        self.commit(noted(dict(published(), **{REC: json.dumps(record(27.0))})))
+        with ends(False, 128), self.after_the_checks(lambda: self.remote.rename(self.remote.with_name("gone.git"))):
+            self.assertIn("it may or may not have arrived", self.push()[0] or "")
+
+    def test_push_audits_the_contents_of_every_commit(self) -> None:
+        hide = mock.patch.object(MS, "private_inputs", return_value=TP.NO_INPUTS)
+        hide.start()
+        self.addCleanup(hide.stop)
+
+        def audit(tree: Path) -> bool:                                  # in this process, without this machine's inputs
+            with contextlib.redirect_stdout(io.StringIO()):
+                return P.audit(tree) == 0
+        git(self.public, "rm", "-q", "-r", ".")
+        TP.make_tree(self.public)
+        git(self.public, "add", "-A")
+        git(self.public, "commit", "-q", "-m", "a complete tree")
+        git(self.public, "push", "-q", "origin", "HEAD:main")
+        with mock.patch.object(L, "audit", audit):
+            self.commit({"docs/x.md": "a page\n"})
+            self.assertIsNone(self.push()[0])
+            good = self.main()
+            self.commit({"docs/x.md": "see " + "\\".join(("C:", "nk", "private", "x")) + "\n"})      # in parts: this file is audited too
+            self.commit({"docs/x.md": "a page again\n"})
+            self.assertIn("holds what must not be published", self.push()[0] or "")
+            self.assertEqual(self.main(), good)
+
+    def test_a_source_whose_name_is_not_ascii_or_without_its_list_is_refused(self) -> None:
+        self.commit({"src/eboot/f\u00fc.c": "x\n"})
+        self.assertIn("holds what must not be published", self.push()[0] or "")
+        git(self.public, "reset", "-q", "--hard", "origin/main")
+        write(self.public, {"src/eboot/a.c": "x\n"})
+        git(self.public, "rm", "-q", "ORIGINS.json")
+        git(self.public, "add", "-A")
+        git(self.public, "commit", "-q", "-m", "no list")
+        self.assertIn("holds what must not be published", self.push()[0] or "")
 
     def test_a_figure_lowered_both_locally_and_by_the_candidate_is_advised_once(self) -> None:
         # HEAD (unpushed) 21.8, published 22.1, candidate 21.5: one entry, against what readers saw, and a reset first

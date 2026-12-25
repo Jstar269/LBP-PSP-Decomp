@@ -108,7 +108,13 @@ GCC_PROFILE_NAMES = (frozenset(f"gcc{v}{x}-{o}" for v in ("131", "171") for o in
                      # gcc404p-* / gcc404ps-* = the gcc404x-* / gcc404xs-* profiles on the PREVIOUS primary build
                      # psp-gcc-4.0.4x (before change C1 of 2026-11-09), kept so that the migration can be undone and any
                      # proof re-run under either build (docs/TOOLCHAIN.md, Findings log 2026-11-09)
-                     | frozenset(f"gcc404{p}-{o}" for p in ("p", "ps") for o in ("O0", "O1", "O2", "O3", "Os")))
+                     | frozenset(f"gcc404{p}-{o}" for p in ("p", "ps") for o in ("O0", "O1", "O2", "O3", "Os"))
+                     # gcc404xl-O2 = gcc404x-O2 + -fno-builtin -fshort-wchar: newlib sources only (2026-12-23; the
+                     # game's C library is newlib 1.12.0 built this way, docs/TOOLCHAIN.md, Findings log)
+                     | {"gcc404xl-O2"}
+                     # gcc404c-* / gcc404cs-* = the same on psp-gcc-4.0.4c, the primary build from 2026-11-09 until the
+                     # change of 2026-12-23 (docs/TOOLCHAIN.md, Findings log), kept for the same reason
+                     | frozenset(f"gcc404{p}-{o}" for p in ("c", "cs") for o in ("O0", "O1", "O2", "O3", "Os")))
 _gcc_profiles: dict | None = None
 # PRIMARY profile (owner decision 2026-10-27, superseding gcc402x the same day): gcc404x, GCC 4.0.4 + the pspdev 2007
 # patch revision + this project's three measured Allegrex changes (docs/TOOLCHAIN.md "Compiler identification" and
@@ -128,6 +134,9 @@ _gcc_profiles: dict | None = None
 # psp-gcc-4.0.4c = 4.0.4x + change C1 (retail block-copy order, one-instruction asm in delay slots;
 # toolchain/gcc4/patches/lbp-copy-order-asm-slot-4.0.4.diff). All 6,474 promoted sources EXACT under it; the previous
 # build stays reachable as gcc404p*/gcc404ps*.
+# 2026-12-23 (prepared for review): the gcc404x* profiles use the build psp-gcc-4.0.4d = 4.0.4c + ten measured changes
+# (block copies, latencies, multiplier, branch cost, qsort, madd, insv, multiply cost, alignment;
+# toolchain/gcc4/README.md). psp-gcc-4.0.4c stays reachable as gcc404c*/gcc404cs*.
 PRIMARY_PROFILE = "gcc404xs-Os"
 # SN Systems SNC for PSP (decomp.me kit pspsnc_1.2.7503.0, a Windows binary run natively): header cc=snc127-O<n>.
 # Part of LittleBigPlanet's linked libraries is SNC output (`or` moves, `ori` constants, s-registers stored from the
@@ -179,8 +188,10 @@ def gcc_profiles() -> dict:
               "402x": ("4.0.2x", " -mpreferred-stack-boundary=4"),
               # gcc404x-*: PRIMARY: the gcc402x changes on GCC 4.0.4 (C++ static-init test order as retail; 2026-10-27);
               # build psp-gcc-4.0.4c since 2026-11-09 (change C1: retail block-copy order, one-instruction asm in
-              # delay slots); gcc404p-*: the same flags on the previous build psp-gcc-4.0.4x
-              "404x": ("4.0.4c", " -mpreferred-stack-boundary=4"),
+              # delay slots), psp-gcc-4.0.4d since 2026-12-23 (toolchain/gcc4/README.md, changes 7 to 16);
+              # gcc404c-*/gcc404p-*: the same flags on the earlier builds psp-gcc-4.0.4c and psp-gcc-4.0.4x
+              "404x": ("4.0.4d", " -mpreferred-stack-boundary=4"),
+              "404c": ("4.0.4c", " -mpreferred-stack-boundary=4"),
               "404p": ("4.0.4x", " -mpreferred-stack-boundary=4")}
         # -mulsw: the Sony assembler rejects lwl/lwr/swl/swr on -march=allegrex unless given its own -mulsw
         # (unaligned load/store word) option; retail LBP has them (docs/TOOLCHAIN.md, "Unaligned word access")
@@ -192,11 +203,13 @@ def gcc_profiles() -> dict:
                                             flags=_gcc_profiles["gcc404x-Os"]["flags"] + " --param max-inline-insns-single=50")
         for o in ("O0", "O1", "O2", "O3", "Os"):
             inl = " --param max-inline-insns-single=450 --param max-inline-insns-auto=90" if o == "Os" else ""
-            for v in ("404x", "404p"):
+            for v in ("404x", "404c", "404p"):
                 _gcc_profiles[f"gcc{v}s-{o}"] = dict(_gcc_profiles[f"gcc{v}-{o}"],
                                                      flags=_gcc_profiles[f"gcc{v}-{o}"]["flags"] + inl + " -fno-exceptions")
             _gcc_profiles[f"gcc404xsg-{o}"] = dict(_gcc_profiles[f"gcc404xs-{o}"],
                                                    flags=_gcc_profiles[f"gcc404xs-{o}"]["flags"] + " -Wa,-g")
+        _gcc_profiles["gcc404xl-O2"] = dict(_gcc_profiles["gcc404x-O2"],
+                                            flags=_gcc_profiles["gcc404x-O2"]["flags"] + " -fno-builtin -fshort-wchar")
         assert set(_gcc_profiles) == GCC_PROFILE_NAMES
     return _gcc_profiles
 

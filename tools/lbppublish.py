@@ -32,7 +32,10 @@ and percentages only). The report is not tracked in this repository: it is made 
 they count, and --audit refuses a README whose blocks disagree. From the same figures, progress.json and the tier
 ladder block of docs/COMPLETION.md (tools/lbpprogress.py) and the milestone record docs/milestones.json
 (tools/lbpmilestones.py, which keeps the reached dates of the record the tree already has) are written, and --audit
-refuses a tree where any of them disagrees. Nothing else is generated and no other file is edited.
+refuses a tree where any of them disagrees. The README's badges are drawings of our own in docs/ (badge_svgs, drawn by
+tools/lbpbadge.py): the headline figures, the two licences of the project's own files and the platform, written in the
+same run; --audit refuses a tree where one of them differs from the figures or the licence map. Nothing else is
+generated and no other file is edited.
 
 The headline figures (the README's code and functions matched, and the objdiff report's totals) count every function
 of the module, Sony SDK code included, as hst-decomp's do and as other decompilations' objdiff reports do: `code_bytes`
@@ -78,6 +81,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbporigin
 import lbpreport
+import lbpreuse
+from lbpbadge import GREY, Pill, draw
 
 ROOT = lbporigin.ROOT
 
@@ -367,9 +372,56 @@ def figures(kept_sources: set[str], classes: dict[str, str], regions: dict, inve
 # differ from its data/public-figures.json. The layout follows hst-decomp's README (tools/hstprogress.py), so the two
 # projects show progress the same way.
 
+PROGRESS_BADGE, PLATFORM_BADGE, PLATFORM = "docs/progress-badge.svg", "docs/platform-badge.svg", "UCUS98744"
+REPO = "https://github.com/Jstar269/lbp-psp-decomp"
+CHECKS = f"{REPO}/actions/workflows/github-code-scanning/codeql"
+
+
+def headline(figs: dict) -> tuple[str, str]:
+    """The README's two headline figures, (code matched, functions matched): its table, its badge and the badge's text
+    alternative all show these."""
+    share = lambda part, whole: 100.0 * sum(f[part] for f in figs.values()) / (sum(f[whole] for f in figs.values()) or 1)  # noqa: E731
+    return f"{share('t1_bytes', 'code_bytes'):.1f}%", f"{share('t1_functions', 'functions'):.1f}%"
+
+
+def progress_alt(figs: dict) -> str:
+    return "Code matched: {}, functions matched: {}".format(*headline(figs))
+
+
+def badge_svgs(figs: dict) -> dict[str, str]:
+    """{path in the public tree: text} of the README's own badge drawings."""
+    pills = [Pill(label, value, float(value[:-1])) for label, value in zip(("code matched", "functions"), headline(figs))]
+    return {PROGRESS_BADGE: draw(pills, progress_alt(figs)), lbpreuse.LICENCE_BADGE: lbpreuse.licence_badge(),
+            PLATFORM_BADGE: draw([Pill("PSP", PLATFORM, color=GREY)], f"Platform: PSP, {PLATFORM}")}
+
+
+def badge_row(figs: dict) -> str:
+    """The README's badges with their text alternatives and links. Two come from outside on purpose: GitHub's state of the
+    CodeQL checks on main, and the REUSE service's verdict, whose worth is that someone else gives it."""
+    service = "github.com/Jstar269/lbp-psp-decomp"
+    return "\n".join([f"[![{progress_alt(figs)}]({PROGRESS_BADGE})](docs/COMPLETION.md)",
+                      f"[![CodeQL on main]({CHECKS}/badge.svg?branch=main)]({CHECKS}?query=branch%3Amain)",
+                      f"[![REUSE status](https://api.reuse.software/badge/{service})](https://api.reuse.software/info/{service})",
+                      f"[![{lbpreuse.LICENCE_ALT}]({lbpreuse.LICENCE_BADGE})](#license)",
+                      f"[![Platform: PSP, {PLATFORM}]({PLATFORM_BADGE})](#lbp-psp-decomp)"])
+
+
+def badge_differences(tree: Path, figs: dict) -> list[str]:
+    """What is wrong with the badges of a tree whose README shows them."""
+    problems = [f"{rel} " + ("differs from the figures and licences" if (tree / rel).is_file() else "is missing")
+                for rel, text in badge_svgs(figs).items()
+                if not (tree / rel).is_file() or (tree / rel).read_text(encoding="utf-8") != text]
+    if (tree / "REUSE.toml").is_file():
+        files = [p.relative_to(tree).as_posix() for p in tree.rglob("*")
+                 if p.is_file() and ".git" not in p.relative_to(tree).parts]
+        problems += lbpreuse.badge_problems(
+            lbpreuse.effective_expressions((tree / "REUSE.toml").read_text(encoding="utf-8"), files))
+    return problems
+
+
 def render_blocks(figs: dict) -> dict[str, str]:
     """{block name: text} for the public README, a pure function of the public figures. The headline figures are the
-    comparable ones (objdiff's matched code and functions, as the report and the trackers count them): every function
+    comparable ones (objdiff's matched code and functions, as the report counts them): every function
     of the executable in the total, Sony SDK code included. The public-scope share, which leaves Sony SDK code out of
     the total, is given in the detail block and labelled as not comparable."""
     tot = {k: sum(f[k] for f in figs.values()) for k in ("code_bytes", "functions", "t1_bytes", "t1_functions",
@@ -388,20 +440,20 @@ def render_blocks(figs: dict) -> dict[str, str]:
              "file is identical to the original. |") if t2 is not None else \
         ("| **Built from source** (T2) | not measured | No whole-module build of the current accepted proofs yet "
          "(`python tools/lbpbuild.py`). |")
+    code, matched = headline(figs)
     glance = "\n".join([
         "| | Progress | What it counts |",
         "|---|---|---|",
-        f"| **Code matched** (T1) | **{pct(tot['t1_bytes'], tot['code_bytes']):.1f}%** | "
+        f"| **Code matched** (T1) | **{code}** | "
         f"{tot['t1_bytes']:,} of the {tot['code_bytes']:,} code bytes of the game's executable ({names}), Sony SDK "
         "code included, are in functions whose C or C++ source compiles, function by function, to the game's exact "
         "bytes. |",
-        f"| **Functions matched** (T1) | **{pct(tot['t1_functions'], tot['functions']):.1f}%** | "
+        f"| **Functions matched** (T1) | **{matched}** | "
         f"{tot['t1_functions']:,} of the {tot['functions']:,} functions of the executable. |",
         built,
         "",
-        "Code and functions matched are the figures the trackers "
-        "([bytematch.dev](https://bytematch.dev/Jstar269/lbp-psp-decomp), [recomp.fyi](https://recomp.fyi)) show, "
-        "and the ones to compare with other matching decompilations: objdiff's matched code and functions, exact "
+        "Code and functions matched are the figures to compare with other matching decompilations: objdiff's matched "
+        "code and functions, exact "
         "matches only, over every function of the game's executable, including the Sony SDK code this repository "
         "does not publish ([how they compare](docs/COMPLETION.md#comparing-with-other-decompilations)). The project's "
         f"strict finish line is in [`docs/COMPLETION.md`](docs/COMPLETION.md). {measured}."])
@@ -430,7 +482,7 @@ def render_blocks(figs: dict) -> dict[str, str]:
         *scope_lines,
         "",
         *t2_lines])
-    return {"readme-glance": glance, "readme-progress": detail}
+    return {"readme-badges": badge_row(figs), "readme-glance": glance, "readme-progress": detail}
 
 
 README_BLOCK = re.compile(r"<!-- lbpfigures:begin ([\w-]+) -->\n\n(.*?)\n\n<!-- lbpfigures:end -->", re.S)
@@ -444,8 +496,10 @@ def fill_blocks(text: str, blocks: dict[str, str]) -> str:
 
 def block_differences(text: str, figs: dict) -> list[str]:
     want = render_blocks(figs)
+    names = [m.group(1) for m in README_BLOCK.finditer(text)]
+    twice = [f"README.md: block {name} is there more than once" for name in sorted(set(names)) if names.count(name) > 1]
     have = {m.group(1): m.group(2) for m in README_BLOCK.finditer(text)}
-    return [f"README.md: block {name} " + ("is missing" if name not in have else "differs from the figures")
+    return twice + [f"README.md: block {name} " + ("is missing" if name not in have else "differs from the figures")
             for name in want if have.get(name) != want[name]] if have else []
 
 
@@ -497,6 +551,9 @@ def build(out: Path, list_all: bool) -> int:
     if readme.is_file():
         readme.write_text(fill_blocks(readme.read_text(encoding="utf-8"), render_blocks(figs)), encoding="utf-8",
                           newline="\n")
+    for rel, text in badge_svgs(figs).items():
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / rel).write_text(text, encoding="utf-8", newline="\n")
     (out / lbpreport.REPORT_REL).parent.mkdir(parents=True, exist_ok=True)
     tus = lbpreport.read_units(out / lbpreport.TU_REL)
     (out / lbpreport.REPORT_REL).write_text(lbpreport.render(lbpreport.build_report(figs, rows, tus)),
@@ -571,8 +628,12 @@ def audit(tree: Path) -> int:
                                            lbpreport.read_units(tree / lbpreport.TU_REL)):
                 refusals.append(f"{lbpreport.REPORT_REL}: {d}")
             if (tree / "README.md").is_file():
-                refusals += block_differences((tree / "README.md").read_text(encoding="utf-8"),
-                                              lbpreport.load_figures(tree / FIGURES))
+                readme, figs = (tree / "README.md").read_text(encoding="utf-8"), lbpreport.load_figures(tree / FIGURES)
+                refusals += block_differences(readme, figs)
+                if PROGRESS_BADGE in readme or (tree / PROGRESS_BADGE).is_file():
+                    refusals += badge_differences(tree, figs)
+                    if not README_BLOCK.search(readme):
+                        refusals.append("README.md: the generated blocks are gone, so nothing checks its badges and table")
             import lbpmilestones
             import lbpprogress
             refusals += lbpprogress.tree_problems(tree) + lbpmilestones.tree_problems(tree)

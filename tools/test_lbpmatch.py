@@ -230,6 +230,18 @@ class CxxVtable(unittest.TestCase):
             self.assertEqual(prof[f"gcc404xsg-{o}"]["flags"], prof[f"gcc404xs-{o}"]["flags"] + " -Wa,-g")
             self.assertEqual(prof[f"gcc404xsg-{o}"]["driver"], prof[f"gcc404xs-{o}"]["driver"])
 
+    def test_the_earlier_primary_builds_keep_their_own_profiles(self) -> None:
+        with patch.object(M, "_gcc_profiles", None), patch.object(M, "gcc_home", return_value="/fixture/gcc"), \
+             patch.object(M, "gcc4_home", return_value="/fixture/gcc4"):
+            prof = M.gcc_profiles()
+        for o in ("O0", "O1", "O2", "O3", "Os"):
+            for v, build in (("x", "4.0.4d"), ("c", "4.0.4c"), ("p", "4.0.4x")):
+                for s in ("", "s"):
+                    rec = prof[f"gcc404{v}{s}-{o}"]
+                    self.assertEqual(rec["driver"], f"/fixture/gcc4/psp-gcc-{build}/bin/psp-gcc")
+                    self.assertEqual(rec["flags"], prof[f"gcc404x{s}-{o}"]["flags"])
+        self.assertEqual(prof["gcc404xl-O2"]["flags"], prof["gcc404x-O2"]["flags"] + " -fno-builtin -fshort-wchar")
+
 
 class BuildKey(unittest.TestCase):
     def test_same_name_in_different_trees_gets_different_keys(self) -> None:

@@ -21,7 +21,7 @@ change, by a person or an agent.
   code. `tools/lbpbootstrap.py` checks the decrypted file against the SHA-256 in `data/modules.json`.
 - **Windows with WSL** (Ubuntu 24.04, with `libc6-i386`) and **Python 3.12 or newer** with no third-party packages.
 - **The compilers, which you build or install yourself** (none is in this repository):
-  - the open-source GCC 4.x PSP compilers (`psp-gcc-4.0.4c` for the default `gcc404xs-Os` profile, plus
+  - the open-source GCC 4.x PSP compilers (`psp-gcc-4.0.4d` for the default `gcc404xs-Os` profile, plus
     `4.0.2x`, `4.0.2h` and `4.1.0s` for other profiles), built
     from the GNU and pspdev sources by [`toolchain/gcc4/`](toolchain/gcc4/README.md), which says exactly what to
     install, downloads and verifies the sources, and checks the result against the recorded builds;
@@ -148,9 +148,9 @@ grep -l "start=0x<addr>" src/*/* wip/*
 
 `module`, `start`, `end` and `symbol` are required (`symbol` must be the name your source defines for the function).
 `lang` is `c99` or `c++`. Optional: `cc=<profile>`, the section placement keys above, and the experimental `extra=`.
-Without `cc=` a source uses the default profile `gcc404xs-Os`. It uses the `psp-gcc-4.0.4c` build with `-Os`,
+Without `cc=` a source uses the default profile `gcc404xs-Os`. It uses the `psp-gcc-4.0.4d` build with `-Os`,
 `-fno-exceptions` and the GCC default inline limits (`max-inline-insns-single=450` and `max-inline-insns-auto=90`).
-The previous `psp-gcc-4.0.4x` build is available through `gcc404p-*` and `gcc404ps-*`. The other profiles are `gcc404xs-O0`...`-O3`, the other GCC 4.x builds of `toolchain/gcc4/` (`gcc410-*`, `gcc402x-*`, `gcc402t-*`, `gcc402h-*`, `gcc404x-*`, `gcc404xi-Os`, and the unpatched `gcc402-*`, `gcc432-*`), the decomp.me psp-gcc kits (`gcc131-*`, `gcc171-*`, with `x` after the version for Allegrex `ext`/`ins`), SN Systems SNC (`snc127-O0`...`-O3`) and Metrowerks `mwcc219` (`tools/lbpmatch.py` has the list;
+The earlier builds are available too: `psp-gcc-4.0.4c` through `gcc404c-*` and `gcc404cs-*`, `psp-gcc-4.0.4x` through `gcc404p-*` and `gcc404ps-*`. `gcc404xl-O2` is for newlib sources only (`-fno-builtin -fshort-wchar`). The other profiles are `gcc404xs-O0`...`-O3`, the other GCC 4.x builds of `toolchain/gcc4/` (`gcc410-*`, `gcc402x-*`, `gcc402t-*`, `gcc402h-*`, `gcc404x-*`, `gcc404xi-Os`, and the unpatched `gcc402-*`, `gcc432-*`), the decomp.me psp-gcc kits (`gcc131-*`, `gcc171-*`, with `x` after the version for Allegrex `ext`/`ins`), SN Systems SNC (`snc127-O0`...`-O3`) and Metrowerks `mwcc219` (`tools/lbpmatch.py` has the list;
 [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) says which functions need which).
 
 **Line 2: the note.** Exactly one provenance note, and it must be true. "Hand-written" means a person wrote it; a

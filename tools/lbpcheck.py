@@ -18,9 +18,11 @@ States:
     bytes are drawn from edge values (0, 1, -1, 0x80000000, 0x7fffffff, small and boundary integers), pointers into
     the scratch region and special floats (+-0, +-1, +-inf, NaN, the largest and smallest normal single, 2^24), so a
     pointer argument usually points at readable memory. State i of seed S is the same on every machine.
-  * captured (`--captured PATH`, a JSON file or a directory of them; owner's machine only): starting states taken from
-    a real run, in the format `psp-check-state.v1` (docs/GUIDE.md, "Behavioural check of a near miss"). A capture
-    holds game memory: keep it under `try/` or outside the checkout, never commit it.
+  * captured (`--captured PATH`, a file or a directory of them; owner's machine only): starting states taken from a real
+    run, as JSON in the format `psp-check-state.v1` (docs/GUIDE.md, "Behavioural check of a near miss") or as an
+    `.nksnap` snapshot that Nakagawa Recomp writes while the game plays. A snapshot is the state at the start of one
+    function's call, so it is used for that function only. A capture holds game memory: keep it under `try/` or
+    outside the checkout, never commit it.
 
 Each side runs until control leaves the function's bytes: it returns (to the return sentinel the run starts with in
 ra), calls or jumps elsewhere (its first call, import or tail call), or reaches a syscall. Compared, in this order:
@@ -28,8 +30,8 @@ how control left (and where to), the registers, then every byte either side wrot
 registers are those a caller or callee can observe: at a return the return value (`--returns`, default `int`: v0;
 `int64`: v0 and v1; `float`: f0; `void`: none), s0-s7, gp, sp, fp, ra and f20-f31; at a call or syscall the
 argument registers a0-a3, t0-t3 and f12-f19, s0-s7, gp and fp (sp too at a tail jump). A register that points into
-the function's own stack frame on both sides is not compared at a call, and the bytes of that frame (below the
-entry sp) are not compared, because a different frame layout moves them without changing behaviour. `--strict`
+the function's own stack frame on both sides is not compared at a call, and the bytes of that frame (from the entry
+sp down to the lowest sp of the side that wrote them) are not compared, because a different frame layout moves them without changing behaviour. `--strict`
 compares every GPR (but ra at a call), HI/LO, every FPU register, FCR31 and every written byte, frame included.
 
 So without `--follow-calls` a non-leaf function is compared only up to its first call, and what it left in its own
@@ -58,6 +60,11 @@ Verdicts, one line per function:
                 the frame layout can explain what differs. Neither SAME verdict is given then. An import that one
                 side calls directly and the other through a function of its own is DIFFERENT, not looked through.
 
+A division by zero is not modelled (the hardware leaves HI/LO unpredictable). A state where both sides divide by zero is not
+checked; one where only one side does is DIFFERENT, even if the quotient is never used.
+The return type is not known here: with `--returns int` (the default) or `int64`, $f0 is not compared, because it may
+hold a leftover. When it differs on states that otherwise give the same results, the verdict line says so.
+
 The interpreter (`--interp builtin`, the default) is tools/lbpinterp.py, project-authored from the MIPS ISA, which
 refuses by name what it does not model. `--interp nakagawa` runs both sides in Nakagawa Recomp's reference
 interpreter instead (its `run_elf` program, run as a separate program: set LBPCHECK_RUN_ELF to a run_elf built with
@@ -72,6 +79,7 @@ usage).
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import random
@@ -81,6 +89,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -96,7 +105,7 @@ STATE_FORMAT = "psp-check-state.v1"
 SCRATCH_BASE, SCRATCH_SIZE = 0x0A000000, 0x10000
 STACK_BASE, STACK_SIZE = 0x0A100000, 0x10000
 ENTRY_SP = STACK_BASE + 0xC000           # 16 KiB of caller frame above, 48 KiB for the function below
-FRAME_WINDOW = 0x10000                  # the bytes below the entry sp that count as the function's own frame
+FRAME_WINDOW = 0x10000                  # a stack pointer within this distance below the entry sp still points at a frame
 POINTER_SLACK = 0x1000                  # a random pointer leaves this much readable memory after it
 MAX_STEPS = 100000
 NAKAGAWA_RAM = (0x08000000, 0x0C000000)
@@ -132,6 +141,8 @@ class StartState:
     cpu: I.CpuState
     blocks: list[tuple[int, bytes]]
     sp: int
+    entry: int | None = None            # the function whose call this state starts, when the capture says so
+    ram: bool = False                   # the blocks are all of the game's RAM that was not zero
 
 
 @dataclass
@@ -212,11 +223,59 @@ def _word(text, what: str) -> int:
     return v
 
 
+# An `.nksnap` snapshot, version 1 (written by Nakagawa Recomp; its docs/DEBUGGING.md, "Snapshot execution"), little-endian:
+# the magic, two words (version and size of the register record), the record, the entry pc, the number of memory blocks,
+# then address, size and bytes of each. A game run writes every page of RAM that was not zero or that the call changed,
+# so what is left out was zero (layers()). Of the record only the registers the interpreter models are read; the VFPU ones
+# are left out, and a run that needs them stops there as it does for any state.
+NKSNAP_MAGIC, NKSNAP_RECORD = b"NKSNAP01", (3, 1000)
+NKSNAP_REGISTERS = struct.Struct("<32I II 4x 32I II")       # r0-r31, hi, lo, (pc), f0-f31, fcr31, FP condition
+
+
+def nksnap_state(path: Path) -> StartState:
+    data = path.read_bytes()
+    if data[:8] != NKSNAP_MAGIC:
+        raise NotChecked(f"{path.name}: not an nksnap v1 snapshot")
+    try:
+        record = struct.unpack_from("<II", data, 8)
+        if record != NKSNAP_RECORD:
+            raise NotChecked(f"{path.name}: its register record is version {record[0]} with {record[1]} bytes; this tool "
+                             f"reads version {NKSNAP_RECORD[0]} with {NKSNAP_RECORD[1]}")
+        regs = NKSNAP_REGISTERS.unpack_from(data, 16)
+        at = 16 + record[1]
+        entry, count = struct.unpack_from("<II", data, at)
+        at += 8
+        blocks = []
+        for _ in range(count):
+            address, size = struct.unpack_from("<II", data, at)
+            at += 8 + size
+            if at > len(data):
+                raise struct.error
+            blocks.append((address, data[at - size:at]))
+    except struct.error:
+        raise NotChecked(f"{path.name}: the snapshot is cut short") from None
+    if at != len(data):
+        raise NotChecked(f"{path.name}: {len(data) - at} bytes after the last memory block")
+    ordered = sorted(blocks)
+    for (lo, body), (nxt, _) in zip(ordered, ordered[1:]):
+        if nxt < lo + len(body):
+            raise NotChecked(f"{path.name}: the memory blocks at 0x{lo:08x} and 0x{nxt:08x} overlap")
+    gpr = [0, *regs[1:31], I.RETURN_SENTINEL]
+    cpu = I.CpuState(gpr, regs[32], regs[33], list(regs[34:66]), regs[66] & I.FCR31_BITS & ~I.FCC0)
+    if regs[67]:
+        cpu.fcr31 |= I.FCC0
+    return StartState(f"captured {path.name}", cpu, blocks, gpr[29], entry, ram=True)
+
+
 def captured_states(path: Path) -> list[StartState]:
-    """Starting states in the psp-check-state.v1 format: one object (or a list of them) per file."""
-    files = sorted(path.glob("*.json")) if path.is_dir() else [path]
+    """Starting states of a file or of every one in a directory: psp-check-state.v1 (one object or a list of them per
+    `.json`) and `.nksnap` snapshots."""
+    files = sorted([*path.glob("*.json"), *path.glob("*.nksnap")]) if path.is_dir() else [path]
     out: list[StartState] = []
     for f in files:
+        if f.suffix == ".nksnap":
+            out.append(nksnap_state(f))
+            continue
         data = json.loads(f.read_text(encoding="utf-8"))
         for n, item in enumerate(data if isinstance(data, list) else [data]):
             where = f"{f.name}[{n}]"
@@ -250,15 +309,35 @@ def captured_states(path: Path) -> list[StartState]:
 # ------------------------------------------------------------------------------------------------------------------
 # running one side
 
+@functools.cache
+def zero_ram() -> bytes:
+    return bytes(NAKAGAWA_RAM[1] - NAKAGAWA_RAM[0])
+
+
+def layers(fn: Function, state: StartState) -> list[tuple[int, bytes]]:
+    """The memory a run starts with but for the function's code, lowest layer first. A state that holds all of RAM says
+    what the module's data was in the game, so the module file is not used at all: a page such a snapshot leaves out
+    was zero there, whatever the file has."""
+    return [*([(NAKAGAWA_RAM[0], zero_ram())] if state.ram else fn.segments), *state.blocks]
+
+
+def start_byte(fn: Function, state: StartState) -> Callable[[int], int | None]:
+    """address -> the byte the game has there when the call begins (None: outside the modelled memory). The candidate's
+    placed data is not part of it: that is what its own link put there."""
+    top_down = [(fn.start, fn.original), *layers(fn, state)[::-1]]
+    return lambda a: next((data[a - lo] for lo, data in top_down if lo <= a < lo + len(data)), None)
+
+
 def side_memory(fn: Function, state: StartState, candidate: bool) -> tuple[I.Memory, int]:
     """The memory a side starts with, and the end of its code."""
     mem = I.Memory()
     code = fn.candidate if candidate else fn.original
     try:
-        for addr, data in fn.segments:
+        for addr, data in layers(fn, state):
             mem.map(addr, data)
-        for addr, data in state.blocks:
-            mem.map(addr, data)
+        if state.ram and [mem.byte(fn.start + i) for i in range(len(fn.original))] != list(fn.original):
+            raise StateNotChecked("the snapshot does not hold the function's own code, so it is not one of all of RAM "
+                                  "(SR_VERIFY_CAPTURE writes those)")
         if candidate:
             for addr, data in fn.overlays:
                 mem.map(addr, data)
@@ -273,11 +352,7 @@ def track(fn: Function, state: StartState, candidate: bool) -> I.Track:
     end = fn.start + len(fn.original)
     if not candidate or fn.candidate == fn.original:
         return I.Track(fn.start, end)
-    layers = [*reversed(state.blocks), *fn.segments]
-
-    def retail(a: int) -> int | None:
-        return next((data[a - lo] for lo, data in layers if lo <= a < lo + len(data)), None)
-
+    retail = start_byte(fn, state)
     labels = frozenset(int.from_bytes(data[i:i + 4], "little")
                        for lo, data in fn.overlays for i in range(-lo % 4, len(data) - 3, 4))
     foreign = frozenset(lo + i for lo, data in fn.overlays for i, b in enumerate(data) if retail(lo + i) != b)
@@ -353,11 +428,12 @@ class Nakagawa:
             return start <= pc < end or any(lo <= pc < hi for lo, hi in follow)
 
         writes: dict[int, int] = {}
-        steps = 0
+        steps, low = 0, s.gpr[29]
 
         def finish(kind: str, pc: int, target: int | None = None, detail: str = "") -> I.Outcome:
             before = {a: mem.byte(a) for a in sorted(writes)}
-            return I.Outcome(kind, s, pc, target, detail, steps, before, dict(sorted(writes.items())), track.fell_off)
+            return I.Outcome(kind, s, pc, target, detail, steps, before, dict(sorted(writes.items())), track.fell_off,
+                             low_sp=low)
 
         def left(pc: int) -> I.Outcome | None:
             """The outcome when the run ends on reaching pc, before anything there runs."""
@@ -381,6 +457,8 @@ class Nakagawa:
                 track.access(pc, op, s.gpr)
             except I.Refused as e:
                 return finish(e.kind, pc, detail=f"{e.detail} (instruction 0x{op:08x} at 0x{pc:08x})")
+            if op >> 26 == 0 and op & 0x3F in (0x1A, 0x1B) and s.gpr[(op >> 16) & 31] == 0:    # that interpreter goes on
+                return finish("unsupported", pc, detail=f"{I.DIVISION_BY_ZERO} (instruction 0x{op:08x} at 0x{pc:08x})")
             for tok in tokens[3:]:
                 name, value = tok.split("=", 1)
                 v = int(value, 16)
@@ -400,6 +478,7 @@ class Nakagawa:
                     s.fpr[int(name[1:])] = v
             track.ran(pc, op)
             steps += 1
+            low = min(low, s.gpr[29])
         if reason == "returned":
             return finish("return", I.RETURN_SENTINEL)
         out = left(stop_pc)
@@ -444,12 +523,17 @@ def call_name(o: I.Outcome, names: dict[int, str]) -> str | None:
 
 
 def compare(o: I.Outcome, c: I.Outcome, entry_sp: int, strict: bool, returns: str,
-            names: dict[int, str]) -> str | None:
-    """None when the two completed runs agree; otherwise the first difference, in words. Raises Undecided when the only
-    differences may come from the frame layout."""
+            names: dict[int, str], start: Callable[[int], int | None]) -> str | None:
+    """None when the two completed runs agree; otherwise the first difference, in words. `start` is start_byte(): what
+    a byte that only one side wrote was before, for the other side. Raises Undecided when the only differences may
+    come from the frame layout."""
     if o.kind != c.kind or o.target != c.target:
         return f"exit: original {exit_text(o, names)}, candidate {exit_text(c, names)}"
-    frame = (entry_sp - FRAME_WINDOW, entry_sp)
+
+    def framed(x: I.Outcome, a: int) -> bool:
+        """Address a lies in the stack that side x itself used."""
+        return max(entry_sp - FRAME_WINDOW, x.low_sp) <= a < entry_sp
+
     if nested_jump(o) != nested_jump(c):
         raise Undecided("one side made a call where the other side jumped")
     at_call = o.kind in ("call", "syscall") or nested_jump(o)
@@ -464,7 +548,7 @@ def compare(o: I.Outcome, c: I.Outcome, entry_sp: int, strict: bool, returns: st
         fprs = [*ARG_FPRS]
     for i in sorted(gprs):
         a, b = o.state.gpr[i], c.state.gpr[i]
-        if a != b and not (not strict and at_call and frame[0] <= a < frame[1] and frame[0] <= b < frame[1]):
+        if a != b and not (not strict and at_call and framed(o, a) and framed(c, b)):
             return f"{_reg(i)}: original 0x{a:08x}, candidate 0x{b:08x}"
     if strict:
         for name in ("hi", "lo"):
@@ -478,19 +562,21 @@ def compare(o: I.Outcome, c: I.Outcome, entry_sp: int, strict: bool, returns: st
     if strict and o.state.fcr31 != c.state.fcr31:
         return f"fcr31: original 0x{o.state.fcr31:08x}, candidate 0x{c.state.fcr31:08x}"
 
-    def local(x: I.Outcome, y: I.Outcome, a: int) -> bool:
-        """The word at a is a pointer into the function's frame on side x (y: the other side)."""
-        word = [x.after.get(b, x.before.get(b, y.before.get(b))) for b in range(a & ~3, (a & ~3) + 4)]
-        return None not in word and frame[0] <= int.from_bytes(bytes(word), "little") < frame[1]
+    def local(x: I.Outcome, a: int) -> bool:
+        """The word at a is a pointer into side x's own frame."""
+        word = [x.after.get(b, start(b)) for b in range(a & ~3, (a & ~3) + 4)]
+        return None not in word and framed(x, int.from_bytes(bytes(word), "little"))
 
     pointers = False
     for a in sorted(set(o.after) | set(c.after)):
-        if not strict and frame[0] <= a < frame[1]:
+        if not strict and all(framed(x, a) for x in (o, c) if a in x.after):
             continue
-        initial = o.before.get(a, c.before.get(a))
+        initial = start(a)
+        if initial is None:             # placed data where the module has no memory: only the candidate has it
+            initial = o.before.get(a, c.before.get(a))
         x, y = o.after.get(a, initial), c.after.get(a, initial)
         if x != y:
-            if not strict and local(o, c, a) and local(c, o, a):
+            if not strict and local(o, a) and local(c, a):
                 pointers = True
                 continue
             return f"memory 0x{a:08x}: original 0x{x:02x}, candidate 0x{y:02x} (" + \
@@ -499,6 +585,10 @@ def compare(o: I.Outcome, c: I.Outcome, entry_sp: int, strict: bool, returns: st
     if pointers:
         raise Undecided("a pointer to a local was stored, and the frame layouts differ")
     return None
+
+
+def divided_by_zero(o: I.Outcome) -> bool:
+    return not o.completed and o.detail.startswith(I.DIVISION_BY_ZERO)
 
 
 def reason_key(side: str, o: I.Outcome) -> str:
@@ -515,6 +605,7 @@ class Report:
     same: int = 0
     different: int = 0
     up_to_call: Counter = field(default_factory=Counter)     # of the same states, those that ended at a call: its name
+    float_differs: int = 0                  # of the same states: $f0 differs at the return, and was not compared
     undecided: int = 0                      # of the states not checked: both sides ran, but do not settle it
     not_checked: Counter = field(default_factory=Counter)
     examples: dict[str, str] = field(default_factory=dict)
@@ -528,7 +619,7 @@ class Report:
     def as_json(self) -> dict:
         return {"source": self.label, "verdict": self.verdict, "text": self.text, "interpreter": self.interpreter,
                 "follow_calls": self.follow_calls, "states": self.states, "same": self.same,
-                "up_to_call": dict(self.up_to_call),
+                "up_to_call": dict(self.up_to_call), "float_result_differs": self.float_differs,
                 "different": self.different, "undecided": self.undecided,
                 "not_checked": dict(self.not_checked), "not_checked_examples": self.examples,
                 "first_difference": self.first_difference}
@@ -540,10 +631,24 @@ def check(fn: Function, states: list[StartState], runner, strict: bool = False, 
     rep = Report(fn.label, "NOT_CHECKED", "", states=len(states), interpreter=interpreter,
                  follow_calls=bool(follow))
     aborted = ""
+
+    def differs(state: StartState, what: str, o: I.Outcome, c: I.Outcome) -> None:
+        rep.different += 1
+        if rep.first_difference is None:
+            rep.first_difference = {"state": state.label, "difference": what,
+                                    "original_exit": exit_text(o, fn.names), "candidate_exit": exit_text(c, fn.names)}
+
     for index, st in enumerate(states):
         side = "original"
         try:
             o = runner(fn, st, False, max_steps, follow=follow)
+            if divided_by_zero(o):              # a difference when the candidate gets through without dividing by zero
+                side = "candidate"
+                c = runner(fn, st, True, max_steps, follow=follow)
+                if c.completed:
+                    differs(st, "only the original divides by zero", o, c)
+                    continue
+                side = "original"
             if not o.completed:
                 key = reason_key("original", o)
                 rep.not_checked[key] += 1
@@ -551,6 +656,9 @@ def check(fn: Function, states: list[StartState], runner, strict: bool = False, 
                 continue
             side = "candidate"
             c = runner(fn, st, True, max_steps, follow=follow)
+            if divided_by_zero(c):
+                differs(st, "only the candidate divides by zero", o, c)
+                continue
             if not c.completed and c.kind == "unsupported":
                 key = reason_key("candidate", c)
                 rep.not_checked[key] += 1
@@ -563,17 +671,16 @@ def check(fn: Function, states: list[StartState], runner, strict: bool = False, 
             elif c.fell_off and len(fn.original) != len(fn.candidate):
                 raise Undecided("both sides ran off their ends, and the ends differ")
             else:
-                diff = compare(o, c, st.sp, strict, returns, fn.names)
+                diff = compare(o, c, st.sp, strict, returns, fn.names, start_byte(fn, st))
             if diff is None:
                 rep.same += 1
+                if returns in ("int", "int64") and not strict and o.kind == "return" and o.state.fpr[0] != c.state.fpr[0]:
+                    rep.float_differs += 1
                 name = call_name(o, fn.names)
                 if name:
                     rep.up_to_call[name] += 1
                 continue
-            rep.different += 1
-            if rep.first_difference is None:
-                rep.first_difference = {"state": st.label, "difference": diff,
-                                        "original_exit": exit_text(o, fn.names), "candidate_exit": exit_text(c, fn.names)}
+            differs(st, diff, o, c)
         except NotChecked as e:
             undecided = isinstance(e, Undecided)
             key = f"cannot decide: {e.args[0]}" if undecided else f"{side} not checked: {e}"
@@ -621,6 +728,9 @@ def check(fn: Function, states: list[StartState], runner, strict: bool = False, 
         first = next(iter(rep.examples.values()), "")
         if first:
             rep.text += f" (first: {first})"
+    if rep.float_differs and rep.verdict in ("SAME_RESULTS", "SAME_TO_CALL"):
+        rep.text += (f". $f0 differs on {rep.float_differs} of the same states and was NOT compared (--returns {returns}): "
+                     "if the function returns a float, check it with --returns float")
     if follow:
         rep.text += " (calls into the module's code were followed)"
     elif follow_calls:
@@ -710,7 +820,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--states", type=int, default=200, help="random states (default 200; 0 with --captured only)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--captured", type=Path, action="append", default=[],
-                    help=f"captured starting states ({STATE_FORMAT} JSON file or directory); private, never committed")
+                    help=f"captured starting states ({STATE_FORMAT} JSON or .nksnap, a file or a directory); private, "
+                         "never committed")
     ap.add_argument("--returns", choices=sorted(RETURN_GPRS), default="int")
     ap.add_argument("--strict", action="store_true", help="compare every register and every written byte")
     ap.add_argument("--follow-calls", action="store_true",
@@ -740,7 +851,11 @@ def main(argv: list[str] | None = None) -> int:
             except NotChecked as e:
                 reports.append(Report(str(p), "NOT_CHECKED", str(e), interpreter=args.interp))
     for fn in fns:
-        reports.append(check(fn, states, runner, args.strict, args.returns, args.max_steps, args.interp,
+        mine = [s for s in states if s.entry in (None, fn.start)]
+        if len(mine) < len(states):
+            print(f"{TOOL}: {fn.label}: {len(states) - len(mine)} snapshot(s) of other functions left out",
+                  file=sys.stderr)
+        reports.append(check(fn, mine, runner, args.strict, args.returns, args.max_steps, args.interp,
                              args.follow_calls))
     for r in reports:
         print(r.line())

@@ -49,6 +49,29 @@ path = "toolchain/**"
 SPDX-FileCopyrightText = "2026 Jstar269 and contributors"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
+# The schedule file of psp-gcc-4.0.4d: our own two entries, the latencies of the Invizimals decompilation
+# (GPL-3.0-or-later) and the alg_hilo entry of the Monster Hunter Freedom Unite decompilation (CC0-1.0,
+# https://github.com/YggdrasziI/mhfu-decomp, tools/build_gcc404.sh). Together GPL-3.0-or-later.
+[[annotations]]
+path = "toolchain/gcc4/patches/allegrex-sched-4.0.4d.md"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 YggdrasziI and the Invizimals decompilation contributors", "2026 YggdrasziI and the Monster Hunter Freedom Unite decompilation contributors", "2026 Jstar269 and contributors"]
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Changes to GCC by the Invizimals decompilation (https://github.com/YggdrasziI/invizimals-decomp), unchanged
+# (toolchain/gcc4/README.md, changes 7 to 16).
+[[annotations]]
+path = "toolchain/gcc4/patches/invizimals-*.diff"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 YggdrasziI and the Invizimals decompilation contributors", "2026 Jstar269 and contributors"]
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "toolchain/gcc4/patches/invizimals-host-qsort-4.0.4.diff"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 YggdrasziI and the Invizimals decompilation contributors", "Copyright (c) 1992, 1993 The Regents of the University of California"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND BSD-3-Clause"
+
 # newlib's own licence list, byte for byte from the tarballs.
 [[annotations]]
 path = "third_party/**"
@@ -69,6 +92,24 @@ SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
 path = [
+  "src/eboot/__mdiff_08ba861c.c",
+  "src/eboot/_b2d_08ba8848.c",
+  "src/eboot/_lshift_08ba8460.c",
+  "src/eboot/_multadd_08ba7e48.c",
+  "src/eboot/_multiply_08ba8100.c",
+  "src/eboot/_ratio_08ba8b8c.c",
+  "src/eboot/_s2b_08ba7f58.c",
+  "src/eboot/_ulp_08ba87c8.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1991 by AT&T",
+  "Copyright (c) 1993 Martin Birgmeier",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-Gay-AT-T AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
   "src/eboot/_Balloc_08ba8c50.c",
   "src/eboot/__mcmp_08ba85b8.c",
 ]
@@ -82,6 +123,21 @@ SPDX-License-Identifier = "LicenseRef-Newlib-Gay-AT-T AND LicenseRef-Newlib-OAR 
 
 [[annotations]]
 path = [
+  "src/eboot/_fstat_r_08b9d4c4.c",
+  "src/eboot/_kill_r_08ba07ec.c",
+  "src/eboot/_lseek_r_08ba7d10.c",
+  "src/eboot/_sbrk_r_08ba0600.c",
+  "src/eboot/_write_r_08ba62e4.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1989-2000 On-Line Applications Research Corporation (OAR)",
+  "Copyright (c) 1993 Martin Birgmeier",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-OAR AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
   "src/eboot/isalnum_08b9dbb4.c",
   "src/eboot/isalpha_08b9dbcc.c",
   "src/eboot/isspace_08b9dbe4.c",
@@ -91,6 +147,20 @@ SPDX-FileCopyrightText = [
   "Copyright (c) 1994, 1997, 2001, 2002, 2003, 2004 Red Hat Incorporated",
 ]
 SPDX-License-Identifier = "LicenseRef-Newlib-Red-Hat"
+
+[[annotations]]
+path = [
+  "src/eboot/memset_08b9eb88.c",
+  "src/eboot/rand_08b9fb64.c",
+  "src/eboot/strcpy_08ba0e04.c",
+  "src/eboot/strncmp_08ba0f68.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1993 Martin Birgmeier",
+  "Copyright (c) 1994, 1997, 2001, 2002, 2003, 2004 Red Hat Incorporated",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-Red-Hat AND LicenseRef-Newlib-Birgmeier"
 
 [[annotations]]
 path = [
@@ -111,6 +181,19 @@ SPDX-License-Identifier = "LicenseRef-Newlib-Red-Hat AND LicenseRef-Newlib-Birgm
 
 [[annotations]]
 path = [
+  "src/eboot/_mktm_r_08b9ef28.c",
+  "src/eboot/_raise_r_08ba06d4.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1989-2000 On-Line Applications Research Corporation (OAR)",
+  "Copyright (c) 1993 Martin Birgmeier",
+  "Copyright (c) 1994, 1997, 2001, 2002, 2003, 2004 Red Hat Incorporated",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-Red-Hat AND LicenseRef-Newlib-OAR AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
   "src/eboot/_init_signal_r_08ba0670.c",
   "src/eboot/abort_08b9ca68.c",
 ]
@@ -124,9 +207,75 @@ SPDX-License-Identifier = "LicenseRef-Newlib-Red-Hat AND LicenseRef-Newlib-OAR A
 
 [[annotations]]
 path = [
+  "src/eboot/strcmp_08ba0d98.c",
+  "src/eboot/strncpy_08ba10e8.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1993 Martin Birgmeier",
+  "Copyright (c) 2001 Red Hat, Inc.",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-Red-Hat-2001 AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
+  "src/eboot/__ieee754_fmodf_08b85e80.c",
+  "src/eboot/__ieee754_sqrtf_08b86e5c.c",
+  "src/eboot/atan2f_08b84670.c",
+  "src/eboot/ceilf_08b83ef0.c",
+  "src/eboot/copysignf_08b8803c.c",
+  "src/eboot/cosf_08b83fcc.c",
+  "src/eboot/fabsf_08b840ac.c",
+  "src/eboot/finitef_08b87ec0.c",
+  "src/eboot/floorf_08b840bc.c",
+  "src/eboot/fmodf_08b84940.c",
+  "src/eboot/isnanf_08b87edc.c",
+  "src/eboot/logf_08b84acc.c",
+  "src/eboot/rint_08b87ca0.c",
+  "src/eboot/sinf_08b842a8.c",
+  "src/eboot/sqrtf_08b85154.c",
+  "src/eboot/tanf_08b84388.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (C) 1993 by Sun Microsystems, Inc.",
+  "Copyright (c) 1993 Martin Birgmeier",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-Sun-fdlibm AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
+  "src/eboot/fputs_08b9cef4.c",
+  "src/eboot/vsnprintf_08ba5ba4.c",
+  "src/eboot/vsprintf_08ba5c20.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1990 The Regents of the University of California",
+  "Copyright (c) 1993 Martin Birgmeier",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-UCB-Advertising-Notice AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
+  "src/eboot/__sccl_08ba4a3c.c",
+  "src/eboot/__sfvwrite_08b9d538.c",
+  "src/eboot/__sinit_08b9cdb0.c",
+  "src/eboot/__smakebuf_08b9dc30.c",
+  "src/eboot/__sseek_08ba0b20.c",
+  "src/eboot/__submore_08ba92c4.c",
+  "src/eboot/__swbuf_08ba5c94.c",
+  "src/eboot/__swrite_08ba0a9c.c",
+  "src/eboot/__swsetup_08ba635c.c",
   "src/eboot/fiprintf_08b9ce3c.c",
+  "src/eboot/fread_08b9cf3c.c",
+  "src/eboot/fwrite_08b9dadc.c",
   "src/eboot/putc_unlocked_08b9ce78.c",
+  "src/eboot/snprintf_08ba0868.c",
+  "src/eboot/sprintf_08ba08f4.c",
+  "src/eboot/sscanf_08ba0984.c",
   "src/eboot/std_08b9cd58_08b9cd58.c",
+  "src/eboot/ungetc_08ba93f4.c",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = [
@@ -135,6 +284,23 @@ SPDX-FileCopyrightText = [
   "Copyright (c) 1993 Martin Birgmeier",
 ]
 SPDX-License-Identifier = "LicenseRef-Newlib-UCB-Advertising-Notice AND LicenseRef-Newlib-OAR AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
+  "src/eboot/_calloc_r_08ba95b0.c",
+  "src/eboot/_free_r_08b9d1b4.c",
+  "src/eboot/_malloc_trim_r_08b9d090.c",
+  "src/eboot/_realloc_r_08b9fc20.c",
+  "src/eboot/printf_08b9fb0c.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1989-2000 On-Line Applications Research Corporation (OAR)",
+  "Copyright (c) 1990 The Regents of the University of California",
+  "Copyright (c) 1993 Martin Birgmeier",
+  "Copyright (c) 1994, 1997, 2001, 2002, 2003, 2004 Red Hat Incorporated",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-UCB-Advertising-Notice AND LicenseRef-Newlib-Red-Hat AND LicenseRef-Newlib-OAR AND LicenseRef-Newlib-Birgmeier"
 
 [[annotations]]
 path = [
@@ -160,6 +326,28 @@ SPDX-FileCopyrightText = [
   "Copyright (c) 1993 Martin Birgmeier",
 ]
 SPDX-License-Identifier = "LicenseRef-Newlib-UCB-BSD-3-Clause AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
+  "src/eboot/_strtoul_r_08ba910c.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1990 Regents of the University of California",
+  "Copyright (c) 1993 Martin Birgmeier",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-UCB-BSD-4-Clause AND LicenseRef-Newlib-Birgmeier"
+
+[[annotations]]
+path = [
+  "src/eboot/_strtol_r_08ba25bc.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Copyright (c) 1990 The Regents of the University of California",
+  "Copyright (c) 1993 Martin Birgmeier",
+]
+SPDX-License-Identifier = "LicenseRef-Newlib-UCB-BSD-4-Clause AND LicenseRef-Newlib-Birgmeier"
 
 [[annotations]]
 path = [
@@ -766,6 +954,7 @@ path = [
   "src/eboot/FUN_08aa0b14.c",
   "src/eboot/FUN_08aa0b70.c",
   "src/eboot/app_shutdown_089ecb2c.cpp",
+  "src/eboot/buf_append_0894af44.cpp",
   "src/eboot/clear_items_089329c4.cpp",
   "src/eboot/clear_items_08932ac4.cpp",
   "src/eboot/clear_items_08932bc4.cpp",
@@ -792,6 +981,7 @@ path = [
   "src/eboot/destroy_tree_owner_0891d3b8.cpp",
   "src/eboot/destroy_tree_owner_0891d5d8.cpp",
   "src/eboot/detach_pointer_08a04f40.cpp",
+  "src/eboot/dt_target_list_update_08a46f0c.cpp",
   "src/eboot/dtor_088b5904.c",
   "src/eboot/dtor_088b5a90.c",
   "src/eboot/dtor_089d4e94.cpp",
@@ -938,6 +1128,7 @@ path = [
   "src/eboot/map_find_08930c48.cpp",
   "src/eboot/map_find_0894feb0.cpp",
   "src/eboot/map_find_08996434.cpp",
+  "src/eboot/map_find_08aaa6b8.cpp",
   "src/eboot/map_index_08891114.cpp",
   "src/eboot/map_insert_08805418.cpp",
   "src/eboot/map_insert_088055c4.cpp",

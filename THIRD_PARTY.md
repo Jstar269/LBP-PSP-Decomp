@@ -58,7 +58,9 @@ functions from the user's own executable.
 - The game: your own copy of LittleBigPlanet (PSP, UCUS98744 v2.00) and a way to decrypt its executable locally.
 - GCC 4.0.x / 4.1.0 built for the PSP with the pspdev Allegrex patch and this project's measured changes:
   `toolchain/gcc4/` builds them from the GNU and pspdev sources (GPL; the project's patches and scripts are in that
-  directory and stay GPL-3.0-or-later).
+  directory and stay GPL-3.0-or-later). Some of the patches come from two other decompilations, Invizimals
+  (GPL-3.0-or-later, one with a BSD-3-Clause `qsort`) and Monster Hunter Freedom Unite (CC0-1.0):
+  `toolchain/gcc4/README.md` names them.
 - The decomp.me PSP compiler kits (psp-gcc 1.3.1 and 1.7.1, whose binutils 2.14 assembler the GCC 4 builds use;
   SN Systems SNC 1.2.7503 for a few objects), from the decomp community's compiler archive. They are proprietary
   Sony / SN Systems software and are never included here.

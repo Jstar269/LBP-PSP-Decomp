@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d536c end=0x088d5524 symbol=FUN_088d536c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp21h, Claude Opus 5.5); matching idiom: the last load (kind 4) is written out in place instead of through the load() helper, which gives retail's temporary stack slot order; exact match verified; names and types await human review. */
+/* Hand-written reconstruction from the disassembly (lane lbp21h, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Path;
 struct View { int data; int size; View(const Path &p); };
 extern "C" void FUN_08a9c014(Path *);
@@ -35,7 +35,7 @@ extern "C" void FUN_088d536c(Object *self)
     load(self, 0);
     load(self, 1);
     load(self, 2);
-    { Path p; FUN_088d4ae0(self, p, 4); FUN_088ebab8(DAT_08beee0c, p, false); }
+    load(self, 4);
     if (self->dirty) {
         self->dirty = 0;
         FUN_088cd5d4(DAT_08beed14->table_1c4, self, false);

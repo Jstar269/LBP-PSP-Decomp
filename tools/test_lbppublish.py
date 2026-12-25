@@ -352,7 +352,8 @@ class PublishTests(unittest.TestCase):
                       "`tools/lbppublish.py`, which needs that ledger.",
                       b["readme-glance"])
         self.assertIn("| `EBOOT.BIN` | 1 / 3 | 256 / 576 | 44.444 % |", b["readme-progress"])
-        page = "# T\n\n<!-- lbpfigures:begin readme-glance -->\n\nold\n\n<!-- lbpfigures:end -->\n\nAfter.\n"
+        self.assertNotIn("bytematch", "".join(b.values()))
+        page = "# T\n\n<!-- lbpfigures:begin readme-badges -->\n\nx\n\n<!-- lbpfigures:end -->\n<!-- lbpfigures:begin readme-glance -->\n\nold\n\n<!-- lbpfigures:end -->\n\nAfter.\n"
         filled = P.fill_blocks(page, b)
         self.assertTrue(filled.endswith("<!-- lbpfigures:end -->\n\nAfter.\n"))
         self.assertEqual(P.block_differences(filled, figs), ["README.md: block readme-progress is missing"])
@@ -370,9 +371,52 @@ class PublishTests(unittest.TestCase):
             (tree / P.FIGURES).write_text(json.dumps(figs), encoding="utf-8")
             (tree / R.REPORT_REL).write_text(R.render(R.build_report(figs)), encoding="utf-8")
             (tree / "README.md").write_text(P.fill_blocks(filled, b), encoding="utf-8")
+            self.assertEqual(P.audit(tree), 1)                        # the badges are missing
+            for rel, text in P.badge_svgs(figs).items():
+                (tree / rel).write_text(text, encoding="utf-8")
             self.assertEqual(P.audit(tree), 0)
             (tree / "README.md").write_text(filled, encoding="utf-8")
             self.assertEqual(P.audit(tree), 1)                        # the README disagrees with the figures
+            good = P.fill_blocks(filled, b)
+            stale = "<!-- lbpfigures:begin readme-badges -->\n\n[![Code matched: 99.9%](docs/progress-badge.svg)](x)\n\n<!-- lbpfigures:end -->\n"
+            for name, text in (("a second block before the right one", stale + good),
+                               ("no blocks any more", re.sub("<!-- lbpfigures:.*? -->\n", "", good))):
+                with self.subTest(name):
+                    (tree / "README.md").write_text(text, encoding="utf-8")
+                    self.assertEqual(P.audit(tree), 1)
+            (tree / "README.md").write_text(good, encoding="utf-8")
+            self.assertEqual(P.audit(tree), 0)
+
+    def test_table_badge_and_text_alternative_say_the_same_and_the_gate_finds_a_difference(self) -> None:
+        import xml.etree.ElementTree as ET
+        figs = {"A": {"t1_bytes": 1, "code_bytes": 4, "t1_functions": 1, "functions": 3},
+                "B": {"t1_bytes": 2, "code_bytes": 4, "t1_functions": 1, "functions": 3}}
+        self.assertEqual(P.headline(figs), ("37.5%", "33.3%"))
+        svgs = P.badge_svgs(figs)
+        root = ET.fromstring(svgs[P.PROGRESS_BADGE])
+        self.assertEqual([x.text for x in root.findall("{*}text")], ["code matched", "37.5%", "functions", "33.3%"])
+        self.assertEqual(root.get("aria-label"), "Code matched: 37.5%, functions matched: 33.3%")
+        lines = [float(x.get("width")) for x in root.findall("{*}rect") if x.get("y") == "17"]      # track, filled, twice
+        self.assertAlmostEqual(lines[1] / lines[0], 0.375, places=2)
+        self.assertAlmostEqual(lines[3] / lines[2], 0.333, places=2)
+        row = P.badge_row(figs)
+        for rel, text in svgs.items():
+            self.assertIn(f"[![{ET.fromstring(text).get('aria-label')}]({rel})]", row)
+        licences = ('[[annotations]]\npath = "**"\nSPDX-License-Identifier = "CC0-1.0"\n'
+                    '[[annotations]]\npath = "src/**"\nSPDX-License-Identifier = "GPL-3.0-or-later"\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            for rel, text in {**svgs, "REUSE.toml": licences, "src/a.c": ""}.items():
+                (tree / rel).parent.mkdir(exist_ok=True)
+                (tree / rel).write_text(text, encoding="utf-8")
+            self.assertEqual(P.badge_differences(tree, figs), [])
+            other = {**figs, "A": {**figs["A"], "t1_bytes": 2}}
+            self.assertEqual(P.badge_differences(tree, other), ["docs/progress-badge.svg differs from the figures and licences"])
+            (tree / P.PLATFORM_BADGE).unlink()
+            self.assertEqual(P.badge_differences(tree, figs), ["docs/platform-badge.svg is missing"])
+            (tree / P.PLATFORM_BADGE).write_text(svgs[P.PLATFORM_BADGE], encoding="utf-8")
+            (tree / "REUSE.toml").write_text(licences.replace("GPL-3.0-or-later", "MIT"), encoding="utf-8")
+            self.assertIn("carry CC0-1.0, MIT", P.badge_differences(tree, figs)[0])
 
     def test_the_report_files_are_published(self) -> None:
         tracked = ["tools/lbpreport.py", "tools/test_lbpreport.py", ".github/workflows/progress-report.yml",

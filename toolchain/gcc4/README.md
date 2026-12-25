@@ -7,8 +7,9 @@ binaries. Run everything inside Linux (WSL Ubuntu 24.04 is what the recorded bui
 
 | Build | Made from | Used by profiles (`cc=` in `src/`, counts at commit time) |
 | --- | --- | --- |
-| `psp-gcc-4.0.4c` | GCC 4.0.4 + pspdev patch 65aaa94632 + all six project changes | `gcc404xs-Os` (**PRIMARY** since 2026-11-09), `gcc404xs-O2`, every `gcc404x*` profile |
-| `psp-gcc-4.0.4x` | GCC 4.0.4 + pspdev patch 65aaa94632 + project changes 1-5 | `gcc404p*`/`gcc404ps*`: the previous primary build (until 2026-11-09), kept to undo the migration and re-run any proof under it |
+| `psp-gcc-4.0.4d` | GCC 4.0.4 + pspdev patch 65aaa94632 + changes 1-16 | `gcc404xs-Os` (**PRIMARY** since 2026-12-23), `gcc404xs-O2`, every `gcc404x*` profile |
+| `psp-gcc-4.0.4c` | GCC 4.0.4 + pspdev patch 65aaa94632 + project changes 1-6 | `gcc404c*`/`gcc404cs*`: the primary build from 2026-11-09 to 2026-12-23, kept to undo the migration and re-run any proof under it |
+| `psp-gcc-4.0.4x` | GCC 4.0.4 + pspdev patch 65aaa94632 + project changes 1-5 | `gcc404p*`/`gcc404ps*`: the primary build until 2026-11-09, kept to undo the migration and re-run any proof under it |
 | `psp-gcc-4.0.2x` | GCC 4.0.2 + pspdev patch 65aaa94632 + the three tuning changes (no ins-from-zero) | `gcc402x-Os` (989), `gcc402x-O2` (151), `gcc402x-O1` (104) |
 | `psp-gcc-4.0.2h` | GCC 4.0.2 + pspdev patch 65aaa94632, unchanged | `gcc402t-Os` (56), `gcc402t-O2` (10) (with `-mtune=r4000`) |
 | `psp-gcc-4.1.0s` | GCC 4.1.0 + pspdev `gcc-4.1.0-PSP.patch` (7be303fec4), unchanged | `gcc410-Os` (1,975) |
@@ -44,6 +45,32 @@ adopted (owner decisions 2026-10-27 and 2026-10-28; evidence in `docs/TOOLCHAIN.
    written `volatile` (retail fills slots with VFPU loads and vector operations) -
    `lbp-copy-order-asm-slot-4.0.4.diff`, applied after change 5. 4.0.4c = the 4.0.4x recipe plus this diff
    (`sh build.sh 4.0.4c`); 4.0.4x stays buildable as before. Full regression of all 6,474 sources under it: EXACT.
+
+Changes 7 to 16 (4.0.4d only, 2026-12-23) were found on other PSP games by two public decompilations that build on this
+kit, and measured on this game one by one (`docs/TOOLCHAIN.md`, Findings log 2026-12-23). The `invizimals-*.diff` files
+are those of the Invizimals decompilation (<https://github.com/YggdrasziI/invizimals-decomp>, `tools/gcc/`, commit
+5fdcbeb3), unchanged; "MHFU" is the Monster Hunter Freedom Unite decompilation
+(<https://github.com/YggdrasziI/mhfu-decomp>, commit f2a842f8, `notes/COMPILER.md` and `tools/build_gcc404.sh`; the
+repository is CC0-1.0). The `alg_hilo` lines of change 9 are that script's own text; changes 10 and 16 are its values:
+
+7. block copies: a copy whose alignment is not known tests it at run time and has one loop for each case, as GCC 3.3
+   did - `invizimals-block-move-4.0.4.diff`;
+8. latencies of float conversions, moves, comparisons, single multiplications, `mtc1`/`mfc1`, integer multiplications,
+   single divisions and square roots (Invizimals) - `allegrex-sched-4.0.4d.md`, copied in place of `allegrex-sched.md`;
+9. `mthi`/`mtlo`/`mfhi`/`mflo` do not wait for generic.md's long latency (MHFU) - same file;
+10. an integer multiplication holds the multiplier for five cycles (MHFU) - same file;
+11. `BRANCH_COST` 3 in place of 2 - `invizimals-branch-cost-4.0.4.diff`;
+12. the host's `qsort`: the compiler sorts equal-sized stack variables in the order of the BSD `qsort` of Cygwin's
+    newlib, which is not stable from seven entries on - `invizimals-host-qsort-4.0.4.diff` (the function is
+    BSD-3-Clause, The Regents of the University of California);
+13. `madd`/`msub` through LO, `mtlo; madd; mflo` - `invizimals-madd-4.0.4.diff`;
+14. `ins` from a register for a bit field in memory - `invizimals-insv-4.0.4.diff`;
+15. an integer multiplication costs 6 (ours: 5 or 6 gives the same bytes in every source here, 4, 7, 8 and 17 lose
+    matches; 6 was chosen) - `lbp-multiply-align-4.0.4.diff`;
+16. the largest alignment is 16 bytes (MHFU) - same diff.
+
+Two more changes of these projects are not taken, because no function of this game shows them: Invizimals' order of
+hard registers (`hard-regs`) and MHFU's `abs`.
 
 `trees/psp-gcc-<build>.sha256` holds the SHA-256 of every source file the pspdev patch and these changes touch, taken
 from the recorded builds' work trees (for 4.0.2x, whose work tree a later experiment edited, from this kit's
@@ -86,7 +113,7 @@ rebuild, whose binaries equal the recorded ones); `build.sh` checks them before 
 ```sh
 export PSPDEV_BIN=/path/to/pspdev/bin            # required
 export LBP_GCC4_ROOT=$HOME/lbp-gcc4              # the prefix (this is the default); lbp-config.json gcc4_home
-sh toolchain/gcc4/build.sh all                   # or any of: 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.1.0s
+sh toolchain/gcc4/build.sh all                   # or any of: 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.1.0s
 sh toolchain/gcc4/check.sh                       # compare with the recorded builds
 ```
 
@@ -175,11 +202,17 @@ linker and objdump), and other GNU `patch` versions (the 4.0.4 fuzz application 
 
 GCC 4.0.2, 4.0.4 and 4.1.0 and the pspdev/ps2dev Allegrex patches are GPL-2.0-or-later (GNU GCC; the patches modify
 it). The kit's own files (the scripts, `sony-as`, the diffs, `allegrex-sched.md`, the hash lists) are
-GPL-3.0-or-later, as `REUSE.toml` gives `toolchain/**`. The diffs and `allegrex-sched.md` modify and extend
+GPL-3.0-or-later, as `REUSE.toml` gives `toolchain/**` (`invizimals-host-qsort-4.0.4.diff`: with BSD-3-Clause). The diffs and `allegrex-sched.md` modify and extend
 GPL-2.0-or-later GCC files; "or any later version" lets them be combined under GPL-3.0-or-later, so a compiler built
 with them is distributable under GPL-3.0-or-later, with its corresponding source being the GNU tarball, the pspdev
 patch and these files. The Sony assembler and the pspdev binutils are not part of the kit; they come under their own
 terms from the sources named above.
+
+`allegrex-sched-4.0.4d.md` also holds three lines (`alg_hilo`) of the Monster Hunter Freedom Unite decompilation
+(YggdrasziI, CC0-1.0). The five `invizimals-*.diff` files are the work of the Invizimals decompilation (YggdrasziI), taken unchanged under the
+GPL-3.0-or-later they carry; `allegrex-sched-4.0.4d.md` holds its latencies too. The `qsort` in
+`invizimals-host-qsort-4.0.4.diff` is the 4.4BSD algorithm, BSD-3-Clause (The Regents of the University of California),
+which may be combined with GPL code.
 
 ## Provenance
 

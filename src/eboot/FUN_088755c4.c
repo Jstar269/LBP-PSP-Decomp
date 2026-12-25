@@ -1,23 +1,27 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088755c4 end=0x08875664 symbol=FUN_088755c4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17a, Codex GPT-6); matching idiom: VLA reserve is length+9 bytes, whose toolchain lowering yields the retail aligned stack adjustment; exact match verified; names and types await human review. */
-typedef unsigned int u32;
+/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
-extern int FUN_08baa744(void *, void *, void *, char **, u32 *);
-extern void FUN_08ba10e8(void *, const void *, u32);
-extern u32 FUN_08878884(u32, const char *);
+extern int FUN_08baa744(int, int, void *, char **, unsigned *);
+extern void FUN_08ba10e8(char *, char *, unsigned);
+extern int FUN_08878884(void *, char *);
 
-u32 FUN_088755c4(char *param_1, u32 *param_2, void *param_3)
+struct Obj {
+    int pad[4];
+    int f10;
+    int f14;
+};
+
+int FUN_088755c4(struct Obj *self, void **param_2, void *param_3)
 {
-  char *local_40;
-  u32 local_3c;
-  int count = FUN_08baa744(*(void **)(param_1 + 0x10), *(void **)(param_1 + 0x14), param_3, &local_40, &local_3c);
-  u32 result = 0;
+    char *ptr;
+    unsigned len;
+    int ret = 0;
 
-  if (count > 0) {
-    char buffer[local_3c + 9];
-    FUN_08ba10e8(buffer, local_40, local_3c);
-    buffer[local_3c] = 0;
-    result = FUN_08878884(param_2[0], buffer);
-  }
-  return result;
+    if (FUN_08baa744(self->f10, self->f14, param_3, &ptr, &len) > 0) {
+        char buf[len + 1];
+        FUN_08ba10e8(buf, ptr, len);
+        buf[len] = 0;
+        ret = FUN_08878884(*param_2, buf);
+    }
+    return ret;
 }

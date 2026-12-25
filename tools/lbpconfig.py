@@ -68,7 +68,7 @@ KEYS: dict[str, Key] = {
                     "(not needed to build or verify).", optional=True),
     "gcc4_home": Key("wsl", "",
                      "WSL directory holding the open-source GCC 4.x PSP cross compilers this project builds from the "
-                     "GNU and pspdev sources (toolchain/gcc4/README.md): psp-gcc-4.0.4c/ (the primary profile), "
+                     "GNU and pspdev sources (toolchain/gcc4/README.md): psp-gcc-4.0.4d/ (the primary profile), "
                      "psp-gcc-4.0.2x/, psp-gcc-4.0.2h/, psp-gcc-4.1.0s/ and the others the profiles name."),
     "decryptor": Key("host", "",
                      "Host path of the PSP game decryptor script that tools/lbpintake.py runs on your own disc image "

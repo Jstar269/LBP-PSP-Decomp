@@ -38,6 +38,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lbpbadge
 import lbporigin
 
 ROOT = lbporigin.ROOT
@@ -45,6 +46,7 @@ PROJECT_COPYRIGHT = "2026 Jstar269 and contributors"
 
 # sha256 of the newlib release tarballs the sources were reconstructed from (PROVENANCE.json beside them).
 TARBALLS = {
+    "1.12.0": "93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea",
     "1.13.0": "c8562ef73ced13940829faa5f6a8ce4fd1d44e45388b3043ce58baedf03830d9",
     "1.14.0": "7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23",
     "1.15.0": "c4496102d38c59d1a47ddd5481af35caa1f65b76e2a94d9607737e17fd9e4465",
@@ -53,6 +55,15 @@ TARBALLS = {
 # of the tarballs for "copyright", "permission to use" and "redistribution"). They fall under the default
 # copyright of newlib's COPYING.NEWLIB: Red Hat Incorporated.
 NO_OWN_NOTICE = {
+    # newlib 1.12.0 (2026-12-23)
+    ("1.12.0", "libc/machine/mips/memset.c"),
+    ("1.12.0", "libc/signal/signal.c"),
+    ("1.12.0", "libc/stdio/printf.c"),
+    ("1.12.0", "libc/stdlib/mallocr.c"),
+    ("1.12.0", "libc/stdlib/rand.c"),
+    ("1.12.0", "libc/string/strcpy.c"),
+    ("1.12.0", "libc/string/strncmp.c"),
+    ("1.12.0", "libc/time/mktm_r.c"),
     ("1.13.0", "libc/string/strcasecmp.c"),
     ("1.14.0", "libc/search/bsearch.c"), ("1.14.0", "libc/stdlib/abort.c"), ("1.14.0", "libc/stdlib/mbrtowc.c"),
     ("1.14.0", "libc/stdlib/mbtowc_r.c"), ("1.14.0", "libc/stdlib/wcrtomb.c"), ("1.14.0", "libc/stdlib/wcsrtombs.c"),
@@ -65,15 +76,25 @@ NO_OWN_NOTICE = {
     ("1.14.0", "libc/string/strncat.c"), ("1.14.0", "libc/string/strstr.c"),
 }
 RED_HAT_DEFAULT = {   # the default copyright of COPYING.NEWLIB in each release
+    "1.12.0": "Copyright (c) 1994, 1997, 2001, 2002, 2003, 2004 Red Hat Incorporated",
     "1.13.0": "Copyright (c) 1994, 1997, 2001, 2002, 2003, 2004 Red Hat Incorporated",
     "1.14.0": "Copyright (c) 1994, 1997, 2001, 2002, 2003, 2004, 2005 Red Hat Incorporated",
 }
 # The identifiers in LICENSES/ for the newlib notices, in the order they are written in an expression.
 ID_ORDER = ["LicenseRef-Newlib-UCB-BSD-4-Clause", "LicenseRef-Newlib-UCB-BSD-3-Clause",
             "LicenseRef-Newlib-UCB-Advertising-Notice", "LicenseRef-Newlib-Gay-AT-T", "LicenseRef-Newlib-Sun-fdlibm",
-            "LicenseRef-Newlib-Red-Hat", "LicenseRef-Newlib-OAR", "LicenseRef-Newlib-Birgmeier"]
+            "LicenseRef-Newlib-Red-Hat", "LicenseRef-Newlib-Red-Hat-2001", "LicenseRef-Newlib-OAR",
+            "LicenseRef-Newlib-Birgmeier"]
 # The licence of the project's own part of a near miss in wip/ (the generic src/**, wip/** annotation of REUSE.toml).
 PROJECT_LICENCE = "CC0-1.0"
+# The README's licence badge names the licences of the project's own files (owner decision 2026-12-22); third-party parts
+# (THIRD_PARTY_LICENCES and every LicenseRef text) keep their own, which its text alternative says. `check` and the audit
+# of the public tree (lbppublish.py) refuse a licence map whose own files carry anything else, more or less.
+BADGE_LICENCES = ("CC0-1.0", "GPL-3.0-or-later")
+THIRD_PARTY_LICENCES = ("Zlib", "BSD-3-Clause")   # BSD: the qsort in toolchain/gcc4/patches/invizimals-host-qsort
+LICENCE_BADGE = "docs/license-badge.svg"
+LICENCE_NAMES = " + ".join(x.removesuffix("-or-later") for x in BADGE_LICENCES)
+LICENCE_ALT = f"License: {LICENCE_NAMES}; third-party parts keep their own licences"
 
 LIB_NOTE = re.compile(r"Library source: newlib (?P<ver>\d+\.\d+\.\d+) (?P<dir>\w+)/(?P<file>\w+)\.c function (?P<fn>\w+)")
 ADAPTED_NOTE = re.compile(r"Library source: newlib (?P<dir>libm) (?P<file>\w+)\.c function (?P<fn>\w+)")
@@ -114,6 +135,8 @@ def families(text: str) -> dict[str, set[str]]:
             found["LicenseRef-Newlib-OAR"].add("Copyright (c) 1989-2000 On-Line Applications Research Corporation (OAR)")
         elif "David M. Gay" in flat:
             found["LicenseRef-Newlib-Gay-AT-T"].add("Copyright (c) 1991 by AT&T")
+        elif "Copyright (c) 2001 Red Hat, Inc." in flat and "The authors hereby grant permission" in flat:
+            found["LicenseRef-Newlib-Red-Hat-2001"].add("Copyright (c) 2001 Red Hat, Inc.")
         elif "Sun Microsystems" in flat:
             found["LicenseRef-Newlib-Sun-fdlibm"].add("Copyright (C) 1993 by Sun Microsystems, Inc.")
         elif "Regents of the University of California" in flat and "Copyright" in flat:
@@ -169,7 +192,7 @@ class Entry:
         m = LIB_NOTE.search(head)
         if m:
             self.ver, self.function = m["ver"], m["fn"]
-            self.upstream = m["dir"].replace("_", "/", 1) + "/" + m["file"] + ".c"
+            self.upstream = m["dir"].replace("_", "/") + "/" + m["file"] + ".c"   # libc_machine_mips has two
         else:
             m = ADAPTED_NOTE.search(head) or IDENTIFIED_NOTE.search(self.text[:3000])
             if m is None:
@@ -321,6 +344,28 @@ def license_ids(expression: str) -> set[str]:
     return {t for t in re.split(r"[\s()]+", expression) if t and t not in ("AND", "OR", "WITH")}
 
 
+def licence_badge() -> str:
+    return lbpbadge.draw([lbpbadge.Pill("license", LICENCE_NAMES)], LICENCE_ALT)
+
+
+def badge_problems(expressions: set[str]) -> list[str]:
+    """What is wrong with the licence badge when files carry these SPDX expressions (the effective ones of the map)."""
+    own = {x for e in expressions for x in license_ids(e)
+           if not x.startswith("LicenseRef-") and x not in THIRD_PARTY_LICENCES}
+    return [] if own == set(BADGE_LICENCES) else [
+        f"the README's licence badge says {LICENCE_NAMES}, but the project's own files carry {', '.join(sorted(own)) or 'none'} "
+        "(BADGE_LICENCES)"]
+
+
+def effective_expressions(toml_text: str, files: list[str]) -> set[str]:
+    """The licence expressions a licence map gives `files`, by the last matching annotation of each."""
+    maps = [([glob_regex(p) for p in ([a["path"]] if isinstance(a["path"], str) else a["path"])],
+             a["SPDX-License-Identifier"]) for a in tomllib.loads(toml_text).get("annotations", [])]
+    hits = [next((x for pats, x in reversed(maps) if any(p.match(f) for p in pats)), None)
+            for f in files if not reuse_ignored(f)]
+    return {h if isinstance(h, str) else " AND ".join(h) for h in hits if h}
+
+
 def check_command() -> int:
     problems: list[str] = []
     config = tomllib.loads(REUSE_TOML.read_text(encoding="utf-8"))
@@ -362,6 +407,10 @@ def check_command() -> int:
     present = {p.stem for p in LICENSES.glob("*.txt")}
     for lid in sorted(present - used):
         print(f"warning: LICENSES/{lid}.txt is not used by any effective annotation")
+    problems += badge_problems({expression(n) for n in effective.values()})
+    shown = ROOT / LICENCE_BADGE            # only the public tree has the drawing
+    if shown.is_file() and shown.read_text(encoding="utf-8") != licence_badge():
+        problems.append(f"{LICENCE_BADGE} is not the licence badge of this tool (lbppublish.py writes it)")
     # the library block must be current and give every zlib/libstdc++ source its library's terms
     libs = library_paths()
     toml_text = REUSE_TOML.read_text(encoding="utf-8")

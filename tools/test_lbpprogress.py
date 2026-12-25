@@ -40,7 +40,7 @@ PROOFS = [{"module": "EBOOT.BIN", "start": "0x00001000", "end": "0x00001040", "s
            "status": "EXACT"},
           {"module": "EBOOT.BIN", "start": "0x00001080", "end": "0x000010c0", "source": "src/eboot/b_00001080.c",
            "status": "EXACT"}]
-README = ("# t\n\n<!-- lbpfigures:begin readme-glance -->\n\nx\n\n<!-- lbpfigures:end -->\n\n"
+README = ("# t\n\n<!-- lbpfigures:begin readme-badges -->\n\nx\n\n<!-- lbpfigures:end -->\n\n<!-- lbpfigures:begin readme-glance -->\n\nx\n\n<!-- lbpfigures:end -->\n\n"
           "<!-- lbpfigures:begin readme-progress -->\n\nx\n\n<!-- lbpfigures:end -->\n")
 COMPLETION = ("# What 100% means\n\n<!-- lbpprogress:begin tiers -->\n\nx\n\n<!-- lbpprogress:end -->\n\nEnd.\n\n"
               "## Corrections\n\n<!-- lbpprogress:begin corrections -->\n\nx\n\n<!-- lbpprogress:end -->\n")
@@ -53,7 +53,7 @@ def source(start: int, end: int, symbol: str) -> str:
 
 def make_tree(root: Path, figures: dict | None = None) -> Path:
     """A complete public tree: figures, rows, boundary list, sources, ORIGINS.json, the objdiff report, the README
-    blocks, progress.json, the ladder block and the milestone record, all consistent."""
+    blocks and badges, progress.json, the ladder block and the milestone record, all consistent."""
     figures = json.loads(json.dumps(figures or FIGURES))
     for d in ("data", "docs", "src/eboot"):
         (root / d).mkdir(parents=True, exist_ok=True)
@@ -68,6 +68,8 @@ def make_tree(root: Path, figures: dict | None = None) -> Path:
                                                    "src/eboot/b_00001080.c": "newlib"}), encoding="utf-8")
     (root / R.REPORT_REL).write_text(R.render(R.build_report(figures, ROWS)), encoding="utf-8")
     (root / "README.md").write_text(P.fill_blocks(README, P.render_blocks(figures)), encoding="utf-8")
+    for rel, text in P.badge_svgs(figures).items():
+        (root / rel).write_text(text, encoding="utf-8")
     (root / G.COMPLETION_REL).write_text(COMPLETION, encoding="utf-8")
     shutil.copyfile(TOOLS.parent / MS.DEFS_REL, root / MS.DEFS_REL)
     G.write_tree(root)

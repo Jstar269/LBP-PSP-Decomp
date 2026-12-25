@@ -67,6 +67,9 @@ class Fault(Exception):
         self.why = why
 
 
+DIVISION_BY_ZERO = "division by zero"        # how the detail of such a stop starts
+
+
 class Refused(Exception):
     """An instruction or operand the interpreter does not model; kind is the stop kind."""
 
@@ -149,6 +152,7 @@ class Outcome:
     before: dict[int, int] = field(default_factory=dict)   # every written byte: its value before the run
     after: dict[int, int] = field(default_factory=dict)    # and after it
     fell_off: bool = False        # control ran past the function's last instruction without a jump
+    low_sp: int = field(kw_only=True)       # the lowest value sp had: the frames of this run lie above it
 
     @property
     def completed(self) -> bool:
@@ -339,6 +343,7 @@ class Interpreter:
         self.follow = tuple((lo & MASK, hi & MASK) for lo, hi in follow)
         self.track = track or Track(start, end)
         self.link_bit = False
+        self.low_sp = state.gpr[29]
 
     def inside(self, pc: int) -> bool:
         """The run goes on at pc: the function's own bytes, or code it follows into."""
@@ -392,6 +397,7 @@ class Interpreter:
                 return self._out(e.kind, pc, steps, detail=f"{e.detail} (instruction 0x{w:08x} at 0x{pc:08x})")
             steps += 1
             self.track.ran(pc, w)
+            self.low_sp = min(self.low_sp, self.s.gpr[29])
             if pending is not None:
                 pc, pending = pending, None
                 continue
@@ -406,7 +412,7 @@ class Interpreter:
     def _out(self, kind: str, pc: int, steps: int, target: int | None = None, detail: str = "") -> Outcome:
         before = dict(sorted(self.mem.before.items()))
         return Outcome(kind, self.s.copy(), pc, target, detail, steps, before, self.mem.written(),
-                       self.track.fell_off)
+                       self.track.fell_off, low_sp=self.low_sp)
 
     # one instruction: None (fall through), "skip", or (successor after the delay slot, linking) --------------
     def execute(self, w: int, pc: int):
@@ -587,7 +593,7 @@ class Interpreter:
             s.hi, s.lo = product >> 32, product & MASK
         elif f in (0x1A, 0x1B):
             if b == 0:
-                raise Refused("unsupported", "division by zero (the hardware result is not modelled)")
+                raise Refused("unsupported", f"{DIVISION_BY_ZERO} (the hardware result is not modelled)")
             if f == 0x1A:
                 x, y = s32(a), s32(b)
                 if x == -(1 << 31) and y == -1:

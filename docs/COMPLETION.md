@@ -67,12 +67,12 @@ The tier ladder of the published figures, over the same strict scope (generated;
 
 | Tier | Bytes | Share of the strict scope (4,088,394 B) |
 |---|---|---|
-| T1: function matches (published sources) | 806,112 B | 19.717% |
+| T1: function matches (published sources) | 831,088 B | 20.328% |
 | T2: whole-module build | not measured | 0.000% |
 | T3: shifted build | not measured | 0.000% |
 | T4: strict (reviewed) | 0 B | 0.000% |
 
-Measured from `data/public-figures.json` (the accepted proofs of 2026-12-22) by `tools/lbpprogress.py`; the strict scope is every byte of every module `data/modules.json` lists. T1 counts published sources only, so Sony SDK code matched in the maintainer's tree is not in it. A tier that is not measured counts 0. [`progress.json`](../progress.json) is the strict figure as a badge.
+Measured from `data/public-figures.json` (the accepted proofs of 2026-12-24) by `tools/lbpprogress.py`; the strict scope is every byte of every module `data/modules.json` lists. T1 counts published sources only, so Sony SDK code matched in the maintainer's tree is not in it. A tier that is not measured counts 0. [`progress.json`](../progress.json) is the strict figure as a badge.
 
 <!-- lbpprogress:end -->
 
@@ -148,8 +148,9 @@ privately by a source held back as Sony code) is taken in by its module's not-pu
 scope (`public_scope_bytes`, `public_scope_functions`) is then a drop that needs a recorded correction. Any other
 function that leaves its unit (moved to a unit where it is not matched or
 is smaller, or unmatched and not taken in by the module's unlisted unit) is never a correction. Neither is a drop
-caused by missing inputs or lost sources (a whole-module build that is no longer current, for example): those are
-fixed, not recorded.
+caused by missing inputs or lost sources: those are fixed, not recorded. For a whole-module build that is no longer
+current the publish step enforces it: while a module's T2 (or T3) is not measured, an entry that records its figures
+refuses the publish.
 
 The recorded corrections (generated from `data/figure-corrections.json`; do not edit by hand):
 

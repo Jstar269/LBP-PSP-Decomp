@@ -1,4 +1,4 @@
-/* LBPMATCH module=EBOOT.BIN start=0x08823048 end=0x088230a0 symbol=FUN_08823048 lang=c99 cc=gcc171-Os rodata=0x08bac164 rodata=0x08bac164 */
+/* LBPMATCH module=EBOOT.BIN start=0x08823048 end=0x088230a0 symbol=FUN_08823048 lang=c99 cc=gcc171-Os rodata=0x08bac164 */
 /* Hand-written reconstruction from the disassembly (lane lbp3a, Claude Sonnet 5.5); near miss, 2 word(s) differ; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;

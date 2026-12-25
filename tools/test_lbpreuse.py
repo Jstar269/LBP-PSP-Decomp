@@ -48,6 +48,23 @@ class ReuseTests(unittest.TestCase):
         self.assertIn('SPDX-License-Identifier = "GPL-3.0-or-later"', block)
         self.assertNotIn("CC0", block)
 
+    def test_the_licence_badge_names_the_licences_of_the_projects_own_files(self) -> None:
+        both = {"CC0-1.0", "GPL-3.0-or-later"}
+        third = {"Zlib", "LicenseRef-Newlib-Red-Hat AND LicenseRef-Newlib-OAR"}
+        self.assertEqual(R.badge_problems(both), [])
+        self.assertEqual(R.badge_problems(both | third), [])                    # third-party parts keep their own
+        self.assertIn("carry CC0-1.0 ", R.badge_problems({"CC0-1.0"} | third)[0])
+        self.assertIn("CC0-1.0, GPL-3.0-or-later, MIT", R.badge_problems(both | {"MIT"})[0])
+        self.assertIn(">CC0-1.0 + GPL-3.0<", R.licence_badge())
+        self.assertIn('aria-label="License: CC0-1.0 + GPL-3.0; third-party parts keep their own licences"', R.licence_badge())
+
+    def test_the_last_matching_annotation_decides_the_licence(self) -> None:
+        toml = ('[[annotations]]\npath = "src/**"\nSPDX-License-Identifier = "CC0-1.0"\n'
+                '[[annotations]]\npath = ["src/a.c", "docs/**"]\nSPDX-License-Identifier = "GPL-3.0-or-later"\n')
+        self.assertEqual(R.effective_expressions(toml, ["src/a.c"]), {"GPL-3.0-or-later"})
+        self.assertEqual(R.effective_expressions(toml, ["src/a.c", "src/b.c", "LICENSE", "other"]),
+                         {"CC0-1.0", "GPL-3.0-or-later"})
+
     def test_a_gpl_derived_class_without_terms_is_named(self) -> None:
         classes = {"src/eboot/b.c": "libgcc", "src/eboot/a.c": "libgcc", "src/eboot/g.c": "game",
                    "src/eboot/s.c": "libstdc++"}
@@ -97,7 +114,7 @@ class CheckCommandTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
         (self.root / "LICENSES").mkdir()
-        for lid in ("CC0-1.0", "LicenseRef-Newlib-Red-Hat", "LicenseRef-Newlib-COPYING-NEWLIB"):
+        for lid in ("CC0-1.0", "GPL-3.0-or-later", "LicenseRef-Newlib-Red-Hat", "LicenseRef-Newlib-COPYING-NEWLIB"):
             (self.root / "LICENSES" / f"{lid}.txt").write_text(lid + "\n", encoding="utf-8")
         (self.root / "data").mkdir()
         (self.root / "data" / "origin-regions.json").write_text(json.dumps({"module": "EBOOT.BIN", "regions": [
@@ -106,8 +123,11 @@ class CheckCommandTests(unittest.TestCase):
         (self.root / "third_party" / "newlib").mkdir(parents=True)
         (self.root / "third_party" / "newlib" / "README.md").write_text(f"{R.BEGIN_MD}\n{R.END_MD}\n", encoding="utf-8")
         (self.root / "REUSE.toml").write_text(BASE_TOML.format(begin=R.BEGIN_TOML, end=R.END_TOML,
-                                                               begin_libs=R.BEGIN_LIBS, end_libs=R.END_LIBS),
+                                                               begin_libs=R.BEGIN_LIBS, end_libs=R.END_LIBS)
+                                              + '\n[[annotations]]\npath = "toolchain/gcc4/**"\n'
+                                                'SPDX-FileCopyrightText = "2026 X"\nSPDX-License-Identifier = "GPL-3.0-or-later"\n',
                                               encoding="utf-8")
+        self.add("toolchain/gcc4/build.sh", "")
         classify = lbporigin.classify
         self.patches = [patch.object(R, "ROOT", self.root), patch.object(R, "REUSE_TOML", self.root / "REUSE.toml"),
                         patch.object(R, "LICENSES", self.root / "LICENSES"),
@@ -137,6 +157,22 @@ class CheckCommandTests(unittest.TestCase):
                 R.newlib_command(write=True)
             rc = R.check_command()
         return rc, out.getvalue()
+
+    def test_the_licence_badge_must_match_the_map_and_the_drawing(self) -> None:
+        self.add("src/eboot/FUN_08900000.c", GAME + "int f(void) { return 0; }\n")
+        (self.root / "docs").mkdir()
+        shown = self.root / R.LICENCE_BADGE
+        shown.write_text(R.licence_badge(), encoding="utf-8")
+        self.assertEqual(self.check()[0], 0)
+        shown.write_text(R.licence_badge().replace("GPL-3.0", "MIT"), encoding="utf-8")
+        rc, out = self.check()
+        self.assertEqual(rc, 1)
+        self.assertIn("docs/license-badge.svg is not the licence badge", out)
+        shown.unlink()
+        subprocess.run(["git", "rm", "-q", "-f", "toolchain/gcc4/build.sh"], cwd=self.root, check=True)
+        rc, out = self.check()                      # no GPL file left: the badge would claim too much
+        self.assertEqual(rc, 1)
+        self.assertIn("the project's own files carry CC0-1.0 ", out)
 
     def test_fixture_is_compliant(self) -> None:
         self.add("src/eboot/FUN_08900000.c", GAME + "int f(void) { return 0; }\n")

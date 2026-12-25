@@ -120,8 +120,9 @@ project (cross-project clone and m2c):
 A near miss is MISMATCH to `lbpmatch.py` whether it computes the same results as retail or not.
 `python tools/lbpcheck.py wip/<file>.c` tells the two apart: after `lbpmatch.py` has linked the file, it runs the
 retail function and the linked candidate from the same starting states and compares what each computes. It needs the
-campaign directory (`campaign_root`) for the retail module; the candidate side is the file's own build products. The
-tool, its states and its output are the same as hst-decomp's `tools/hstcheck.py`.
+campaign directory (`campaign_root`) for the retail module; the candidate side is the file's own build products. hst-decomp's
+`tools/hstcheck.py` is the same check, with the same random states and verdicts; it reads snapshots with `--snapshot`
+instead of `--captured`.
 
 - **States.** 200 random states by default (`--states N`, `--seed S`; state i of a seed is the same everywhere, and the
   same as in hst-decomp): every register, HI/LO, every FPU register and a 64 KiB scratch region and 64 KiB stack hold
@@ -130,8 +131,11 @@ tool, its states and its output are the same as hst-decomp's `tools/hstcheck.py`
   globals read their retail initial values. On the owner's machine, `--captured PATH` adds states captured from a
   real run: JSON objects `{"format": "psp-check-state.v1", "gpr": {"a0": "0x..."}, "fpr": {"f12": "0x..."}, "hi",
   "lo", "fcr31", "memory": [{"address": "0x...", "hex": "..."}]}` (registers by name, missing ones are 0; the memory
-  blocks are the only memory besides the module). A capture holds game memory: keep it under `try/` or outside the
-  checkout.
+  blocks are the only memory besides the module). It also reads `.nksnap` snapshots, which
+  [Nakagawa Recomp](https://github.com/Jstar269/nakagawa-recomp) writes from your own game while it plays
+  (a `make VERIFY=1` build with `SR_VERIFY_CAPTURE` set, in its docs/DEBUGGING.md; today it writes one only for a call
+  whose translated code disagrees with its reference interpreter). A snapshot starts one function's call and is used
+  for that function only; memory it leaves out was zero. A capture holds game memory: keep it under `try/` or outside the checkout.
 - **Running.** Each side runs until control leaves its bytes: a return, its first call, import or tail jump, or a
   syscall. The tool then compares how control left and where to, the registers, and every byte either side wrote, and
   names the first difference. By default it compares what a caller or callee can see: at a return the return value
@@ -161,7 +165,9 @@ tool, its states and its output are the same as hst-decomp's `tools/hstcheck.py`
   the other through a function of its own, the verdict is `DIFFERENT`. `DIFFERENT` names the first state and the first
   differing exit, register or address. `NOT_CHECKED` gives the reason. A state the retail side cannot finish (it leaves
   the modelled memory, runs out of steps or meets an instruction the interpreter does not model) is not checked and is
-  counted by reason; one the candidate cannot finish where retail did is a difference.
+  counted by reason; one the candidate cannot finish where retail did is a difference. A division by zero on one side
+  only is a difference too, even if the quotient is never used. The return type is not known here: with the default
+  `--returns int`, `f0` is not compared, and the verdict line says so when it differs; then use `--returns float`.
 - **Interpreter.** `tools/lbpinterp.py`, project-authored from the MIPS32 ISA and the Allegrex extensions (no other
   interpreter's code), refuses by name what it does not model: the VFPU (so inline VFPU asm is `NOT_CHECKED`), COP0
   and system instructions, division by zero, rounding modes other than nearest, FPU traps. Its FPU is IEEE single with
@@ -194,13 +200,14 @@ New here:
 | `lbptoolchain.py` | Compiler fingerprints per module or address range (move/li encodings, branch-likely rate, prologue order, movz/movn). |
 | `lbpxclone.py` | Cross-project clones: hst-decomp exact sources reused for byte-identical (up to addresses) LBP functions, verified by `lbpmatch.py`. |
 | `lbpfingerprint.py` | Cross-title SDK fingerprints: `export` writes a catalogue of the accepted matches' masked fingerprints (outside the tree), `lookup CATALOGUE...` proposes clones in this title from another PSP decomp's catalogue, such as hst-decomp's, without that project's tree or game. Proposals only; see [SDK fingerprint catalogue](#sdk-fingerprint-catalogue). |
-| `lbppublish.py` | The would-be public tree (`--out`): tracked files minus Sony SDK / startup / unattributed sources (`lbporigin.py` classes from `data/origin-regions.json` and notes), disc-derived tables, the symbol map and maintainer files; `--audit` checks a tree (including that its objdiff report agrees with its figures); writes `data/public-figures.json` (bytes and function counts of the whole executable, Sony SDK code included, the headline; of the public scope, for the milestones; and the data bytes as objdiff counts them), `data/public-functions.txt` (the public scope's functions behind them) and, from those, `docs/objdiff-report.json`. Never touches a remote. |
+| `lbppublish.py` | The would-be public tree (`--out`): tracked files minus Sony SDK / startup / unattributed sources (`lbporigin.py` classes from `data/origin-regions.json` and notes), disc-derived tables, the symbol map and maintainer files; `--audit` checks a tree (including that its objdiff report agrees with its figures); writes `data/public-figures.json` (bytes and function counts of the whole executable, Sony SDK code included, the headline; of the public scope, for the milestones; and the data bytes as objdiff counts them), `data/public-functions.txt` (the public scope's functions behind them) and, from those, `docs/objdiff-report.json` and the README's badges (`docs/progress-badge.svg`, `docs/license-badge.svg`, `docs/platform-badge.svg`; `--audit` refuses one that differs from the README's table or the licence map). Never touches a remote. |
+| `lbpbadge.py` | Draws those badges as SVG files of our own, the same way hst-decomp does. Imports nothing from the project and loads nothing from the network. |
 | `lbpreport.py` | The objdiff progress report for bytematch.dev and recomp.fyi: `build_report` (used by `lbppublish.py`), and `--tree <public tree> [--check]` to write or compare a tree's report. One unit per recovered translation unit (`EBOOT.BIN/tu-<index>@<first address>`, from `data/translation-units.json`), then one per published source outside them, one `EBOOT.BIN/not-yet-recovered/FUN_<address>` per remaining function of the public scope, and one `EBOOT.BIN/not-published` unit for the rest of the executable's code (Sony SDK code, Sony's startup code and code not attributed yet, counted in the total, never matched, no functions listed): names, addresses, sizes and source paths the tree already publishes, never game bytes. |
 | `lbpqueue.py` | Batches for matching agents (`try/agent-queue/<name>-NN.json`): `--kind families` (one representative per unmatched clone family), `near` (lbpgen candidates within 35% of the words, wip leads), `singles`, `library`; flags `ins_zero_low`/`vfpu`; skips what earlier batches and lanes reserved or attempted. |
 | `lbpcheck.py` | Behavioural check of a near miss: runs the retail function and the candidate `lbpmatch.py` linked from the same random (and, with `--captured`, captured) states in `lbpinterp.py` and reports `SAME_RESULTS` ("behaves like the original on N states", never counted as matched), `SAME_TO_CALL` (the same up to a call it names), `DIFFERENT` with the first differing register or address, or `NOT_CHECKED` with the reason. See [Behavioural check of a near miss](#behavioural-check-of-a-near-miss). |
 | `lbplane.py` | Maintainers only (not in the public tree): external agent lanes (`rewrite-harvest <lane>` takes a readability lane's rewrites of existing sources through the matcher and the gate, then refreshes their clones): `make <lane> <batch>` (isolated copy under `ext_root`, own build/), `harvest <lane>` (gate, main-tree re-verification, install EXACT only, re-proof with the committed symbols, then the promotion gate; wip/notes), `status`. Lane agents follow `docs/LANE-BRIEF.md`; their findings arrive in `docs/LANE-NOTES.md`. |
 | `lbpreadable.py` | Readability score of the publishable sources (Ghidra-style names, `undefined` types, offset casts, the pasted typedef block); `lbpqueue.py --kind readability` ranks by it times (1 + clones). Rules for a pass: `docs/READABILITY-BRIEF.md`. |
-| `lbpreuse.py` | Licensing: `check` (every tracked file covered by `REUSE.toml`, every licence text present) and `generate --write` (the newlib, zlib and libstdc++ annotation blocks and `third_party/newlib/README.md`). |
+| `lbpreuse.py` | Licensing: `check` (every tracked file covered by `REUSE.toml`, every licence text present, the project's own files under exactly the licences the README's badge names) and `generate --write` (the newlib, zlib and libstdc++ annotation blocks and `third_party/newlib/README.md`). |
 | `lbpclone.py --refresh <exemplar>...` | Re-derive the existing clones of rewritten exemplars (EXACT only, in place); then `lbppromote.py promote` the replaced files. |
 | `lbppromote.py` | The promotion gate (hst-decomp's `hstpromote.py`, ported): the only writer of the accepted ledger. `lock`, `seed`, `promote [paths]`, `verify [--since REV]`, `migrate-toolchain --reason`, `retarget --reason`, `retract MODULE START --reason`. A proof comes only from a verification run in a fresh `build/proof/<run>/`: pre-checks (no `extra=`, a locked profile, whole functions of the locked inventory, lbpgate), `lbpmatch.py`, an independent re-compile that must give the matcher's object byte for byte (GCC's random-seed `_GLOBAL__I_` digits aside), and its own ELF reader's checks of the linked bytes against retail (code, placed `.rodata`/`.data`/`.sdata`, `.gnu.linkonce` objects, `.bss`/`.sbss` addresses, every linked symbol). One owner per byte; a promotion that would lose accepted bytes is refused. |
 | `lbpproof.py` | The accepted ledger and its locks (`data/target-manifest.json`, `data/toolchain-manifest.json`, `data/accepted-ledger.jsonl`, `data/accepted-journal.jsonl`): `status`, `check [--base REV] [--staged]`, `coverage`, `spans MODULE`. The toolchain lock records the profiles `src/` uses plus the primary, with SHA-256 of their kits (WSL and SNC), binutils, `include/` and the comparison code. `lbpcov.py --proofs` counts from it. |

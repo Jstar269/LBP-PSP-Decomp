@@ -414,7 +414,8 @@ class DiffDescriptionTests(unittest.TestCase):
 
 
 def ordinary_wsl_user() -> bool:
-    if shutil.which("wsl.exe") is None:
+    # Windows only: WSL itself finds the Windows wsl.exe on its PATH, but its files have no drive path
+    if os.name != "nt" or shutil.which("wsl.exe") is None:
         return False
     return subprocess.run(["wsl.exe", "-e", "sh", "-c", "[ $(id -u) != 0 ]"], capture_output=True).returncode == 0
 
@@ -484,6 +485,8 @@ class ToolchainHashing(unittest.TestCase):
         self.assertRegex(str(cm.exception), r"cannot read every file of .*/kit/\.")
 
     def test_a_listing_that_fails_stops_the_reading(self) -> None:
+        if not ordinary_wsl_user():      # here, not in the subtest: there assertRaises would hide the skip
+            self.skipTest("needs WSL")
         for call, what in (("-print0", "the files"), ("-printf", "the links")):
             with self.subTest(what), self.assertRaises(P.ProofError) as cm:
                 self.with_program("find", f"/usr/bin/find \"$@\"; case \"$*\" in *{call}*) echo {call} went wrong >&2; exit 1;; esac")

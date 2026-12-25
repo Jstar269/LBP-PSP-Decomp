@@ -3,8 +3,17 @@
 /* Hand-written reconstruction from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/map_find_0880c1d8.cpp; exact match verified; names and types await human review. */
 #include "lbp/rd1c_rbtree.h"
 
+/* The pair of the map; its second member is not read here. */
+struct Value_08891c3c {
+    int first;
+};
+
 struct Node_08891c3c : RbNode {
-    int key;
+    Value_08891c3c value;
+};
+
+struct KeyOfValue_08891c3c {
+    const int &operator()(const Value_08891c3c &v) const { return v.first; }
 };
 
 struct Iter_08891c3c {
@@ -24,7 +33,8 @@ struct Map_08891c3c {
 
     Node_08891c3c *begin_() { return static_cast<Node_08891c3c *>(header.parent); }
     Node_08891c3c *end_() { return static_cast<Node_08891c3c *>(&header); }
-    static const int &key(const RbNode *x) { return static_cast<const Node_08891c3c *>(x)->key; }
+    static const Value_08891c3c &value(const RbNode *x) { return static_cast<const Node_08891c3c *>(x)->value; }
+    static const int &key(const RbNode *x) { return KeyOfValue_08891c3c()(value(x)); }
     static Node_08891c3c *left(RbNode *x) { return static_cast<Node_08891c3c *>(x->left); }
     static Node_08891c3c *right(RbNode *x) { return static_cast<Node_08891c3c *>(x->right); }
     Iter_08891c3c end() { return Iter_08891c3c(end_()); }

@@ -4,6 +4,7 @@
     python tools/lbppublic.py sync --repo <public repository> -m <commit message>
     python tools/lbppublic.py guard --repo <public repository>
     python tools/lbppublic.py check --repo <public repository> [--commit REV]
+    python tools/lbppublic.py push --repo <public repository>
 
 The public repository is a SEPARATE git repository (its own history, no link to this one; this repository's only
 remote is the private backup, and its pre-push hook refuses a push anywhere else). It only ever receives what
@@ -16,11 +17,18 @@ alone), runs `check`, and commits there when anything changed. It never pushes: 
 of the owner's publishing procedure (AGENTS.md); its one network use is the read-only fetch of the published branch.
 `guard` is the dry run of the same build, audit and guard: it mirrors and commits nothing.
 
+`push` is that separate step, in place of `git push origin main`. It judges the very commit it pushes, not a built
+tree: with `main` checked out, it fetches the published branch again, runs `check` and lbppublish.py's audit on every
+commit the push would publish and the never-lower guard on the last one, and pushes that commit by its id, never forced
+and without tags. When another checkout has published since the
+sync, it refuses (or the server rejects the push), and the way on is always the same: reset the public checkout to
+origin/main and run `sync` again. It refuses a merge commit, since nothing built or audited a merged tree.
+
 NEVER-LOWER GUARD (docs/COMPLETION.md, "Corrections"). Every figure of every figure file (FIGURE_FILES: figures()
 says which values are figures) in the new tree is compared with the published one, twice: the copy at the public
 repository's HEAD and the copy on its published branch, origin/main, fetched first, so that a figure lowered in a
 local commit is not taken as the published value; either refusing refuses. The guard refuses before comparing unless
-origin's fetch and push URLs are both the public repository (PUBLIC_URL), the fetch succeeds (no prompt, a time
+origin's fetch URL and every push URL are the public repository (PUBLIC_URL), the fetch succeeds (no prompt, a time
 limit), and HEAD is origin/main or descends from it (a checkout behind or diverged is fast-forwarded first: the merge
 that publishing it would need is never checked). A first publish to an empty public repository therefore cannot go
 through `sync`: there is no published main to compare with. A file that was never published has no baseline. A
@@ -50,6 +58,7 @@ import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -59,6 +68,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbppublish
 
 ROOT = lbppublish.ROOT
+os.environ["GIT_NO_REPLACE_OBJECTS"] = "1"      # look at the objects a push sends, not at local stand-ins (refs/replace)
 # the generated files that carry published figures (lbppublish.build writes every one)
 FIGURE_FILES = ("data/public-figures.json", "progress.json", "docs/milestones.json", "docs/objdiff-report.json")
 
@@ -67,10 +77,15 @@ def git(cwd: Path, *args: str, text: bool = True, check: bool = True) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=check, capture_output=True, text=text).stdout
 
 
+def names(listed: str) -> list[str]:
+    """The paths of a `-z` listing (without -z git quotes a name that is not ASCII, and no rule would match it)."""
+    return [n for n in listed.split("\0") if n]
+
+
 def mirror(src: Path, dst: Path) -> None:
     """Make dst's tracked files equal to src's files; untracked and ignored files in dst are left alone."""
     want = {p.relative_to(src).as_posix() for p in src.rglob("*") if p.is_file()}
-    for rel in git(dst, "ls-files").splitlines():
+    for rel in names(git(dst, "ls-files", "-z")):
         if rel not in want and (dst / rel).is_file():
             (dst / rel).unlink()
             parent = (dst / rel).parent
@@ -107,11 +122,11 @@ def message_problems(message: str) -> list[str]:
 
 def check(repo: Path, commit: str | None, message: str | None = None) -> int:
     if commit is None:
-        files = git(repo, "ls-files").splitlines()
+        files = names(git(repo, "ls-files", "-z"))
         origins = json.loads((repo / "ORIGINS.json").read_text(encoding="utf-8"))
     else:
-        files = git(repo, "ls-tree", "-r", "--name-only", commit).splitlines()
-        origins = json.loads(git(repo, "show", f"{commit}:ORIGINS.json"))
+        files = names(git(repo, "ls-tree", "-r", "-z", "--name-only", commit))
+        origins = json.loads(git(repo, "show", f"{commit}:ORIGINS.json")) if "ORIGINS.json" in files else {}
         message = git(repo, "log", "-1", "--format=%B", commit)
     bad = check_tree(files, origins) + message_problems(message or "")
     for b in bad[:20]:
@@ -472,6 +487,10 @@ def check_figures(published: dict[str, str | None], candidate: dict[str, str]) \
     for e in new:
         for f in e["figures"]:
             k = (f["file"], f["figure"])
+            if unmeasured(candidate, *k):
+                problems.append(f"{CORRECTIONS}: the correction of #{e['pr']} records {k[0]} {k[1]}, but that tier is "
+                                "not measured now: an expired build is rebuilt (python tools/lbpbuild.py), never "
+                                "recorded")
             if k in named:
                 problems.append(f"{CORRECTIONS}: {k[0]} {k[1]} is named by the corrections of #{named[k][0]['pr']} "
                                 f"and #{e['pr']}")
@@ -492,6 +511,20 @@ def check_figures(published: dict[str, str | None], candidate: dict[str, str]) \
                         f"{f['new']!r}, but that figure does not go down in this publish (a correction must match "
                         "exactly the figures that go down)")
     return problems, unrecorded, (new if not problems else [])
+
+
+def unmeasured(candidate: dict[str, str], name: str, figure: str) -> bool:
+    """Whether a figure of a file is a T2 or T3 figure of a module that has none measured in the candidate. A tier that
+    is measured and lower is not: that number can be a corrected measurement."""
+    module, tier = next(((figure.split(f".{t}.", 1)[0], t) for t in ("t2", "t3") if f".{t}." in figure), ("", ""))
+    if name != "data/public-figures.json" or not tier or name not in candidate:
+        return False
+    try:
+        figs = load_figures(candidate[name])
+    except ValueError:
+        return False            # check_figures() refuses the file itself
+    # a module that is not in the file at all has not expired: its other figures go with it, and are judged as they are
+    return module in figs and not isinstance(figs[module].get(tier), dict)
 
 
 def guard(published: dict[str, str | None], candidate: dict[str, str]) -> list[str]:
@@ -516,14 +549,18 @@ REMOTE = "origin"
 REMOTE_BRANCH = "main"
 PUBLIC_URL = "https://github.com/Jstar269/LBP-PSP-Decomp"     # AGENTS.md "Publishing"
 FETCH_TIMEOUT = 300     # seconds
+PUSH_TIMEOUT = 900
+AGAIN = (f"reset the public checkout to {REMOTE}/{REMOTE_BRANCH} (git reset --hard {REMOTE}/{REMOTE_BRANCH}; the sync "
+         "regenerates its commit) and run `sync` again; never merge or rebase")
 
 
 def same_repository(url: str) -> str:
     """A repository URL in one spelling, so that the forms of one GitHub repository compare equal (https or ssh, with or
-    without `.git` or a trailing slash, any letter case); a local path is resolved."""
+    without `.git` or a trailing slash, any letter case); a local path is resolved. Plain http is not https: anyone on
+    the way could answer it."""
     u = url.strip().rstrip("/")
     u = u[:-4] if u.endswith(".git") else u
-    for prefix in ("git@github.com:", "ssh://git@github.com/", "http://github.com/", "https://www.github.com/"):
+    for prefix in ("git@github.com:", "ssh://git@github.com/", "https://www.github.com/"):
         if u.startswith(prefix):
             u = "https://github.com/" + u[len(prefix):]
     if "://" not in u:
@@ -532,43 +569,65 @@ def same_repository(url: str) -> str:
 
 
 def remote_url(repo: Path) -> str:
-    """origin's URL, refused unless its fetch and push URLs (insteadOf applied) are the same and name the public
-    repository: the guard reads the copy that `git push origin main` will change, not a mirror."""
+    """origin's URL, refused unless its fetch URL and every push URL (insteadOf applied) are the same and name the
+    public repository: the guard reads the copy that a push to origin will change, not a mirror."""
     urls = []
-    for extra in ((), ("--push",)):
+    for extra in ((), ("--push", "--all")):
         r = subprocess.run(["git", "remote", "get-url", *extra, REMOTE], cwd=repo, capture_output=True, text=True)
         if r.returncode:
             raise Refused(f"the public repository has no remote {REMOTE} ({r.stderr.strip()})")
-        urls.append(r.stdout.strip())
-    fetch, push = urls
-    if same_repository(fetch) != same_repository(push):
-        raise Refused(f"{REMOTE} fetches from {fetch} but pushes to {push}: the guard would not read what the push "
-                      "changes")
+        urls.append(r.stdout.split("\n"))
+    fetch = urls[0][0].strip()
+    for push in filter(None, map(str.strip, urls[1])):
+        if same_repository(fetch) != same_repository(push):
+            raise Refused(f"{REMOTE} fetches from {fetch} but pushes to {push}: the guard would not read what the push "
+                          "changes")
     if same_repository(fetch) != same_repository(PUBLIC_URL):
         raise Refused(f"{REMOTE} is {fetch}, not the public repository {PUBLIC_URL}")
     return fetch
 
 
-def remote_baseline(repo: Path) -> tuple[str, str]:
+def run_bounded(args: list[str], cwd: Path, seconds: float) -> tuple[int, str]:
+    """(exit status, what it wrote to stderr) of a command that may use the network, without a credential prompt. When
+    the limit is over, or the wait is interrupted, the command is ended together with everything it started. The
+    limit needs both the file and the tree: a transport process that hangs keeps a pipe open after git itself is gone,
+    and reading that pipe then waits for it."""
+    group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+    with tempfile.TemporaryFile() as err:
+        p = subprocess.Popen(args, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err,
+                             env=dict(os.environ, GIT_TERMINAL_PROMPT="0"), **group)
+        try:
+            code = p.wait(seconds)
+        except BaseException:           # Ctrl+C too: the command has a process group of its own and would run on
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+            else:
+                os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            raise
+        err.seek(0)
+        return code, err.read().decode("utf-8", "replace").strip()
+
+
+def remote_baseline(repo: Path, commit: str = "HEAD") -> tuple[str, str]:
     """(origin's URL, the commit of its published branch): remote_url(), then a fetch of the published branch into the
-    remote-tracking ref (read-only: nothing is pushed; no credential prompt, FETCH_TIMEOUT), then a check that HEAD is
-    that commit or descends from it. Raises Refused when any step fails, so the guard never runs against a stale,
-    missing or foreign copy, and never on a checkout whose publication would need an unchecked merge. A remote without
-    the branch (an empty repository) fails the fetch."""
+    remote-tracking ref (read-only: nothing is pushed; no credential prompt, FETCH_TIMEOUT), then a check that
+    `commit` (the one to publish from) is that commit or descends from it. Raises Refused when any step fails, so the
+    guard never runs against a stale, missing or foreign copy, and never on a checkout whose publication would need an
+    unchecked merge. A remote without the branch (an empty repository) fails the fetch."""
     url = remote_url(repo)
     ref = f"refs/remotes/{REMOTE}/{REMOTE_BRANCH}"
     try:
-        r = subprocess.run(["git", "fetch", "--quiet", "--no-tags", REMOTE, f"+refs/heads/{REMOTE_BRANCH}:{ref}"],
-                           cwd=repo, capture_output=True, text=True, timeout=FETCH_TIMEOUT,
-                           env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+        code, error = run_bounded(["git", "fetch", "--quiet", "--no-tags", REMOTE,
+                                   f"+refs/heads/{REMOTE_BRANCH}:{ref}"], repo, FETCH_TIMEOUT)
     except subprocess.TimeoutExpired:
         raise Refused(f"the published branch could not be fetched within {FETCH_TIMEOUT} s (git fetch {REMOTE} "
                       f"{REMOTE_BRANCH})") from None
-    if r.returncode:
+    if code:
         raise Refused(f"the published branch could not be fetched (git fetch {REMOTE} {REMOTE_BRANCH}: "
-                      f"{r.stderr.strip() or f'exit {r.returncode}'}); the guard compares with what readers see")
+                      f"{error or f'exit {code}'}); the guard compares with what readers see")
     remote = git(repo, "rev-parse", ref).strip()
-    if subprocess.run(["git", "merge-base", "--is-ancestor", remote, "HEAD"], cwd=repo,
+    if subprocess.run(["git", "merge-base", "--is-ancestor", remote, commit], cwd=repo,
                       capture_output=True).returncode:
         raise Refused(f"the public checkout is behind or diverged from {REMOTE}/{REMOTE_BRANCH} ({remote[:12]}): "
                       f"fast-forward it to {REMOTE}/{REMOTE_BRANCH} first (git merge --ff-only), or reset it there if "
@@ -631,6 +690,18 @@ def never_lower(repo: Path, tree: Path) -> None:
     baselines = [("HEAD", published_texts(repo))]
     if head != remote:
         baselines.append((f"{REMOTE}/{REMOTE_BRANCH}", published_texts(repo, remote)))
+    applied = refuse_drops(tree, baselines)
+    print(f"never-lower guard: no figure of {', '.join(FIGURE_FILES)} is lower than the published one "
+          f"(HEAD {head[:12] or 'none'}, {REMOTE}/{REMOTE_BRANCH} {remote[:12]} of {url})" + except_recorded(applied))
+
+
+def except_recorded(applied: list[dict]) -> str:
+    return f" except the {sum(len(e['figures']) for e in applied)} recorded in {CORRECTIONS}" if applied else ""
+
+
+def refuse_drops(tree: Path, baselines: list[tuple[str, dict[str, str | None]]]) -> list[dict]:
+    """The comparison of never_lower() for the figure files, corrections and note in `tree`: Refused when any of the
+    `baselines` (label, published_texts()) refuses, else the new corrections against the last one, which it prints."""
     candidate = {name: (tree / name).read_text(encoding="utf-8") for name in (*FIGURE_FILES, CORRECTIONS)
                  if (tree / name).is_file()}
     for name in FIGURE_FILES:
@@ -668,9 +739,7 @@ def never_lower(repo: Path, tree: Path) -> None:
     for e in applied:       # the last baseline's: the published branch's when HEAD is not at it
         print(f"recorded correction of #{e['pr']} (approved {e['approved_on']} by {e['approved_by']}): "
               + "; ".join(f"{f['file']} {f['figure']} {f['old']!r} to {f['new']!r}" for f in e["figures"]))
-    print(f"never-lower guard: no figure of {', '.join(FIGURE_FILES)} is lower than the published one "
-          f"(HEAD {head[:12] or 'none'}, {REMOTE}/{REMOTE_BRANCH} {remote[:12]} of {url})"
-          + (f" except the {sum(len(e['figures']) for e in applied)} recorded in {CORRECTIONS}" if applied else ""))
+    return applied
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -727,6 +796,81 @@ def sync(repo: Path, message: str) -> int:
     return 0
 
 
+def export(repo: Path, commit: str, out: Path) -> None:
+    """The files of `commit` in the directory `out`, through an index of its own (the checkout is not touched, and
+    `git archive` would leave out what .gitattributes marks export-ignore)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
+        for args in (["read-tree", commit], ["-c", "core.autocrlf=false", "checkout-index", "-a", f"--prefix={out.as_posix()}/"]):
+            subprocess.run(["git", *args], cwd=repo, env=env, check=True, capture_output=True)
+
+
+def audit(tree: Path) -> bool:
+    """Whether lbppublish.py --audit accepts `tree`: its files, texts, figures, blocks and records."""
+    return not subprocess.run([sys.executable, str(ROOT / "tools" / "lbppublish.py"), "--audit", str(tree)]).returncode
+
+
+def push_commit(repo: Path) -> str:
+    """Check the commit at HEAD of the public repository's main against the freshly fetched published branch and push it
+    there; returns what it did. Raises Refused before anything is pushed, or when the push itself is refused."""
+    branch = f"{REMOTE}/{REMOTE_BRANCH}"
+    on = subprocess.run(["git", "symbolic-ref", "--quiet", "--short", "HEAD"], cwd=repo, capture_output=True,
+                        text=True).stdout.strip()
+    if on != REMOTE_BRANCH:
+        raise Refused(f"the public checkout is on {on or 'no branch'}, not on {REMOTE_BRANCH}, where `sync` commits")
+    commit = git(repo, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    try:
+        url, remote = remote_baseline(repo, commit)
+    except Refused as e:
+        raise Refused(f"{e}\nIf the published branch has moved on since the sync: {AGAIN}") from None
+    new = git(repo, "rev-list", "--reverse", f"{remote}..{commit}").split()
+    if not new:
+        return f"{commit[:12]} is already {branch} of {url}: nothing to push"
+    merges = git(repo, "rev-list", "--merges", f"{remote}..{commit}").split()
+    if merges:
+        raise Refused(f"{merges[-1][:12]} is a merge commit: no build and no audit has seen the merged tree; {AGAIN}")
+    applied: list[dict] = []
+    for c in new:                       # every one of them becomes public, not only the last
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp) / "tree"
+            tree.mkdir()
+            export(repo, c, tree)
+            if check(repo, c) or not audit(tree):
+                raise Refused(f"{c[:12]} holds what must not be published")
+            if c == commit:
+                applied = refuse_drops(tree, [(branch, published_texts(repo, remote))])
+    done = (f"{commit[:12]} ({len(new)} commit(s)) to {branch} of {url}; no figure is lower than at "
+            f"{remote[:12]}" + except_recorded(applied))
+    try:
+        code, error = run_bounded(["git", "push", "--quiet", "--no-follow-tags", "--no-recurse-submodules", REMOTE,
+                                   f"{commit}:refs/heads/{REMOTE_BRANCH}"], repo, PUSH_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        code, error = 1, f"it did not end within {PUSH_TIMEOUT} s and was stopped"
+    if not code:
+        return f"pushed {done}"
+    # a push that ends badly may still have arrived: only the published branch says so
+    try:
+        now = remote_baseline(repo, commit)[1]
+    except Refused as e:
+        if "behind or diverged" not in str(e):
+            raise SystemExit(f"the push ended with an error ({error or f'exit {code}'}) and the published branch cannot be "
+                             f"read now, so it may or may not have arrived. Run `push` again later: it says when nothing "
+                             "is left to push") from None
+        now = ""
+    if now == commit:
+        return f"pushed {done} (git ended with an error, but the commit arrived: {error or f'exit {code}'})"
+    raise Refused(f"the push did not go through: {error or f'exit {code}'}\nIf another checkout published in between: {AGAIN}")
+
+
+def push(repo: Path) -> int:
+    public_repository(repo)
+    try:
+        print(push_commit(repo))
+    except Refused as e:
+        raise SystemExit(f"REFUSED {e}\nnothing pushed") from None
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -738,9 +882,13 @@ def main() -> int:
     c = sub.add_parser("check")
     c.add_argument("--repo", type=Path, required=True)
     c.add_argument("--commit")
+    p = sub.add_parser("push", help="check the commit at HEAD against the fetched published branch and push it there")
+    p.add_argument("--repo", type=Path, required=True)
     args = ap.parse_args()
     if args.cmd == "sync":
         return sync(args.repo.resolve(), args.message)
+    if args.cmd == "push":
+        return push(args.repo.resolve())
     if args.cmd == "guard":
         return dry_run(args.repo.resolve())
     return check(args.repo.resolve(), args.commit)

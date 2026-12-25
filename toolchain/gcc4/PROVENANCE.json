@@ -108,10 +108,57 @@
   "patches/allegrex-sched.md": "16c9a34dc48b6e5102a2dfdf5b6c805fa2ba090cd84c9fb388c322279e30fe33",
   "patches/lbp-ins-from-zero-4.0.4.diff": "35ca53ca02ada4f50f5d3eb07bdbd6069f9e48c51f4bd86166eb954657a9a901",
   "patches/lbp-allegrex-xfer-4.0.4.diff": "c033cdbce16b7bcdc64e1c22786b63c998fa5f338d8886f19c7cfd6553f4de4f",
-  "patches/lbp-copy-order-asm-slot-4.0.4.diff": "8f23439b9cde5c0c99399a0b6db278bf067e6b3fa63f145af5b25d8f2b1617d0"
+  "patches/lbp-copy-order-asm-slot-4.0.4.diff": "8f23439b9cde5c0c99399a0b6db278bf067e6b3fa63f145af5b25d8f2b1617d0",
+  "patches/allegrex-sched-4.0.4d.md": "e155f698f7d63d086fb802acf1c2f6ae941a559ee6edaeba5e8eea9295e5a748",
+  "patches/invizimals-block-move-4.0.4.diff": "dbf0fff38614a6deddce7355903642d87aa338ff8ec54be064d38edd08b2b98f",
+  "patches/invizimals-branch-cost-4.0.4.diff": "8954cff0446d8debf6ba5bbd6a71668e80b8f4447bd9b01286a2ffa2935fe658",
+  "patches/invizimals-host-qsort-4.0.4.diff": "1ee1d3795a7727573b14e6650493b849cbf41f8bc407459475373d858aafa7a4",
+  "patches/invizimals-madd-4.0.4.diff": "50ad2fa37d56d7603fda002afc96ae5c274e108a4ff69b08ff7b954ccc5dcc51",
+  "patches/invizimals-insv-4.0.4.diff": "5be5fb9f8f8db8187c7cfd3f9c8082311c40dbeb54541eaaf1bb73add2c2be62",
+  "patches/lbp-multiply-align-4.0.4.diff": "c33295f8bfc2a45cc8506dffe0bfea87a6edbdc9b29ab7c6d29c682801a4a9d1"
  },
  "recorded_configuration": "expected_sha256 are the maintainer's installs (the hashes data/toolchain-manifest.json pins), configured with <root> = the maintainer's $HOME/lbp-gcc4, assembler <root>/sony-as and the maintainer's PSPDEV_BIN (pspdev v20261001). Those path strings are compiled into the programs and are not published; the fingerprint does not depend on them.",
  "builds": {
+  "psp-gcc-4.0.4d": {
+   "gcc": "4.0.4",
+   "pspdev_patch": "65aaa94632-gcc-4.0.2.patch (patch -p1 -F3 -N; gcc/version.c hunk 1 rejected)",
+   "project_changes": [
+    "patches/lbp-allegrex-tuning.diff",
+    "patches/lbp-ins-from-zero-4.0.4.diff",
+    "patches/lbp-allegrex-xfer-4.0.4.diff",
+    "patches/lbp-copy-order-asm-slot-4.0.4.diff",
+    "patches/allegrex-sched-4.0.4d.md",
+    "patches/invizimals-block-move-4.0.4.diff",
+    "patches/invizimals-branch-cost-4.0.4.diff",
+    "patches/invizimals-host-qsort-4.0.4.diff",
+    "patches/invizimals-madd-4.0.4.diff",
+    "patches/invizimals-insv-4.0.4.diff",
+    "patches/lbp-multiply-align-4.0.4.diff"
+   ],
+   "made_from": "the psp-gcc-4.0.4h work tree with the project changes, cc1/cc1plus rebuilt there; install = the psp-gcc-4.0.4h install with the new cc1/cc1plus; build.sh 4.0.4d",
+   "profiles": [
+    "gcc404xs-Os (PRIMARY since 2026-12-23)",
+    "gcc404xs-O2",
+    "every gcc404x-*/gcc404xs-* profile"
+   ],
+   "version": "psp-gcc (GCC) 4.0.4",
+   "patched_source_sha256": "trees/psp-gcc-4.0.4d.sha256",
+   "expected_sha256": {
+    "bin/psp-c++": "710fbc97a7b6ad33e9ada161ab69fe08709fca43660ebc61110c99170c0e6aa6",
+    "bin/psp-g++": "710fbc97a7b6ad33e9ada161ab69fe08709fca43660ebc61110c99170c0e6aa6",
+    "bin/psp-gcc": "d7b0abd73ff9d2c65f731ffa0e17723cf62763b917b687e2d3efc5c72e4af76a",
+    "bin/psp-gcc-4.0.4": "d7b0abd73ff9d2c65f731ffa0e17723cf62763b917b687e2d3efc5c72e4af76a",
+    "bin/psp-gccbug": "515777249031f0cd8fc40ac568a85846b2d40996fd6c9a7504d36e177fa4c8fa",
+    "bin/psp-gcov": "d8bcaaba0943a021ce49265eb8ad88cffc17f3d71fdc07b19ed14b05db5d746c",
+    "libexec/gcc/psp/4.0.4/cc1": "cf939cf602791fc4b095419642c3472a85b776d9dda88603feb746a7a7804b9e",
+    "libexec/gcc/psp/4.0.4/cc1plus": "c5d12b852a620cb201bebba00f6cc0b4102becf1ca6475885ecf7e9307c12cee",
+    "libexec/gcc/psp/4.0.4/collect2": "8332da59249843a464b32fb35fcb9388af4d6ac6522b0e631d26d9b4ed2ae400"
+   },
+   "fingerprint": "ffe81d515391243cb21f79ca2e132c268f53e86aba8a263c94c3caab9c397cec",
+   "host": "Ubuntu package gcc-13 13.3.0-6ubuntu2~24.04.2 (the other builds: ~24.04.1). With the new package a rebuild of 4.0.4h and 4.0.4c gives other binary hashes and the recorded fingerprints (2026-12-23), so the 4.0.4d hashes hold for ~24.04.2 only; the fingerprint holds for both",
+   "origin": "changes 7 to 16 of README.md. invizimals-*.diff and the latencies of allegrex-sched-4.0.4d.md: https://github.com/YggdrasziI/invizimals-decomp commit 5fdcbeb326d47bbbccdf3b7d399ab86181b96616 tools/gcc/, GPL-3.0-or-later (the qsort: BSD-3-Clause), read 2026-12-23; multiplier, mfhi/mflo and alignment: https://github.com/YggdrasziI/mhfu-decomp commit f2a842f851f8db28559d1813c175895e6534eb05 (CC0-1.0), notes/COMPILER.md and tools/build_gcc404.sh (the alg_hilo lines are its text); multiply cost: ours, 5 or 6 fit, 6 chosen",
+   "adopted": "with the pull request that adds it (measured 2026-12-23, reviewed and rebuilt byte-identical by a second agent 2026-12-24): docs/TOOLCHAIN.md, Findings log 2026-12-23"
+  },
   "psp-gcc-4.0.4c": {
    "gcc": "4.0.4",
    "pspdev_patch": "65aaa94632-gcc-4.0.2.patch (patch -p1 -F3 -N; gcc/version.c hunk 1 rejected)",
@@ -123,11 +170,7 @@
     "patches/lbp-copy-order-asm-slot-4.0.4.diff"
    ],
    "made_from": "the psp-gcc-4.0.4h work tree with the project changes, cc1/cc1plus rebuilt there; install = the psp-gcc-4.0.4h install with the new cc1/cc1plus (so its configured prefix is the psp-gcc-4.0.4h one); build.sh 4.0.4c (the 4.0.4x recipe plus the C1 diff)",
-   "profiles": [
-    "gcc404xs-Os (PRIMARY since 2026-11-09)",
-    "gcc404xs-O2",
-    "every gcc404x-*/gcc404xs-* profile"
-   ],
+   "profiles": ["gcc404c-*/gcc404cs-* (the primary build from 2026-11-09 to 2026-12-23)"],
    "version": "psp-gcc (GCC) 4.0.4",
    "patched_source_sha256": "trees/psp-gcc-4.0.4c.sha256",
    "expected_sha256": {

@@ -1,0 +1,34 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+lbp-decomp change for GCC 4.0.4, build psp-gcc-4.0.4d: applies with `patch -p1` in gcc-4.0.4/ after the diffs of
+psp-gcc-4.0.4c and the invizimals-*.diff files. Two parts (docs/TOOLCHAIN.md, Findings log 2026-12-23):
+- an integer multiplication costs 6 when tuning for the Allegrex (config/mips/mips.c, mips_rtx_costs), so that a
+  multiplication by a constant becomes shifts and additions, or stays `mult`, where the retail code has it so;
+  measured on this game (0x088d8960, 0x088d94e0, 0x089ab6c8, 0x088d7a48, 0x089431d8);
+- the largest alignment is 16 bytes (config/mips/mips.h, BIGGEST_ALIGNMENT): the size of a variable-length array is
+  rounded up as in the retail code (0x088755c4). The value was found by the Monster Hunter Freedom Unite
+  decompilation (YggdrasziI/mhfu-decomp, notes/COMPILER.md, commit f2a842f8); written here for this kit.
+GCC code is GPL-2.0-or-later (GCC 4.0.4).
+--- a/gcc/config/mips/mips.c
++++ b/gcc/config/mips/mips.c
+@@ -2121,7 +2121,9 @@
+           return true;
+         }
+ 
+-      if (TUNE_MIPS3000)
++      if (TUNE_ALLEGREX)
++        *total = COSTS_N_INSNS (6);
++      else if (TUNE_MIPS3000)
+         *total = COSTS_N_INSNS (12);
+       else if (TUNE_MIPS3900)
+         *total = COSTS_N_INSNS (2);
+--- a/gcc/config/mips/mips.h
++++ b/gcc/config/mips/mips.h
+@@ -1353,7 +1353,7 @@
+ #define STRUCTURE_SIZE_BOUNDARY 8
+ 
+ /* There is no point aligning anything to a rounder boundary than this.  */
+-#define BIGGEST_ALIGNMENT LONG_DOUBLE_TYPE_SIZE
++#define BIGGEST_ALIGNMENT 128
+ 
+ /* All accesses must be aligned.  */
+ #define STRICT_ALIGNMENT 1
