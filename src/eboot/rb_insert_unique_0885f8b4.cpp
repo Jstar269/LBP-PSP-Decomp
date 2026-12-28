@@ -1,29 +1,3 @@
-/* LBPMATCH module=EBOOT.BIN start=0x0885f8b4 end=0x0885f99c symbol=_Z12FUN_0885f8b4P4TreeRKj lang=c++ cc=gcc404xs-Os */
-/* Clone of src/eboot/rb_insert_unique_088054dc.cpp (lbpclone.py tag c10): addresses substituted; exact match verified; names and types await human review. */
-/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. A std::map/std::set<unsigned> insert_unique instance (libstdc++ 4.0 _Rb_tree::insert_unique, written out with plain structs): FUN_08b898a8 is _Rb_tree_decrement, FUN_0885f7d0 the instance's _M_insert. */
-struct Node { int color; Node *parent; Node *left; Node *right; unsigned key; };
-struct Tree { int compare; Node header; unsigned count; };
-struct Pair { Node *first; bool second; Pair(Node *a, bool b) : first(a), second(b) {} };
-extern "C" Node *FUN_08b898a8(Node *n);
-extern "C" Node *FUN_0885f7d0(Tree *t, Node *x, Node *y, const unsigned &v);
-Pair FUN_0885f8b4(Tree *t, const unsigned &v)
-{
-    Node *x = t->header.parent;
-    Node *y = &t->header;
-    bool comp = true;
-    while (x != 0) {
-        y = x;
-        comp = v < x->key;
-        x = comp ? x->left : x->right;
-    }
-    Node *j = y;
-    if (comp) {
-        if (j == t->header.left)
-            return Pair(FUN_0885f7d0(t, x, y, v), true);
-        else
-            j = FUN_08b898a8(j);
-    }
-    if (j->key < v)
-        return Pair(FUN_0885f7d0(t, x, y, v), true);
-    return Pair(j, false);
-}
+/* LBPMATCH module=EBOOT.BIN start=0x0885f8b4 end=0x0885f99c symbol=FUN_0885f8b4 lang=c++ cc=gcc404xs-Os */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-b01, Claude Code, Claude Opus 5.6), after src/eboot/rb_insert_unique_088054dc.cpp; exact match verified; names and types await human review. */
+#include "lbp/units/level_upload_0885e8b8.h"

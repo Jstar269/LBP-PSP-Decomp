@@ -30,12 +30,13 @@ texts are in the executable, and the functions from 0x08842ef4 on fit its classe
 functions, fields). The exact release is not known. The class `TiXmlPrinter` is there, which 2.4.3 does not have, and
 it escapes text, which 2.5.3 and 2.6.0 do and 2.5.1 and 2.5.2 do not.
 
-The TinyXML block in `REUSE.toml` lists 78 sources in `src/` whose notes record work from the game's disassembly or
-pseudocode, or a clone of another source here; two near misses in `wip/`, marked as unreviewed lane results; and the
-header `include/lbp/xml_printer.h`. None of them is an original file of TinyXML, and most names and types in them are
-the project's. They are under the zlib licence. 22 more files (14 sources, seven near misses and
-`include/lbp/request_tree_owners.h`) hold the game's own code with TinyXML's document destructor compiled into it; they
-keep their licence and are under the zlib licence as well. `LICENSES/Zlib.txt` holds TinyXML's notice: "Original code
+110 sources in `src/` and the header `include/lbp/tinyxml.h` reconstruct such functions; the TinyXML block in
+`REUSE.toml` lists them. None of them is an original file of TinyXML: they were written from the game's disassembly or
+its pseudocode, or cloned from another source here, as their notes say, and most names and types in them are the
+project's. The header and the sources that include it take the names of TinyXML's classes, methods and fields and
+follow its code as far as the disassembly bears it out. They are under the zlib licence. 32 more files (21 sources,
+seven near misses in `wip/` and four headers) hold the game's own code with TinyXML's document destructor compiled
+into it; they keep their licence and are under the zlib licence as well. `LICENSES/Zlib.txt` holds TinyXML's notice: "Original code
 (2.0 and earlier )copyright (c) 2000-2006 Lee Thomason (www.grinninglizard.com)", and for its string class "Original
 file by Yves Berquin." Its readme names Lee Thomason, Yves Berquin and Andrew Ellerton as authors. Four of the sources
 are clones of two of the project's own destructors and are under CC0-1.0 and the zlib licence. The files published

@@ -4,8 +4,6 @@
 struct Reader_0886bcc4 { char data[200]; unsigned request; };
 extern "C" RequestHandle FUN_0885cacc(unsigned *);
 extern "C" void *FUN_08875f58(PostedRef *, unsigned *);
-extern "C" void FUN_08845538(RequestText *);
-extern "C" void FUN_08847554(RequestText *, void *, int, int);
 extern "C" void *FUN_08844188(void *, const char *);
 extern "C" void *FUN_0884364c(void *);
 extern "C" void *FUN_088436b0(void *);
@@ -21,9 +19,8 @@ extern "C" void FUN_0886bcc4(Reader_0886bcc4 *reader)
     unsigned size = 0;
     void *data = FUN_08875f58(FUN_0885cacc(&reader->request).p, &size);
     if (!data) return;
-    RequestText text;
-    FUN_08845538(&text);
-    FUN_08847554(&text, data, 0, 1);
+    TiXmlDocument text;
+    text.Parse(static_cast<const char *>(data), 0, TIXML_ENCODING_UTF8);
     for (void *it = FUN_0884364c(&text); it; it = FUN_088436b0(it)) {
         int kind = 7;
         const char *name = FUN_08844114(it, DAT_08bd6fd4);

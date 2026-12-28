@@ -3,12 +3,17 @@
 /* Request payload and owning handle passed to the dispatch queue. */
 #include "lbp/request_handle.h"
 struct DispatchKey { unsigned first, second; };
+struct ContentHash {
+    unsigned char bytes[20];
+};
 struct DispatchRequest : PostedRef {
     unsigned unk_08[2];
     DispatchKey key;
-    unsigned unk_18[5];
+    ContentHash hash;
     int argument;
-    char unk_30[44];
+    int unk_30;
+    bool flag;
+    char unk_35[39];
 };
 extern "C" int FUN_08849dc4();
 extern "C" void FUN_0884dff0(DispatchRequest *, int, void *, int);

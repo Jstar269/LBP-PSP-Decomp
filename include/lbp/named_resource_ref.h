@@ -3,6 +3,11 @@
 
 /* Reference transfers for resources looked up by name. */
 struct NamedResource;
+/* Virtual table of a resource; only the slot at +20 is known: it takes the resource and a caller argument. */
+struct NamedResourceOps {
+    void *slots[5];
+    void (*apply)(NamedResource *, void *);
+};
 extern "C" {
     NamedResource *FUN_08aaab30(void *, const char *);
     void FUN_08ad3088(void *);
@@ -12,7 +17,8 @@ extern "C" {
 extern void *DAT_08be84a8;
 
 struct NamedResource {
-    unsigned unk_00, key;
+    NamedResourceOps *ops;
+    unsigned key;
     unsigned refs;
     unsigned unk_0c[2];
     unsigned lock;

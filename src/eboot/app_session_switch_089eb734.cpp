@@ -1,18 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089eb734 end=0x089eb860 symbol=FUN_089eb734 lang=c++ cc=gcc404xs-O2 */
 /* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/app_session_switch_089eb5a4.cpp; exact match verified; names and types await human review; MATCH-PENDING matching idiom: get() declared weak and left undefined (same as app_session_switch_089eb5a4.cpp). */
-struct Thing_089eb734 { int pad; int kind; };
+#include "lbp/screen_ref.h"
 struct Session_089eb734 { int handle; };
-class Ref_08804f3c {
-public:
-    typedef Thing_089eb734 *(Ref_08804f3c::*Bool)() const;
-    ~Ref_08804f3c();
-    Thing_089eb734 *get() const __attribute__((weak));
-    operator Bool() const { return ptr ? &Ref_08804f3c::get : 0; }
-    Thing_089eb734 *operator->() const { return ptr; }
-private:
-    Thing_089eb734 *ptr;
-    int *count;
-};
 struct App_089eb734 { int pad[0x9c / 4]; Session_089eb734 session; };
 extern "C" int DAT_08bf92f4;
 extern "C" Ref_08804f3c FUN_088b4a5c(Session_089eb734 *session);

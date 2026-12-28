@@ -19,9 +19,7 @@ struct PA_08bb6d40 : RootA_0894a260 {
     virtual ~PA_08bb6d40() {}
     virtual void a1();
 };
-struct RootB_0894a260 {
-    virtual ~RootB_0894a260();
-};
+#include "lbp/root_0894a260.h"
 struct PB_08bb6d30 : RootB_0894a260 {
     virtual ~PB_08bb6d30() {}
     virtual void b1();

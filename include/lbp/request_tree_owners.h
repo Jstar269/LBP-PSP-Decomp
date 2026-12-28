@@ -4,6 +4,7 @@
 #include "lbp/request_queue_base.h"
 #include "lbp/rbnode.h"
 #include "lbp/rd3b_list.h"
+#include "lbp/tinyxml.h"
 
 struct RequestIndex {
     unsigned compare;
@@ -60,10 +61,13 @@ struct MessageChain : ListLink {
         }
     }
 };
+struct BatchIndex : RequestIndex {
+    ~BatchIndex() { FUN_08856114(this, header.parent); }
+};
 struct BatchJob : Mid_08849d04 {
     char data[204];
-    RequestIndex index;
-    virtual ~BatchJob() { FUN_08856114(&index, index.header.parent); }
+    BatchIndex index;
+    virtual ~BatchJob() {}
 };
 struct ResponseJob {
     char data[208];
@@ -99,7 +103,7 @@ template<class Job> struct TransferQueue : Base_088794c4 {
     unsigned unk_28c[2];
     OwnedMessage second;
     unsigned unk_298[2];
-    RequestHandle result;
+    OwnedMessage result;
     unsigned unk_2a4;
     RequestHandle firstBuffer, secondBuffer, thirdBuffer;
     char *storage;
@@ -109,26 +113,6 @@ template<class Job> struct TransferQueue : Base_088794c4 {
         if (storage) FUN_08a9e0c4(storage);
         if (job) job->destroy();
     }
-};
-struct RequestText {
-    void *vtable;
-    char data[48];
-    void *storage;
-    char tail[16];
-    PostedRef *job;
-    ~RequestText();
-};
-extern char DAT_08bae6e0[], DAT_08bedb94[];
-extern "C" void FUN_08843f48(void *);
-inline RequestText::~RequestText() {
-    vtable = DAT_08bae6e0;
-    if (storage != DAT_08bedb94 && storage) FUN_08a9e0c4(storage);
-    FUN_08843f48(this);
-}
-struct QueryJob : Mid_08849d04 {
-    char data[204];
-    RequestText text;
-    virtual ~QueryJob() {}
 };
 extern "C" void FUN_08851cd0(RequestIndex *, RbNode *);
 extern "C" void FUN_08866624(void *);
@@ -143,15 +127,6 @@ struct QueryIndex : RequestIndex {
             freeTreeNode(p, sizeof(Node));
             p = left;
         }
-    }
-};
-template<class Job> struct QueryQueue : Base_088794c4 {
-    RequestText text;
-    char unk_114[24];
-    Job query;
-    QueryIndex index;
-    virtual ~QueryQueue() {
-        if (text.job) text.job->destroy();
     }
 };
 #endif

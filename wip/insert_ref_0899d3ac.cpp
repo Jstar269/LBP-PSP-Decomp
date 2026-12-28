@@ -1,5 +1,5 @@
-/* LBPMATCH module=EBOOT.BIN start=0x0899d3ac end=0x0899d484 symbol=FUN_0899d3ac lang=c++ */
-/* Reconstruction by an AI agent from the disassembly (lane api-lbp-c-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* LBPMATCH module=EBOOT.BIN start=0x0899d3ac end=0x0899d484 symbol=FUN_0899d3ac lang=c++ cc=gcc404xs-Os */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m03, Claude Code, Claude Sonnet 5.6); near miss, NOT exact; names and types await human review. */
 
 struct Lock { int x; };
 struct Rc;
@@ -41,27 +41,38 @@ struct Key {
   Key(unsigned a_, const Ref &r_) : a(a_), r(r_) {}
 };
 
+struct Node_0899d3ac;
+
+/* The result of the tree insert, a std::pair<iterator, bool>. */
 struct Res {
-  int first;
-  unsigned char second;
+  Node_0899d3ac *first;
+  bool second;
+  Res(Node_0899d3ac *const &a, const bool &b) : first(a), second(b) {}
 };
 
-extern "C" Res FUN_088b7874(void *sub, const Key &k);
+struct Tree {
+  char unk_00[24];
+};
+
+extern "C" Res FUN_088b7874(Tree *tree, const Key &k);
+
+struct Map {
+  Tree tree;
+  Res insert(const Key &k) {
+    Res p = FUN_088b7874(&tree, k);
+    return Res(p.first, p.second);
+  }
+};
 
 struct Self {
-  char pad[16];
-  char sub[1];
+  char unk_00[16];
+  Map map;
 };
 
-static inline Res insert(char *sub, const Key &k) { return FUN_088b7874(sub, k); }
-
-extern "C" unsigned FUN_0899d3ac(Self *self, unsigned a, const Ref *r)
+extern "C" bool FUN_0899d3ac(Self *self, unsigned a, const Ref *r)
 {
-  Res res = insert(self->sub, Key(a, *r));
+  Res res = self->map.insert(Key(a, *r));
   return res.second;
 }
-// NEAR 30 words (53/54; the real difference is ~5 instructions at the result copy): Key{a, Ref} copy + inline insert wrapper
-// returning an 8-byte pair {int, unsigned char} in v0/v1 reproduces the frame (res 0, key 8, tmp 16) and the early `addiu s1,a0,16`.
-// Retail: `sw v1,20(sp); lbu v1,20(sp)` (second read back from the temp as a byte), `move s2,v1`, `sb v1,4(sp)`; ours stores v1 as a word
-// to 4(sp) and re-reads it with `lbu s2,4(sp)` after the call (one word shorter).
-// near miss from lane api-lbp-c-20261121 (unreviewed)
+// near miss: 6 words, only the stack slots of the key and the result are swapped (retail result at 0, key at 8).
+// improved by lane ad1227-m03 (unreviewed): 30 -> 6 differing words
