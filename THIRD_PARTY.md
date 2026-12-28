@@ -53,6 +53,14 @@ dedication: the project's own contribution to them stays GPL-3.0-or-later. The h
 describe libstdc++-style layouts (the red-black tree node, the copy-on-write string) were written from the game's
 machine code and hold no libstdc++ text: they are the project's own work, under CC0-1.0 (owner decision 2026-11-23).
 
+Since 2026-12-28 the region also has sources that are not reconstructions: `wip/gnu/` and the headers in
+`include/lbp/gnu/` are GCC 4.0.4's own text (`gcc-4.0.4.tar.bz2`), preprocessed and cut down to one function each. They
+come from `libstdc++-v3/`, from libiberty's `cp-demangle.c`, and from libgcc (class `libgcc`: `gcc/libgcc2.c`,
+`gcc/config/fp-bit.c`, `gcc/unwind-dw2.c`, `gcc/unwind-dw2-fde.c` and the headers they include). Each file names its
+upstream file and copyright line. All of it is Copyright (C) Free Software Foundation, Inc., GPL-2.0-or-later with the
+exception its notice gives for linking, and is distributed here under GPL-3.0-or-later. The thread layer inside them is
+the project's reconstruction.
+
 The game's own code also contains members of that library's container templates (`std::vector`, `std::map`,
 `std::list`), which the compiler generated for the game's types. `include/lbp/std_vector.h` and `include/lbp/std_tree.h`
 write such members out, so they are GPL-3.0-or-later too, and so is every source added since 2026-12-22 whose function

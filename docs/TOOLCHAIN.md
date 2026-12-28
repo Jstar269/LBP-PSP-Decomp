@@ -276,6 +276,43 @@ claimed: they are other functions' addresses (and the typeinfo pointer, null in 
 Exemplars: `src/eboot/obj_dtor_thunk_0886c11c.cpp`, `obj_deldtor_thunk_0886c1b8.cpp`,
 `obj_deldtor_thunk_08aa6da0.cpp`, `obj_dtor_thunk_08aa6e04.cpp` (docs/LANE-NOTES.md 2026-11-21 has the recipe).
 
+## The GNU runtime (2026-12-28; no retail byte was read for this section)
+
+0x08b88058 to 0x08b9c99c is the C++ runtime of GCC 4.0.4 as its public sources have it: libstdc++ and libsupc++ (with
+libiberty's `cp-demangle.c`), then libgcc (`fp-bit.c`, the 64-bit helpers of `libgcc2.c`, `unwind-dw2.c`,
+`unwind-dw2-fde.c`). `data/gnu-runtime.json` names 367 functions in it.
+
+- **How it was found.** The public files, built with `psp-gcc-4.0.4d` at `-O2` with a section per function, give for each
+  of the 178 functions of the region that `src/` already matches with a comparable profile the same instructions as our
+  matched source. The open ones lie between them in the public link order, and 180 of the 184 with a source in
+  `wip/gnu/` have the public function's size. Whether their code is the same is for `tools/lbplibrary.py` to say, which
+  needs the module.
+- **Flags.** The files of libstdc++ and libsupc++: `gcc404x-O2` (with exceptions). `fp-bit.c`, the unwinder and the demangler: the
+  code of `gcc404xs-O2`. The four 64-bit division helpers: `-O2 -fexceptions -fnon-call-exceptions`, as GCC's own
+  build has it (`LIB2_DIVMOD_FUNCS`); without the second flag `__divdi3`, `__moddi3` and `__umoddi3` miss their
+  sizes (1676, 1808 and 1636 bytes with it).
+- **Threads.** Sony wrote the thread layer (`gthr`), and `include/lbp/gnu/unwind.h` holds what the code shows of it: a
+  once flag is `{done, started}` and is set between `sceKernelCpuSuspendIntr` and `sceKernelCpuResumeIntr`, and a second
+  thread waits with `sceKernelDelayThread(100)`; a mutex is the saved interrupt state; `key_create` fails, so the
+  exception globals are one static object; a recursive mutex holds a kernel mutex and a link of the list that
+  0x08b8dd54 deletes at exit.
+- **306 registers.** `init_dwarf_reg_size_table` (0x08b9803c) sets 306 register sizes, so Sony's compiler numbers 306
+  hard registers: the 176 of our build and 130 more, which fits the vector unit. Our build's
+  `__builtin_init_dwarf_reg_size_table` writes 178 and gives 1416 bytes in place of 2456. The header writes the 306 out
+  (`INIT_REG_SIZES`), and both functions then have the retail size. No other function of the runtime shows the number.
+- **Test cases for the compiler.** Four functions have a known public source and another size than our build gives, so
+  they show a difference between the compilers and none between the sources (retail, ours): 0x08b8e2d4
+  `__si_class_type_info::__do_find_public_src` (56, 52), 0x08b9674c `_fpadd_parts` (832, 836), 0x08b97614 `__pack_d`
+  (740, 736), 0x08b97b48 `__pack_f` (392, 388). `__udivdi3` (0x08b95a90: 1552, 1528) is a fifth, under the flags above.
+- **Left out.** The division helpers (6,672 bytes) have no source in `wip/gnu/`: `longlong.h` multiplies with an
+  `__asm__ ("multu")`, which `lbpgate.py` refuses, and the forms in plain C differ by 4 to 8 bytes; and no profile has
+  `-fnon-call-exceptions`. Both are decisions for the maintainers.
+- **Boundaries.** `data/functions-EBOOT.BIN.txt` joins three functions at 0x08b97e14: `read_encoded_value_with_base` (to
+  0x08b97f50), `_Unwind_GetGR` (to 0x08b97fa0) and `_Unwind_GetCFA` (to 0x08b97fa8). It cuts one in two at 0x08b9189c:
+  `d_print_comp` runs from 0x08b91810 to 0x08b93a48.
+- `__exchange_and_add` (0x08b8cbbc) has the retail size with `*mem = result + val` in place of the public file's
+  `*mem += val`.
+
 ## Adopting a compiler change (owner decision 2026-11-10)
 
 Each compiler change is checked on a holdout sample before adoption, in addition to the full regression. Draw the
