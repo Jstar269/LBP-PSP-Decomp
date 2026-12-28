@@ -72,6 +72,12 @@ class InferTests(unittest.TestCase):
         with self.assertRaisesRegex(L.Conflict, "callee would be at 0x08800010 and 0x08800020"):
             self.infer(code, [(0, JAL, 3), (8, JAL, 3)], words(0x0C000000 | 0x08800010 >> 2, NOP, 0x0C000000 | 0x08800020 >> 2, NOP))
 
+    def test_two_data_addresses_for_one_name_are_a_conflict(self) -> None:
+        code = words(0x3C040000, 0x8C820000, 0x3C040000, 0x8C820000)
+        theirs = words(0x3C040000 | 0x08C0, 0x8C820000 | 0x10, 0x3C040000 | 0x08C1, 0x8C820000 | 0x20)
+        with self.assertRaisesRegex(L.Conflict, "counter would be at"):
+            self.infer(code, [(0, HI, 4), (4, LO, 4), (8, HI, 4), (12, LO, 4)], theirs)
+
     def test_relocations_outside_the_range_do_not_count(self) -> None:
         got = L.infer(obj(CODE, RELS), "f", BASE, BASE + 4, reader(retail()))
         self.assertEqual(got, {"callee": 0x08801230})
