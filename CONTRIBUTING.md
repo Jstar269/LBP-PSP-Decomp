@@ -224,6 +224,8 @@ To see whether a near miss already computes what retail computes, run `python to
 original on N states") is a lead, not a match, and `SAME_TO_CALL` a weaker one (the same up to a call): only EXACT
 counts (docs/GUIDE.md, "Behavioural check of a near miss").
 
+Look the difference up in [docs/NEAR-MISS-RULES.md](docs/NEAR-MISS-RULES.md) first: it lists what cured the solved ones.
+
 ## Compiler notes
 
 Read [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) first: which compiler and flags built each part of LittleBigPlanet, with

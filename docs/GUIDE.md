@@ -123,6 +123,13 @@ wrote nearly everything here, and the notes say so:
 | m2c | `Mechanical translation of the disassembly (m2c <commit>, lbpm2c.py tag X)` |
 | library | `Library source: newlib <release> <dir>/<file>.c function <name>, ...`; zlib sources start with `zlib <release> (zlib.net, ...`; the GNU runtime's with `Library source: libstdc++`, `libgcc` or `libiberty` `(GCC 4.0.4) <file> function <name>` |
 
+## Working on a near miss
+
+`docs/NEAR-MISS-RULES.md` says which source change cured which difference. Its commonest cure, one wrong type in a declaration,
+is a search: `python tools/lbpperm.py --tag t1 --wip --rounds 0` tries every one-type change of every open near miss with at most
+eight words left (`--max-diff`), then the locked profiles, and writes the EXACT ones to `try/perm-t1/exact/`.
+`wip/predicted/` holds sources that fit the notes of their near misses and wait for the comparison (the README there).
+
 ## Behavioural check of a near miss
 
 A near miss is MISMATCH to `lbpmatch.py` whether it computes the same results as retail or not.
