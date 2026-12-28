@@ -43,7 +43,7 @@ class ReuseTests(unittest.TestCase):
     def test_gpl_derived_reconstructions_keep_the_gpl(self) -> None:
         # the project's own work is CC0-1.0 (2026-11-23); what derives from GPL code is not
         self.assertEqual(R.PROJECT_LICENCE, "CC0-1.0")
-        self.assertEqual(R.LIBRARY_CLASSES["libstdc++"][0], "GPL-3.0-or-later")
+        self.assertEqual({R.LIBRARY_CLASSES[c][0] for c in R.GPL_CLASSES}, {"GPL-3.0-or-later"})
         block = R.render_libs({"libstdc++": ["src/eboot/x.c"]})
         self.assertIn('SPDX-License-Identifier = "GPL-3.0-or-later"', block)
         self.assertNotIn("CC0", block)
@@ -68,7 +68,10 @@ class ReuseTests(unittest.TestCase):
     def test_a_gpl_derived_class_without_terms_is_named(self) -> None:
         classes = {"src/eboot/b.c": "libgcc", "src/eboot/a.c": "libgcc", "src/eboot/g.c": "game",
                    "src/eboot/s.c": "libstdc++"}
-        self.assertEqual(R.unmapped_gpl_sources(classes), ["src/eboot/a.c", "src/eboot/b.c"])
+        self.assertEqual(R.unmapped_gpl_sources(classes), [])
+        with patch.dict(R.LIBRARY_CLASSES):
+            del R.LIBRARY_CLASSES["libgcc"]
+            self.assertEqual(R.unmapped_gpl_sources(classes), ["src/eboot/a.c", "src/eboot/b.c"])
         self.assertEqual(R.unmapped_gpl_sources({"src/eboot/g.c": "game"}), [])
 
     def test_every_licence_named_in_the_library_classes_has_a_text(self) -> None:
@@ -187,6 +190,21 @@ class CheckCommandTests(unittest.TestCase):
         rc, out = self.check()
         self.assertEqual(rc, 1, out)
         self.assertIn("src/eboot/FUN_08900000.c", out)
+
+    def test_a_header_with_a_gnu_notice_needs_the_gpl(self) -> None:
+        self.add("src/eboot/FUN_08900000.c", GAME + "int f(void) { return 0; }\n")
+        gnu = "/* From GCC 4.0.4, Copyright (C) 1997-2005 Free Software Foundation, Inc. */\n"
+        plain = (self.root / "REUSE.toml").read_text(encoding="utf-8")
+        for notice, terms, want in ((gnu, "CC0-1.0", 1), (gnu, "GPL-3.0-or-later", 0),
+                                    (gnu + SUN_NOTICE, "GPL-3.0-or-later", 1)):
+            with self.subTest(terms=terms, want=want):
+                self.add("include/lbp/gnu/x.h", notice + "int f(void);\n")
+                (self.root / "REUSE.toml").write_text(
+                    plain + '\n[[annotations]]\npath = "include/**"\nSPDX-FileCopyrightText = "x"\n'
+                    f'SPDX-License-Identifier = "{terms}"\n', encoding="utf-8")
+                rc, out = self.check()
+                self.assertEqual(rc, want, out)
+                self.assertEqual("include/lbp/gnu/x.h carries" in out, bool(want), out)
 
     def test_a_later_annotation_cannot_replace_the_generated_newlib_licence(self) -> None:
         self.add("src/eboot/strcpy_08b9d000.c", STRCPY)

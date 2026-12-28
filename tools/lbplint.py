@@ -41,7 +41,7 @@ NOTE_KINDS = (("clone", re.compile(r"Clone of src/\S+ \(lbpclone\.py tag [\w./-]
               ("corrected", re.compile(r"Ghidra pseudocode \(lbpgen\.py tag [^)]+\) corrected by (?:hand|an AI agent)\b")),
               ("generated", re.compile(r"Mechanical translation of Ghidra pseudocode \(lbpgen\.py tag [\w./-]+\)")),
               ("m2c", re.compile(r"Mechanical translation of the disassembly \(m2c [0-9a-f]{7,40}, lbpm2c\.py tag [\w./-]+\)")),
-              ("library", re.compile(r"Library source: newlib |^\s*zlib \d+\.\d+\.\d+ \(zlib\.net, ")),
+              ("library", re.compile(r"Library source: (?:newlib|libstdc\+\+|libgcc|libiberty) |^\s*zlib \d+\.\d+\.\d+ \(zlib\.net, ")),
               ("template", re.compile(r"Template instance of src/\S+ \(")),
               ("hand", re.compile(r"Hand-written reconstruction\b")),
               ("agent", re.compile(r"(?:Reconstruction by an AI agent|AI-assisted reconstruction)\b")))

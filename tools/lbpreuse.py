@@ -112,11 +112,13 @@ BEGIN_LIBS, END_LIBS = "# BEGIN generated library annotations", "# END generated
 LIBRARY_CLASSES = {
     "zlib": ("Zlib", ["Copyright (C) 1995-2005 Jean-loup Gailly and Mark Adler"]),
     "libstdc++": ("GPL-3.0-or-later", ["Copyright (C) 1997-2005 Free Software Foundation, Inc.", PROJECT_COPYRIGHT]),
+    "libgcc": ("GPL-3.0-or-later", ["Copyright (C) 1987-2005 Free Software Foundation, Inc.", PROJECT_COPYRIGHT]),
 }
-# Origin classes of GPL-derived sources that have no entry in LIBRARY_CLASSES yet. No source has such a class today;
-# when one appears it needs its library's terms there first, because the generic src/** annotation is CC0-1.0 and
-# must not cover GPL-derived code. `check` refuses such a source.
-UNMAPPED_GPL_CLASSES = ("libgcc",)
+# libgcc of GCC 4.0 has the same licence with libgcc's own exception, and the same answer.
+# Origin classes of GPL-derived sources. Each needs its library's terms in LIBRARY_CLASSES before a source has it,
+# because the generic src/** annotation is CC0-1.0 and must not cover GPL-derived code. `check` refuses a source of a
+# class that has none.
+GPL_CLASSES = ("libgcc", "libstdc++")
 BEGIN_MD, END_MD = "<!-- BEGIN generated source table -->", "<!-- END generated source table -->"
 README = ROOT / "third_party" / "newlib" / "README.md"
 REUSE_TOML = ROOT / "REUSE.toml"
@@ -160,6 +162,7 @@ def families(text: str) -> dict[str, set[str]]:
 # notice) outside the classes with their own terms is not the project's own work, so CC0-1.0 must not cover it.
 OTHER_NOTICES = {"Free Software Foundation": "GNU/FSF", "GNU General Public License": "GNU GPL",
                  "Jean-loup Gailly": "zlib"}
+GNU_NOTICES, GNU_TERMS = {"GNU/FSF", "GNU GPL"}, "GPL-3.0-or-later"
 
 
 def third_party_notices(text: str) -> list[str]:
@@ -277,12 +280,12 @@ def library_paths() -> dict[str, list[str]]:
 
 def unmapped_gpl_sources(classes: dict[str, str]) -> list[str]:
     """The sources of a GPL-derived origin class that LIBRARY_CLASSES does not map to its library's terms."""
-    return sorted(p for p, c in classes.items() if c in UNMAPPED_GPL_CLASSES and c not in LIBRARY_CLASSES)
+    return sorted(p for p, c in classes.items() if c in GPL_CLASSES and c not in LIBRARY_CLASSES)
 
 
 def render_libs(paths: dict[str, list[str]]) -> str:
     out = [BEGIN_LIBS + " (tools/lbpreuse.py generate --write); do not edit by hand",
-           "# zlib and GNU libstdc++/libsupc++ sources, by origin class (tools/lbporigin.py)."]
+           "# zlib, GNU libstdc++/libsupc++ and libgcc sources, by origin class (tools/lbporigin.py)."]
     for cls in sorted(paths):
         expression, statements = LIBRARY_CLASSES[cls]
         out += ["", f"# {cls}", "[[annotations]]", "path = ["] + [f'  "{p}",' for p in sorted(paths[cls])] + ["]"]
@@ -421,7 +424,7 @@ def check_command() -> int:
             if path in effective and expression(effective[path]) != LIBRARY_CLASSES[cls][0]:
                 problems.append(f"{path} is {cls} but its effective annotation is not {LIBRARY_CLASSES[cls][0]}")
     for path in unmapped_gpl_sources(tracked_classes()):
-        problems.append(f"{path} is GPL-derived (a class of UNMAPPED_GPL_CLASSES) but LIBRARY_CLASSES gives it no "
+        problems.append(f"{path} is GPL-derived (a class of GPL_CLASSES) but LIBRARY_CLASSES gives it no "
                         "terms, so the CC0-1.0 src/** annotation would cover it")
     # the newlib block must be current and cover exactly the sources lbporigin calls newlib
     entries = newlib_entries()
@@ -451,6 +454,8 @@ def check_command() -> int:
                 or not path.endswith((".c", ".cpp", ".h"))):
             continue
         notices = third_party_notices((ROOT / path).read_text(encoding="utf-8", errors="replace"))
+        if path.startswith("include/") and set(notices) <= GNU_NOTICES and expression(n) == GNU_TERMS:
+            continue                # a header has no origin class: its annotation gives GNU code its terms
         if notices:
             problems.append(f"{path} carries a third-party notice ({', '.join(notices)}) but lbporigin gives it no "
                             f"library class, so REUSE.toml gives it {expression(n)}")

@@ -384,7 +384,7 @@ SPDX-License-Identifier = "LicenseRef-Newlib-UCB-BSD-4-Clause AND LicenseRef-New
 # END generated newlib annotations
 
 # BEGIN generated library annotations (tools/lbpreuse.py generate --write); do not edit by hand
-# zlib and GNU libstdc++/libsupc++ sources, by origin class (tools/lbporigin.py).
+# zlib, GNU libstdc++/libsupc++ and libgcc sources, by origin class (tools/lbporigin.py).
 
 # libstdc++
 [[annotations]]

@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Tests for tools/lbplibrary.py: synthetic objects and a synthetic module. No WSL, no compiler, no retail bytes."""
+from __future__ import annotations
+
+import json
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lbplibrary as L  # noqa: E402
+import lbpmatch as M  # noqa: E402
+from test_lbpbuild import FUNC, GLOBAL, LOCAL, NOTYPE, SECTION, make_obj, words  # noqa: E402
+
+HI, LO, JAL = 5, 6, 4
+PROGBITS, NOBITS, AX, WA = 1, 8, 6, 3
+BASE = 0x08900000
+JR, NOP = 0x03E00008, 0
+
+
+def hi(a: int) -> int:
+    return a + 0x8000 >> 16 & 0xFFFF
+
+
+def obj(code: bytes, rels: list[tuple[int, int, int]], names: tuple[str, ...] = ("callee", "counter"),
+        section: str = ".text") -> bytes:
+    """`f` in `section` after 8 bytes of another function, and a .bss. Symbol 1 is .bss, 2 is f, 3... are `names`."""
+    return make_obj([(section, PROGBITS, AX, 4, words(JR, NOP) + code), (".bss", NOBITS, WA, 4, 16)],
+                    [("", 0, 0, LOCAL, SECTION, 2), ("f", 8, len(code), GLOBAL, FUNC, 1),
+                     *((n, 0, 0, GLOBAL, NOTYPE, 0) for n in names)], {1: [(o + 8, t, s) for o, t, s in rels]})
+
+
+def reader(code: bytes):
+    return lambda a: struct.unpack_from("<I", code, a - BASE)[0]
+
+
+# f: jal callee; lui a0,%hi(counter); lw v0,%lo(counter)(a0); jr ra; sw v0,%lo(.bss+4)(a0) after another %hi
+CODE = words(0x0C000000, 0x3C040000, 0x8C820000, 0x3C030000, JR, 0xAC620004)
+RELS = [(0x0, JAL, 3), (0x4, HI, 4), (0x8, LO, 4), (0xC, HI, 1), (0x14, LO, 1)]
+
+
+def retail(callee: int = 0x08801230, counter: int = 0x08C0FFF0, bss: int = 0x08C10000) -> bytes:
+    return words(0x0C000000 | callee >> 2 & 0x3FFFFFF, 0x3C040000 | hi(counter), 0x8C820000 | counter & 0xFFFF,
+                 0x3C030000 | hi(bss + 4), JR, 0xAC620000 | bss + 4 & 0xFFFF)
+
+
+class InferTests(unittest.TestCase):
+    def infer(self, code: bytes, rels: list, theirs: bytes, **kw) -> dict[str, int]:
+        return L.infer(obj(code, rels, **kw), "f", BASE, BASE + len(code), reader(theirs))
+
+    def test_calls_data_and_sections_are_read_from_the_retail_words(self) -> None:
+        self.assertEqual(self.infer(CODE, RELS, retail()),
+                         {"callee": 0x08801230, "counter": 0x08C0FFF0, ".bss": 0x08C10000})
+
+    def test_a_function_outside_text_is_found(self) -> None:
+        self.assertEqual(self.infer(CODE, RELS, retail(), section=".gnu.linkonce.t.f")["callee"], 0x08801230)
+
+    def test_the_low_half_may_come_before_the_high_half(self) -> None:
+        swapped = [RELS[0], RELS[2], RELS[1], RELS[4], RELS[3]]
+        self.assertEqual(self.infer(CODE, swapped, retail()), self.infer(CODE, RELS, retail()))
+
+    def test_one_high_half_serves_two_low_halves(self) -> None:
+        code = words(0x3C040000, 0x8C820000, 0x8C830004)
+        theirs = words(0x3C040000 | hi(0x08C07FF8), 0x8C820000 | 0x7FF8, 0x8C830000 | 0x7FFC)
+        self.assertEqual(self.infer(code, [(0, HI, 4), (4, LO, 4), (8, LO, 4)], theirs), {"counter": 0x08C07FF8})
+
+    def test_two_addresses_for_one_name_are_a_conflict(self) -> None:
+        code = words(0x0C000000, NOP, 0x0C000000, NOP)
+        with self.assertRaisesRegex(L.Conflict, "callee would be at 0x08800010 and 0x08800020"):
+            self.infer(code, [(0, JAL, 3), (8, JAL, 3)], words(0x0C000000 | 0x08800010 >> 2, NOP, 0x0C000000 | 0x08800020 >> 2, NOP))
+
+    def test_relocations_outside_the_range_do_not_count(self) -> None:
+        got = L.infer(obj(CODE, RELS), "f", BASE, BASE + 4, reader(retail()))
+        self.assertEqual(got, {"callee": 0x08801230})
+
+    def test_pool_literals_are_left_to_the_matcher(self) -> None:
+        code = words(0x3C040000, 0x24840000)
+        self.assertEqual(self.infer(code, [(0, HI, 3), (4, LO, 3)], words(0x3C0408BD, 0x24841234), names=("LIT_08bd1234",)), {})
+
+    def test_an_object_without_the_function_says_nothing(self) -> None:
+        self.assertEqual(L.infer(obj(CODE, RELS), "g", BASE, BASE + 24, reader(retail())), {})
+
+
+class DifferingTests(unittest.TestCase):
+    def test_words_are_compared_without_what_relocations_fill(self) -> None:
+        self.assertEqual(L.differing(obj(CODE, RELS), "f", BASE, BASE + 24, reader(retail())), (0, 6, 6))
+
+    def test_another_instruction_under_a_relocation_differs(self) -> None:
+        theirs = bytearray(retail())
+        struct.pack_into("<I", theirs, 8, 0x8C850000)           # lw a1 in place of lw v0
+        self.assertEqual(L.differing(obj(CODE, RELS), "f", BASE, BASE + 24, reader(bytes(theirs))), (1, 6, 6))
+
+    def test_another_length_differs(self) -> None:
+        self.assertEqual(L.differing(obj(CODE, RELS), "f", BASE, BASE + 32, reader(retail() + bytes(8))), (2, 6, 8))
+
+
+class NamesTests(unittest.TestCase):
+    def test_a_name_keeps_one_address(self) -> None:
+        n = L.Names({"known": 1}, {"placed": 2})
+        n.add("free", 3, "a")
+        n.add("free", 3, "b")
+        n.add("known", 1, "a")
+        self.assertEqual((n.extra(), n.refused), ({"free": 3}, {}))
+
+    def test_every_table_refuses_another_address(self) -> None:
+        for name, where in (("known", "symbols/"), ("placed", L.PLACES), ("free", "a")):
+            with self.subTest(name):
+                n = L.Names({"known": 1}, {"placed": 2})
+                n.add("free", 3, "a")
+                n.add(name, 9, "b")
+                self.assertIn(where, n.refused[name])
+                self.assertNotIn(name, n.extra())
+
+
+class PlaceSectionTests(unittest.TestCase):
+    TEXT = "/* LBPMATCH module=EBOOT.BIN start=0x1 end=0x2 symbol=f */\n/* note */\n"
+
+    def test_the_key_goes_into_the_header_once(self) -> None:
+        text = L.place_section(self.TEXT, ".bss", 0x08C10000)
+        self.assertTrue(text.startswith("/* LBPMATCH module=EBOOT.BIN start=0x1 end=0x2 symbol=f bss=0x08c10000 */\n/* note */"))
+        self.assertEqual(L.place_section(text, ".bss", 0x08C10000), text)
+
+    def test_a_header_that_says_otherwise_is_a_conflict(self) -> None:
+        with self.assertRaises(L.Conflict):
+            L.place_section(L.place_section(self.TEXT, ".bss", 0x10), ".bss", 0x20)
+
+
+class RunTests(unittest.TestCase):
+    """The whole run in a small tree, with a matcher that links by the rules of lbpmatch.py: a name or a section without
+    an address is reported, everything else is compared."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for d in ("wip/gnu", "src/eboot", "symbols", "data", "build", "try/library-t"):
+            (self.root / d).mkdir(parents=True)
+        (self.root / "symbols/EBOOT.BIN.txt").write_text("known = 0x08800000;\n", encoding="utf-8")
+        self.objects: dict[str, bytes] = {}
+        self.module = bytearray(0x400)
+        seg = {"file_offset": 0, "start": BASE}
+        for p in (patch.object(L, "ROOT", self.root), patch.object(M, "ROOT", self.root),
+                  patch.object(M, "module_bytes", lambda cache, module: (bytes(self.module), seg)),
+                  patch.object(L.P, "src_dirs", lambda: {"EBOOT.BIN": "eboot"})):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def source(self, name: str, at: int, theirs: bytes, code: bytes = CODE, rels: list = RELS) -> Path:
+        self.module[at:at + len(theirs)] = theirs
+        p = self.root / "wip/gnu" / name
+        p.write_text(f"/* LBPMATCH module=EBOOT.BIN start=0x{BASE + at:08x} end=0x{BASE + at + len(theirs):08x} symbol=f "
+                     f"lang=c99 */\n/* Library source: x; {L.NOT_COMPARED}. */\nvoid f(void) {{}}\n", encoding="utf-8")
+        self.objects[name] = obj(code, rels)
+        return p
+
+    def match(self, files: list[Path], report: Path, extra: Path, parallel: int) -> dict[Path, dict]:
+        rows = {}
+        with patch.object(M, "EXTRA_SYMBOLS", [extra]):
+            known = M.load_symbols("EBOOT.BIN")
+        for f in files:
+            h, blob = M.parse_header(f), self.objects[f.name]
+            out = self.root / "build" / h["module"] / M.build_key(f)
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "obj.o").write_bytes(blob)
+            missing = [n for n in ("callee", "counter") if n not in known]
+            status = "MISSING_SYMBOLS" if missing else "UNPLACED_SECTION" if "bss" not in h else "EXACT"
+            rows[f.resolve()] = {"start": f"0x{h['start']:08x}", "status": status, "detail": " ".join(missing)}
+        return rows
+
+    def run_it(self, *names: Path):
+        work = self.root / "try/library-t"
+        origin = {}
+        for p in names:
+            (work / p.name).write_bytes(p.read_bytes())
+            origin[work / p.name] = p
+        rows, found = L.settle(list(origin), work, 1, self.match)
+        return {f.name: r["status"] for f, r in rows.items()}, rows, found, origin
+
+    def test_names_and_sections_are_settled_and_installed(self) -> None:
+        a = self.source("a.c", 0, retail())
+        status, rows, found, origin = self.run_it(a)
+        self.assertEqual(status, {"a.c": "EXACT"})
+        self.assertEqual(L.install(rows, found, origin, "t"), (1, 3))
+        text = (self.root / "src/eboot/a.c").read_text(encoding="utf-8")
+        self.assertIn("bss=0x08c10000 */", text.split("\n")[0])
+        self.assertNotIn(L.NOT_COMPARED, text)
+        self.assertFalse(a.exists())
+        symbols = (self.root / "symbols/EBOOT.BIN.txt").read_text(encoding="utf-8")
+        self.assertIn("callee = 0x08801230;", symbols)
+        self.assertTrue(symbols.startswith("known = 0x08800000;\n"))
+
+    def test_a_source_that_differs_gives_no_names(self) -> None:
+        other = bytearray(retail(callee=0x08809990))
+        struct.pack_into("<I", other, 16, NOP)
+        status, *_ = self.run_it(self.source("a.c", 0, bytes(other)), self.source("b.c", 0x40, retail()))
+        self.assertEqual(status, {"a.c": "MISMATCH", "b.c": "EXACT"})
+
+    def test_two_sources_that_disagree_are_both_reported(self) -> None:
+        one, two = self.source("a.c", 0, retail()), self.source("b.c", 0x40, retail(callee=0x08809990))
+        status, rows, found, origin = self.run_it(one, two)
+        self.assertEqual(status, {"a.c": "CONFLICT", "b.c": "CONFLICT"})
+        self.assertEqual(L.install(rows, found, origin, "t"), (0, 0))
+        self.assertTrue(one.exists() and two.exists())
+
+    def test_the_published_places_are_checked(self) -> None:
+        (self.root / L.PLACES).write_text(json.dumps({"functions": [{"symbol": "callee", "start": "0x08801000"}]}), encoding="utf-8")
+        status, rows, *_ = self.run_it(self.source("a.c", 0, retail()))
+        self.assertEqual(status, {"a.c": "CONFLICT"})
+        self.assertIn(L.PLACES, next(iter(rows.values()))["detail"])
+
+    def test_an_address_that_src_has_is_not_installed_again(self) -> None:
+        (self.root / "src/eboot/old.c").write_text(f"/* LBPMATCH module=EBOOT.BIN start=0x{BASE:08x} end=0x{BASE + 24:08x} "
+                                                   "symbol=old lang=c99 */\n/* note */\n", encoding="utf-8")
+        a = self.source("a.c", 0, retail())
+        _status, rows, found, origin = self.run_it(a)
+        self.assertEqual(L.install(rows, found, origin, "t"), (0, 0))
+        self.assertTrue(a.exists())
+
+
+class MapTests(unittest.TestCase):
+    """data/gnu-runtime.json against the tree."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.rows = json.loads((L.ROOT / L.PLACES).read_text(encoding="utf-8"))["functions"]
+
+    def test_the_functions_are_in_order_and_do_not_overlap(self) -> None:
+        places = sorted({(int(r["start"], 16), int(r["end"], 16)) for r in self.rows})
+        self.assertTrue(all(a < b for a, b in places))
+        self.assertTrue(all(a[1] <= b[0] for a, b in zip(places, places[1:])))
+
+    def test_every_name_has_one_place(self) -> None:
+        self.assertEqual(len({r["symbol"] for r in self.rows}), len(self.rows))
+
+    def test_the_sources_say_what_the_map_says(self) -> None:
+        listed = {r["source"]: r for r in self.rows if "source" in r}
+        for p in sorted((L.ROOT / L.DEFAULT).glob("*.c*")):
+            h, r = M.parse_header(p), listed.get(f"{L.DEFAULT}/{p.name}")
+            with self.subTest(p.name):
+                self.assertIsNotNone(r)
+                self.assertEqual((h["symbol"], h["start"], h["end"]), (r["symbol"], int(r["start"], 16), int(r["end"], 16)))
+
+
+if __name__ == "__main__":
+    unittest.main()

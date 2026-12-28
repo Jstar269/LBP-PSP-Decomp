@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+"""Settle sources of public library code whose names have no address here yet.
+
+    python tools/lbplibrary.py --tag g1 [--install] [--parallel 6] [FILE or DIRECTORY ...]     (default: wip/gnu)
+
+A source taken from a public library names functions and variables as the library does. lbpmatch.py cannot link it
+until each of those names has an address and each data section of the object has a place, so it answers MISSING_SYMBOLS
+or UNPLACED_SECTION. This tool compiles the sources, reads the missing addresses from the retail code itself, at the
+relocation sites INSIDE the compared function only (jal targets, %hi/%lo pairs), and measures again.
+
+What it reads there cannot turn a wrong source into a match: only words that a relocation fills are read, every other
+word has to be equal, and a name must have one address everywhere. A name is refused when two sources, one function,
+symbols/<module>.txt or data/gnu-runtime.json (the places of the GNU runtime's functions) give it different addresses;
+the sources that need it are then reported as CONFLICT, with both addresses, and never installed.
+
+The sources are copied to try/library-<tag>/ and only the copies change. --install moves the EXACT ones to src/, adds
+their names to symbols/<module>.txt and deletes them from wip/. It installs nothing for an address src/ already has.
+A source whose range is not one of data/functions-<module>.txt is reported (RANGE): the maintainers decide boundaries.
+
+Owner's machine only: it needs the module and the compiler, like lbpmatch.py. Afterwards: lbporigin.py,
+lbpreuse.py generate --write, lbppromote.py (docs/GUIDE.md).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import struct
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterable
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lbpmatch as M  # noqa: E402
+import lbpproject as P  # noqa: E402
+
+DEFAULT = "wip/gnu"
+PLACES = "data/gnu-runtime.json"
+R_26, R_HI16, R_LO16 = 4, 5, 6
+SECTION_KEYS = {".rodata": "rodata", ".data": "data", ".bss": "bss", ".sdata": "sdata", ".sbss": "sbss"}
+LITERAL = re.compile(r"LIT_[0-9a-f]{8}")
+UNSETTLED = ("MISSING_SYMBOLS", "UNPLACED_SECTION")
+NOT_COMPARED = "not compared with the retail code yet"
+
+
+class Conflict(ValueError):
+    pass
+
+
+def signed16(v: int) -> int:
+    v &= 0xFFFF
+    return v - 0x10000 if v & 0x8000 else v
+
+
+def target(obj: bytes, symbol: str) -> tuple[int, int] | None:
+    """(section number, offset) of the function `symbol` in an object, in whatever code section it is."""
+    sections = M.elf_sections(obj)
+    hits = [(sh, v) for n, v, _size, _info, sh in M.elf_symbols(obj)
+            if n == symbol and 0 < sh < len(sections) and sections[sh][1][2] & 4]      # SHF_EXECINSTR
+    return hits[0] if len(hits) == 1 else None
+
+
+def infer(obj: bytes, symbol: str, start: int, end: int, retail: Callable[[int], int]) -> dict[str, int]:
+    """{undefined name or data section: address} from the relocations of `symbol` within [start, end); `retail(a)` is
+    the module's word at a. Conflict when the retail code gives one name two addresses."""
+    found = target(obj, symbol)
+    if found is None:
+        return {}
+    where, offset = found
+    sections, symbols = M.elf_sections(obj), list(M.elf_symbols(obj))
+    names = [n for n, _ in sections]
+    text = sections[where][1]
+    seen: dict[str, set[int]] = defaultdict(set)
+    high: dict[str, set[int]] = defaultdict(set)        # what a %hi of the name says about its address, without the %lo
+    low: dict[str, set[int]] = defaultdict(set)
+    for _name, s in sections:
+        if s[1] != 9 or s[7] != where:          # SHT_REL for the function's section
+            continue
+        for k in range(s[5] // 8):
+            at, info = struct.unpack_from("<II", obj, s[4] + k * 8)
+            if not offset <= at < offset + end - start:
+                continue
+            name, value, _size, _info, shndx = symbols[info >> 8]
+            if shndx == 0 and LITERAL.fullmatch(name):
+                continue                        # lits=pool: lbpmatch.py found the literal by its content
+            if shndx == 0:
+                key, base = name, 0
+            elif shndx < len(names) and names[shndx] in SECTION_KEYS:
+                key, base = names[shndx], value
+            else:
+                continue                        # the object's own code, or a section the matcher places by its symbol
+            ours, theirs = struct.unpack_from("<I", obj, text[4] + at)[0], retail(start + at - offset)
+            kind = info & 0xFF
+            if kind == R_26:
+                here = (start + at - offset) & 0xF0000000
+                seen[key].add((here | (theirs & 0x3FFFFFF) << 2) - ((ours & 0x3FFFFFF) << 2) - base & 0xFFFFFFFF)
+            elif kind == R_HI16:
+                high[key].add(((theirs & 0xFFFF) - (ours & 0xFFFF) << 16) - base)
+            elif kind == R_LO16:
+                low[key].add(signed16(theirs) - signed16(ours))
+    for key, lows in low.items():
+        # one %hi may serve several %lo, and the assembler lists it before the last of them: every pair is a candidate,
+        # and the address is the one that every %lo allows
+        fits = [{h + lo & 0xFFFFFFFF for h in high[key]} for lo in lows]
+        common = set.intersection(*fits) if high[key] else set()
+        seen[key] |= common if len(common) == 1 else set().union(*fits)
+    twice = {k: sorted(v) for k, v in seen.items() if len(v) > 1}
+    if twice:
+        raise Conflict("; ".join(f"{k} would be at " + " and ".join(f"0x{a:08x}" for a in v)
+                                 for k, v in sorted(twice.items())))
+    return {k: v.pop() for k, v in seen.items()}
+
+
+KEPT = {2: 0, R_26: 0xFC000000, R_HI16: 0xFFFF0000, R_LO16: 0xFFFF0000}     # the bits a relocation leaves alone
+
+
+def differing(obj: bytes, symbol: str, start: int, end: int, retail: Callable[[int], int]) -> tuple[int, int, int] | None:
+    """(words that differ, words of the object's function, words of the range), without the bits that relocations fill;
+    None when the object does not define the function."""
+    found = target(obj, symbol)
+    if found is None:
+        return None
+    where, offset = found
+    sections = M.elf_sections(obj)
+    size = next(s for n, v, s, _info, sh in M.elf_symbols(obj) if n == symbol and (sh, v) == found)
+    text, masks = sections[where][1], {}
+    for _name, s in sections:
+        if s[1] == 9 and s[7] == where:
+            for k in range(s[5] // 8):
+                at, info = struct.unpack_from("<II", obj, s[4] + k * 8)
+                masks[at - offset] = KEPT.get(info & 0xFF, 0)
+    ours, want = size // 4, (end - start) // 4
+    bad = sum((struct.unpack_from("<I", obj, text[4] + offset + i * 4)[0] ^ retail(start + i * 4))
+              & masks.get(i * 4, 0xFFFFFFFF) != 0 for i in range(min(ours, want)))
+    return bad + abs(ours - want), ours, want
+
+
+class Names:
+    """The addresses of names, each from one place: the symbol file and the published places first, then the sources."""
+
+    def __init__(self, known: dict[str, int], places: dict[str, int]):
+        self.known, self.places = known, places
+        self.read: dict[str, int] = {}
+        self.origin: dict[str, str] = {}
+        self.refused: dict[str, str] = {}
+
+    def add(self, name: str, address: int, who: str) -> None:
+        for where, table in (("symbols/", self.known), (PLACES, self.places), (None, self.read)):
+            if name in table and table[name] != address:
+                other = where or self.origin[name]
+                self.refused.setdefault(name, f"{name} is 0x{address:08x} in {who} and 0x{table[name]:08x} in {other}")
+                return
+        if name not in self.known and name not in self.read:
+            self.read[name], self.origin[name] = address, who
+
+    def extra(self) -> dict[str, int]:
+        return {n: a for n, a in sorted(self.read.items()) if n not in self.refused}
+
+
+def place_section(text: str, section: str, address: int) -> str:
+    """The source with `section` placed in its header line; Conflict when the header says otherwise."""
+    first, rest = text.split("\n", 1)
+    key = SECTION_KEYS[section]
+    m = re.search(rf"\b{key}=(0x[0-9a-fA-F]+)", first)
+    if m:
+        if int(m[1], 16) != address:
+            raise Conflict(f"{key}= is {m[1]} in the header and 0x{address:08x} in the retail code")
+        return text
+    return first.replace(" */", f" {key}=0x{address:08x} */", 1) + "\n" + rest
+
+
+def sources(paths: Iterable[Path]) -> list[Path]:
+    out = []
+    for p in paths:
+        out += sorted(q for q in p.rglob("*") if q.suffix in (".c", ".cpp")) if p.is_dir() else [p]
+    return out
+
+
+def places() -> dict[str, int]:
+    f = ROOT / PLACES
+    if not f.exists():
+        return {}
+    return {r["symbol"]: int(r["start"], 16) for r in json.loads(f.read_text(encoding="utf-8"))["functions"]}
+
+
+def listed_ranges(module: str) -> set[tuple[int, int]]:
+    lines = (ROOT / "data" / f"functions-{module}.txt").read_text(encoding="utf-8").splitlines()
+    return {(int(a, 16), int(b, 16)) for a, b in (ln.split()[:2] for ln in lines if ln.strip() and ln[0] != "#")}
+
+
+def run_matcher(files: list[Path], report: Path, extra: Path, parallel: int) -> dict[Path, dict]:
+    subprocess.run([sys.executable, str(Path(M.__file__)), "--quiet", "--parallel", str(parallel), "--json", str(report),
+                    "--symbols-extra", str(extra), *map(str, files)], stdout=subprocess.DEVNULL)
+    if not report.exists():
+        raise SystemExit("lbpmatch.py wrote no report: run it on one of the sources to see why")
+    return {(ROOT / r["source"]).resolve(): r for r in json.loads(report.read_text(encoding="utf-8"))}
+
+
+def settle(files: list[Path], work: Path, parallel: int, match=run_matcher) -> tuple[dict[Path, dict], dict[str, Names]]:
+    """{staged source: its last row, with `status`} and the names of each module."""
+    rows: dict[Path, dict] = {}
+    names: dict[str, Names] = {}
+    cache: dict = {}
+    headers = {f: M.parse_header(f) for f in files}
+    for module in sorted({h["module"] for h in headers.values()}):
+        n = names[module] = Names(M.load_symbols(module), places())
+        n.read.update({k: a for k, a in n.places.items() if k not in n.known})
+        n.origin.update({k: PLACES for k in n.read})
+        todo = [f for f in files if headers[f]["module"] == module]
+        for turn in range(6):
+            extra = work / f"names-{module}-{turn}.txt"
+            extra.write_text("".join(f"{k} = 0x{a:08x};\n" for k, a in n.extra().items()), encoding="utf-8", newline="\n")
+            result = match(todo, work / f"report-{module}-{turn}.json", extra, parallel)
+            again = []
+            for f in todo:
+                row = rows[f] = dict(result[f.resolve()])
+                h = headers[f] = M.parse_header(f)
+                obj = ROOT / "build" / module / M.build_key(f) / "obj.o"
+                if not obj.exists():
+                    continue
+                data, seg = M.module_bytes(cache, module)
+                shift = seg["file_offset"] - seg["start"]
+
+                def retail(a: int, data=data, shift=shift) -> int:
+                    return struct.unpack_from("<I", data, a + shift)[0]
+
+                function = obj.read_bytes(), h["symbol"], h["start"], h["end"], retail
+                bad = differing(*function)
+                if bad and bad[0]:      # another function, or another form of it: the names it would give mean nothing
+                    row.update(status="MISMATCH", detail=f"{bad[1]}/{bad[2]} words; {bad[0]} differ outside relocations")
+                    continue
+                try:
+                    got = infer(*function)
+                    for key, address in sorted(got.items()):
+                        if key in SECTION_KEYS:
+                            f.write_text(place_section(f.read_text(encoding="utf-8"), key, address), encoding="utf-8",
+                                         newline="\n")
+                        else:
+                            n.add(key, address, f"0x{h['start']:08x} ({h['symbol']})")
+                    row["names"] = sorted(k for k in got if k not in SECTION_KEYS)
+                except Conflict as e:
+                    row.update(status="CONFLICT", detail=str(e))
+                    continue
+                if row["status"] in UNSETTLED:
+                    again.append(f)
+            if not again or len(again) == len(todo) and turn > 1:
+                break
+            todo = again
+        for f in files:
+            bad = [n.refused[k] for k in rows.get(f, {}).get("names", ()) if k in n.refused]
+            if bad:
+                rows[f].update(status="CONFLICT", detail="; ".join(bad))
+    return rows, names
+
+
+def installed_text(text: str) -> str:
+    """The source as src/ keeps it: its note no longer says that nobody compared it."""
+    return text.replace(NOT_COMPARED, "exact match verified", 1)
+
+
+def install(rows: dict[Path, dict], names: dict[str, Names], origin: dict[Path, Path], tag: str) -> tuple[int, int]:
+    covered = {(h["module"], h["start"]) for h in
+               (M.parse_header(p) for p in (ROOT / "src").rglob("*") if p.suffix in (".c", ".cpp"))}
+    written, new = 0, defaultdict(list)
+    for f, row in sorted(rows.items()):
+        h = M.parse_header(f)
+        if row["status"] != "EXACT" or (h["module"], h["start"]) in covered:
+            continue
+        dest = ROOT / "src" / P.src_dirs()[h["module"]] / f.name
+        if dest.exists():
+            print(f"NOT INSTALLED {f.name}: src/ has a file of that name")
+            continue
+        dest.write_text(installed_text(f.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+        covered.add((h["module"], h["start"]))
+        written += 1
+        n = names[h["module"]]
+        for k in [h["symbol"], *row.get("names", ())]:
+            address = h["start"] if k == h["symbol"] else n.read.get(k)
+            if address is not None and k not in n.known:
+                n.known[k] = address
+                new[h["module"]].append(f"{k} = 0x{address:08x};   # read from the retail relocations of the exact "
+                                        f"library source {dest.relative_to(ROOT).as_posix()} (lbplibrary.py) [{tag}]")
+        origin[f].unlink()
+    for module, lines in new.items():
+        with (ROOT / "symbols" / f"{module}.txt").open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n".join(lines) + "\n")
+    return written, sum(map(len, new.values()))
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("paths", nargs="*", type=Path, help=f"sources or directories of sources (default: {DEFAULT})")
+    ap.add_argument("--tag", required=True, help="name of this run's work directory, try/library-<tag>")
+    ap.add_argument("--parallel", type=int, default=6)
+    ap.add_argument("--install", action="store_true", help="move the EXACT ones to src/ and their names to symbols/")
+    args = ap.parse_args(argv)
+    work = ROOT / "try" / f"library-{args.tag}"
+    if work.exists():
+        raise SystemExit(f"{work} exists; use a new tag")
+    found = sources(args.paths or [ROOT / DEFAULT])
+    if not found:
+        raise SystemExit("no sources")
+    work.mkdir(parents=True)
+    origin = {}
+    for p in found:
+        copy = work / p.name
+        if copy in origin:
+            raise SystemExit(f"two sources are called {p.name}")
+        shutil.copyfile(p, copy)
+        origin[copy] = p
+    rows, names = settle(list(origin), work, args.parallel)
+    exact = 0
+    for f, row in sorted(rows.items(), key=lambda x: x[1]["start"]):
+        h = M.parse_header(f)
+        exact += (h["end"] - h["start"]) * (row["status"] == "EXACT")
+        note = "" if (h["start"], h["end"]) in listed_ranges(h["module"]) else \
+            f"  RANGE: 0x{h['start']:08x}-0x{h['end']:08x} is not in data/functions-{h['module']}.txt"
+        if row["status"] != "EXACT" or note:
+            print(f"{row['status']:18s} 0x{h['start']:08x} {f.name} {row.get('detail') or ''}{note}")
+    done = install(rows, names, origin, args.tag) if args.install else (0, 0)
+    print(json.dumps({"tag": args.tag, "sources": len(rows), **Counter(r["status"] for r in rows.values()),
+                      "exact_bytes": exact, "installed": done[0], "names_added": done[1]}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
