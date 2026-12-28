@@ -262,6 +262,9 @@ class TypeTests(unittest.TestCase):
         self.assertIn("extern bool FUN_08800200();", changed)
         self.assertFalse(any("_Bool" in ln for ln in changed))
 
+    def test_a_declaration_without_a_type_does_not_stop_the_phase(self) -> None:
+        self.assertIn("extern int FUN_08800100(struct Task *task, int n);", self.changed(TYPED.replace("int limit", " limit")))
+
     def test_const_goes_away_again(self) -> None:
         changed = self.changed(TYPED.replace("extern int limit", "extern const int limit").replace("*DAT", "*const DAT"))
         self.assertIn("extern int limit;", changed)

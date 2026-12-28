@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -69,6 +70,10 @@ class FinishedNearMissTests(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         return path
 
+    def commit(self) -> None:
+        for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"]):
+            subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True)
+
     def run_lint(self, *args: str) -> tuple[int, str]:
         said = io.StringIO()
         with patch.object(L.M, "ROOT", self.root), patch("sys.stdout", said), \
@@ -100,10 +105,28 @@ class FinishedNearMissTests(unittest.TestCase):
 
     def test_removing_them_leaves_the_open_ones(self) -> None:
         done, still = self.write("wip/near.c", GOOD), self.write("wip/open.c", GOOD.replace("start=0x08804000", "start=0x08804008"))
+        self.commit()
         code, said = self.run_lint("--remove-finished")
         self.assertEqual((code, done.exists(), still.exists()), (0, False, True))
         self.assertIn("removed wip/near.c (src/eboot/good_08804000.c)", said)
         self.assertTrue((self.root / "src" / "eboot" / "good_08804000.c").exists())
+
+    def test_what_git_cannot_give_back_or_has_another_range_is_kept(self) -> None:
+        changed, longer = self.write("wip/changed.c", GOOD), self.write("wip/longer.c", GOOD.replace("0x08804008", "0x08804010"))
+        self.commit()
+        changed.write_text(GOOD + "// a new note\n", encoding="utf-8")
+        new = self.write("wip/new.c", GOOD)
+        code, said = self.run_lint("--remove-finished")
+        self.assertTrue(code == 0 and all(p.exists() for p in (changed, longer, new)))
+        for line in ("kept wip/changed.c: changed since the last commit", "kept wip/new.c: not committed",
+                     "kept wip/longer.c: another end than src/eboot/good_08804000.c", "0 near miss(es) removed, 3 kept"):
+            self.assertIn(line, said)
+
+    def test_without_git_nothing_is_removed(self) -> None:
+        near = self.write("wip/near.c", GOOD)
+        _code, said = self.run_lint("--remove-finished")
+        self.assertTrue(near.exists())
+        self.assertIn("git cannot say", said)
 
 
 if __name__ == "__main__":

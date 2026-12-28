@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -110,6 +111,9 @@ ALTERNATIVES = "wip/reconcile-20261122/main-variants/"
 START = re.compile(r"/\* LBPMATCH (?=[^\n]*\bmodule=(\S+))(?=[^\n]*\bstart=(0x[0-9A-Fa-f]+)\b)")
 
 
+END = re.compile(r"\bend=(0x[0-9A-Fa-f]+)\b")
+
+
 def functions_of(root: Path, folder: str) -> dict[tuple[str, int], list[str]]:
     """{(module, start): the sources below `folder` whose first line names that function}, paths relative to root."""
     found = defaultdict(list)
@@ -128,6 +132,29 @@ def finished_near_misses(root: Path) -> dict[str, list[str]]:
     matched = functions_of(root, "src")
     return {f: matched[key] for key, files in functions_of(root, "wip").items() if key in matched
             for f in files if not f.startswith(ALTERNATIVES)}
+
+
+def removable(root: Path, finished: dict[str, list[str]]) -> tuple[list[str], dict[str, str]]:
+    """(the finished near misses that can go, {the others: why each stays}). One can go when the last commit has it as it
+    is, so that git gives it back, and when it has the range of its source."""
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a, "--", "wip"], capture_output=True, text=True)     # noqa: E731
+    listed, changed = git("ls-tree", "-r", "-z", "--name-only", "HEAD"), git("diff", "-z", "--name-only", "HEAD")
+    if listed.returncode or changed.returncode:
+        return [], {f: "git cannot say whether it is committed" for f in finished}
+    kept, touched = set(listed.stdout.split("\0")), set(changed.stdout.split("\0"))
+    end = lambda f: END.search((root / f).read_text(encoding="utf-8", errors="replace").split("\n", 1)[0])          # noqa: E731
+    go, stay = [], {}
+    for f, sources in sorted(finished.items()):
+        ours, theirs = end(f), end(sources[0])
+        if f not in kept:
+            stay[f] = "not committed"
+        elif f in touched:
+            stay[f] = "changed since the last commit"
+        elif not ours or not theirs or int(ours[1], 16) != int(theirs[1], 16):
+            stay[f] = f"another end than {sources[0]}"
+        else:
+            go.append(f)
+    return go, stay
 
 
 def norm(s: str) -> str:
@@ -154,14 +181,18 @@ def main() -> int:
     ap.add_argument("--json", type=Path, default=M.ROOT / "try" / "lint-report.json")
     ap.add_argument("--show", help="print the files flagged with this check")
     ap.add_argument("--remove-finished", action="store_true",
-                    help="only delete the near misses in wip/ whose function src/ has, and print each with its source")
+                    help="only delete the near misses in wip/ whose function src/ has, and print each with its source; one that "
+                         "the last commit does not have as it is, or that has another range, is kept and named")
     args = ap.parse_args()
     finished = finished_near_misses(M.ROOT)
     if args.remove_finished:
-        for f, sources in sorted(finished.items()):
+        go, stay = removable(M.ROOT, finished)
+        for f in go:
             (M.ROOT / f).unlink()
-            print(f"removed {f} ({', '.join(sources)})")
-        print(f"{len(finished)} near miss(es) removed")
+            print(f"removed {f} ({', '.join(finished[f])})")
+        for f, why in stay.items():
+            print(f"kept {f}: {why}")
+        print(f"{len(go)} near miss(es) removed" + (f", {len(stay)} kept" if stay else ""))
         return 0
     flags = defaultdict(list)
     if finished:

@@ -210,7 +210,17 @@ class Ship(unittest.TestCase):
         near, other = wip / "near.c", wip / "other.c"
         near.write_bytes(f"/* LBPMATCH module={W.MODULE} start=0x08804100 end=0x08804108 symbol=f */\r\nint f;\n".encode())
         other.write_text(f"/* LBPMATCH module={W.MODULE} start=0x08804200 end=0x08804208 symbol=g */\n", encoding="utf-8")
+        p = mock.patch.object(W.lbplint, "removable", lambda root, finished: (sorted(finished), {}))
+        p.start()
+        self.addCleanup(p.stop)
         return near, other, near.read_bytes()
+
+    def test_a_near_miss_that_git_does_not_have_stays(self):
+        near, _other, was = self.near_misses()
+        with mock.patch.object(W.lbplint, "removable", lambda root, finished: ([], {f: "not committed" for f in finished})):
+            self.assertEqual(self.ship(), 0)
+        self.assertEqual(near.read_bytes(), was)
+        self.assertFalse([a for a in self.said if a[0] == "rm"])
 
     def test_a_shipped_function_takes_its_near_miss_along(self):
         near, other, _ = self.near_misses()

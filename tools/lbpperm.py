@@ -9,7 +9,7 @@ Weighted score idea and penalty constants from simonlindholm/decomp-permuter (MI
 Seeds: each unmatched function's few best MISMATCH candidates from try/gen-*/summary-*.json; with --wip also every
 top-level wip/ near miss (header on the first line after lbplane.wip_text, no extra= or helpers=, a known cc=; the
 words left of try/nearmiss-report.json, when tools/lbpnearmiss.py wrote one, is its pre-score for --pre-diff); with
-files named, only those files (any words left). Every seed is recompiled under a unique name and scored.
+files named, only those files (any words left). --wip leaves out the starter functions of data/starter-issues.json. Every seed is recompiled under a unique name and scored.
 
 Score (the search objective): our linked function words against the retail words, aligned on the register-masked
 words (tools/lbpnearmiss.regmask): an aligned pair that differs only in register fields costs REGALLOC (5); a word
@@ -690,7 +690,7 @@ _BYTE = r"(?:unsigned char|signed char|char|uchar|undefined1|undefined|byte|[su]
 RECORD = re.compile(r"\b(?:struct|class|union)\b[^;{}()]*\{")
 FIELD = re.compile(rf"(?:(?<=[;{{}}:])|(?<=\*/))(\s*)({_WORD}|{_BYTE}|(?:const\s+)?(?:struct\s+)?\w+\s*\*)\s*(\w+(?:\s*,\s*\w+)*)\s*;")
 PROTO = re.compile(rf'^([ \t]*(?:extern\s+(?:"C"\s+)?)?)(void\s*\*|void|{_WORD}|bool|_Bool)(\s*)(\w+\s*\([^;{{}}]*\)\s*;)', re.M)
-GLOBAL = re.compile(r'^([ \t]*extern\s+(?:"C"\s+)?)(const\s+)?([\w \t]+?)(\s*\**\s*)(const\s+)?(\w+(?:\[[^\]\n]*\])*\s*;)', re.M)
+GLOBAL = re.compile(r'^([ \t]*extern\s+(?:"C"\s+)?)(const\s+)?(\w[\w \t]*?)(\s*\**\s*)(const\s+)?(\w+(?:\[[^\]\n]*\])*\s*;)', re.M)
 
 
 def record_spans(text: str) -> list[tuple[int, int]]:
@@ -1269,11 +1269,13 @@ def main() -> int:
                                                                src.read_text(encoding="utf-8"))
         if args.wip:
             left = nearmiss_left()
+            import lbpqueue
+            starters = lbpqueue.load_starters(M.ROOT)       # an open good first issue holds these for new contributors
             for p in sorted((M.ROOT / "wip").iterdir()):
                 if not (p.is_file() and p.suffix in (".c", ".cpp")):
                     continue
                 got = wip_seed(p, covered, args.max_words)
-                if got is not None and in_range(got[0]):
+                if got is not None and in_range(got[0]) and got[0] not in starters:
                     pool.setdefault(got[0], {})[N.rel(p)] = (left.get(N.rel(p), 0), got[1])
         if args.pre_diff:  # recompiling every seed of thousands of targets takes hours
             pool = {k: v for k, v in pool.items() if min(s for s, _t in v.values()) <= args.pre_diff}

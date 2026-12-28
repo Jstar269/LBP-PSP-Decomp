@@ -9,9 +9,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpgate as G
+import lbplint as L
 
 # idioms a source may carry in src/ (each named by a project rule; anything else is a new idiom to review)
 KNOWN_IDIOMS = {"vfpu-inline-asm"}   # owner decision 2026-10-27: VFPU-only inline asm under `asm=vfpu`
+LIBRARY_IDIOMS = {"empty-asm-barrier"}      # libstdc++'s own memory barriers: only in a source that is the library's own text
 
 
 def kinds(text: str, header: dict | None = None, tree: str = "src") -> set[str]:
@@ -191,7 +193,8 @@ class WiringTests(unittest.TestCase):
                 found = G.check_file(p, root)
                 if G.refusals(found):
                     refused_files.append(p.name)
-                if any(f.kind not in KNOWN_IDIOMS for f in found):
+                library = L.provenance_note(p.read_text(encoding="utf-8"))[1].startswith("/* Library source: libstdc++ ")
+                if any(f.kind not in KNOWN_IDIOMS | (LIBRARY_IDIOMS if library else set()) for f in found):
                     idioms.append(p.name)
         self.assertEqual(refused_files, [])
         self.assertEqual(sorted(idioms), [])

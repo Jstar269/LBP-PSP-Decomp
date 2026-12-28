@@ -10,12 +10,15 @@ relocation sites INSIDE the compared function only (jal targets, %hi/%lo pairs),
 
 What it reads there cannot turn a wrong source into a match: only words that a relocation fills are read, every other
 word has to be equal, and a name must have one address everywhere. A name is refused when two sources, one function,
-symbols/<module>.txt or data/gnu-runtime.json (the places of the GNU runtime's functions) give it different addresses;
-the sources that need it are then reported as CONFLICT, with both addresses, and never installed.
+symbols/<module>.txt or data/gnu-runtime.json (the places of the GNU runtime's functions) give it different addresses,
+and when the address has another name already: from symbols/, from a source that stands there, or from
+data/gnu-runtime.json. The sources that need it are then reported as CONFLICT and never installed. Two EXACT sources
+of one function are AMBIGUOUS, and neither is installed.
 
 The sources are copied to try/library-<tag>/ and only the copies change. --install moves the EXACT ones to src/, adds
 their names to symbols/<module>.txt and deletes them from wip/. It installs nothing for an address src/ already has.
-A source whose range is not one of data/functions-<module>.txt is reported (RANGE): the maintainers decide boundaries.
+A source whose range is not one of data/functions-<module>.txt is reported (RANGE) and not installed: the maintainers
+decide boundaries. Correct the list and run again.
 
 Owner's machine only: it needs the module and the compiler, like lbpmatch.py. Afterwards: lbporigin.py,
 lbpreuse.py generate --write, lbppromote.py (docs/GUIDE.md).
@@ -144,11 +147,19 @@ def differing(obj: bytes, symbol: str, start: int, end: int, retail: Callable[[i
 class Names:
     """The addresses of names, each from one place: the symbol file and the published places first, then the sources."""
 
-    def __init__(self, known: dict[str, int], places: dict[str, int]):
+    def __init__(self, known: dict[str, int], places: dict[str, int], also: dict[int, set[str]] | None = None):
+        """`also`: further names that the function at an address may have (its code is that of several functions)."""
         self.known, self.places = known, places
+        self.at: dict[int, set[str]] = defaultdict(set)         # an address -> the names it has already
+        for table in (known, places):
+            for name, address in table.items():
+                self.at[address].add(name)
+        for address, names in (also or {}).items():
+            self.at[address] |= names
         self.read: dict[str, int] = {}
         self.origin: dict[str, str] = {}
         self.refused: dict[str, str] = {}
+        self.defined: dict[int, set[str]] = defaultdict(set)
 
     def add(self, name: str, address: int, who: str) -> None:
         spelled = M.default_address(name)       # FUN_/DAT_ names: nothing to write down
@@ -161,8 +172,22 @@ class Names:
                 other = where or self.origin[name]
                 self.refused.setdefault(name, f"{name} is 0x{address:08x} in {who} and 0x{table[name]:08x} in {other}")
                 return
+        others = self.at[address] - {name}
+        if name not in self.at[address] and others:     # a right name would be there already, so this is another function
+            self.refused.setdefault(name, f"{name} would be at 0x{address:08x} in {who}, which is {min(others)}")
+            return
         if name not in self.known and name not in self.read:
             self.read[name], self.origin[name] = address, who
+
+    def define(self, name: str, address: int, who: str) -> None:
+        """The name of a function whose source agrees with the retail code outside its relocations: it is what stands
+        there, whatever data/gnu-runtime.json took it for by its size. A second such name is one more candidate."""
+        names = self.at[address]
+        if not names & self.defined.get(address, set()):
+            names -= {n for n in names if n in self.places and n not in self.known}
+        names.add(name)
+        self.defined[address].add(name)
+        self.add(name, address, who)
 
     def extra(self) -> dict[str, int]:
         return {n: a for n, a in sorted(self.read.items()) if n not in self.refused}
@@ -187,11 +212,12 @@ def sources(paths: Iterable[Path]) -> list[Path]:
     return out
 
 
-def places() -> dict[str, int]:
+def places() -> tuple[dict[str, int], dict[int, set[str]]]:
+    """({name: address}, {address: the other functions with the same code}) of data/gnu-runtime.json."""
     f = ROOT / PLACES
-    if not f.exists():
-        return {}
-    return {r["symbol"]: int(r["start"], 16) for r in json.loads(f.read_text(encoding="utf-8"))["functions"]}
+    rows = json.loads(f.read_text(encoding="utf-8"))["functions"] if f.exists() else []
+    return ({r["symbol"]: int(r["start"], 16) for r in rows},
+            {int(r["start"], 16): set(r["or"]) for r in rows if "or" in r})
 
 
 def listed_ranges(module: str) -> set[tuple[int, int]]:
@@ -214,7 +240,7 @@ def settle(files: list[Path], work: Path, parallel: int, match=run_matcher) -> t
     cache: dict = {}
     headers = {f: M.parse_header(f) for f in files}
     for module in sorted({h["module"] for h in headers.values()}):
-        n = names[module] = Names(M.load_symbols(module), places())
+        n = names[module] = Names(M.load_symbols(module), *places())
         n.read.update({k: a for k, a in n.places.items() if k not in n.known})
         n.origin.update({k: PLACES for k in n.read})
         todo = [f for f in files if headers[f]["module"] == module]
@@ -222,7 +248,7 @@ def settle(files: list[Path], work: Path, parallel: int, match=run_matcher) -> t
             extra = work / f"names-{module}-{turn}.txt"
             extra.write_text("".join(f"{k} = 0x{a:08x};\n" for k, a in n.extra().items()), encoding="utf-8", newline="\n")
             result = match(todo, work / f"report-{module}-{turn}.json", extra, parallel)
-            again = []
+            again, fits = [], {}
             for f in todo:
                 row = rows[f] = dict(result[f.resolve()])
                 h = headers[f] = M.parse_header(f)
@@ -240,6 +266,10 @@ def settle(files: list[Path], work: Path, parallel: int, match=run_matcher) -> t
                 if bad and bad[0]:      # another function, or another form of it: the names it would give mean nothing
                     row.update(status="MISMATCH", detail=f"{bad[1]}/{bad[2]} words; {bad[0]} differ outside relocations")
                     continue
+                fits[f] = function
+                n.define(h["symbol"], h["start"], f"{f.name}")
+            for f, function in fits.items():    # after every function that stands somewhere has its name
+                row, h = rows[f], headers[f]
                 try:
                     got = infer(*function)
                     for key, address in sorted(got.items()):
@@ -248,7 +278,7 @@ def settle(files: list[Path], work: Path, parallel: int, match=run_matcher) -> t
                                          newline="\n")
                         else:
                             n.add(key, address, f"0x{h['start']:08x} ({h['symbol']})")
-                    row["names"] = sorted(k for k in got if k not in SECTION_KEYS)
+                    row["names"] = sorted({h["symbol"], *(k for k in got if k not in SECTION_KEYS)})
                 except Conflict as e:
                     row.update(status="CONFLICT", detail=str(e))
                     continue
@@ -261,6 +291,14 @@ def settle(files: list[Path], work: Path, parallel: int, match=run_matcher) -> t
             bad = [n.refused[k] for k in rows.get(f, {}).get("names", ()) if k in n.refused]
             if bad:
                 rows[f].update(status="CONFLICT", detail="; ".join(bad))
+    exact = defaultdict(list)
+    for f, row in rows.items():
+        if row["status"] == "EXACT":
+            exact[headers[f]["module"], headers[f]["start"]].append(f)
+    for same in exact.values():
+        if len(same) > 1:           # nothing here can say which of them the game has
+            for f in same:
+                rows[f].update(status="AMBIGUOUS", detail="also EXACT: " + ", ".join(sorted(g.name for g in same if g != f)))
     return rows, names
 
 
@@ -270,9 +308,11 @@ def installed_text(text: str) -> str:
 
 
 def install(rows: dict[Path, dict], names: dict[str, Names], origin: dict[Path, Path], tag: str) -> tuple[int, int]:
+    """Copy the EXACT sources to src/, write their names to symbols/, and only then remove the originals: a run that is
+    stopped in between leaves a complete tree with a few near misses too many, which lbplint.py lists."""
     covered = {(h["module"], h["start"]) for h in
                (M.parse_header(p) for p in (ROOT / "src").rglob("*") if p.suffix in (".c", ".cpp"))}
-    written, new = 0, defaultdict(list)
+    moved, new = [], defaultdict(list)
     for f, row in sorted(rows.items()):
         h = M.parse_header(f)
         if row["status"] != "EXACT" or (h["module"], h["start"]) in covered:
@@ -281,21 +321,30 @@ def install(rows: dict[Path, dict], names: dict[str, Names], origin: dict[Path, 
         if dest.exists():
             print(f"NOT INSTALLED {f.name}: src/ has a file of that name")
             continue
+        if (h["start"], h["end"]) not in listed_ranges(h["module"]):
+            print(f"NOT INSTALLED {f.name}: EXACT, but data/functions-{h['module']}.txt has other bounds; correct the list, then run again")
+            continue
         dest.write_text(installed_text(f.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
         covered.add((h["module"], h["start"]))
-        written += 1
+        moved.append(origin[f])
         n = names[h["module"]]
-        for k in [h["symbol"], *row.get("names", ())]:
-            address = h["start"] if k == h["symbol"] else n.read.get(k)
+        for k in row["names"]:
+            address = n.read.get(k)
             if address is not None and k not in n.known:
                 n.known[k] = address
                 new[h["module"]].append(f"{k} = 0x{address:08x};   # read from the retail relocations of the exact "
                                         f"source {dest.relative_to(ROOT).as_posix()} (lbplibrary.py) [{tag}]")
-        origin[f].unlink()
     for module, lines in new.items():
-        with (ROOT / "symbols" / f"{module}.txt").open("a", encoding="utf-8", newline="\n") as fh:
-            fh.write("\n".join(lines) + "\n")
-    return written, sum(map(len, new.values()))
+        table = ROOT / "symbols" / f"{module}.txt"
+        old = table.read_bytes()
+        with table.open("ab") as fh:
+            fh.write((b"" if not old or old.endswith(b"\n") else b"\n") + ("\n".join(lines) + "\n").encode())
+    for p in moved:
+        try:
+            p.unlink()
+        except OSError as e:
+            print(f"NOT REMOVED {p.name}: {e.strerror or e}")
+    return len(moved), sum(map(len, new.values()))
 
 
 def main(argv: list[str] | None = None) -> int:

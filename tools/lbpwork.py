@@ -790,10 +790,13 @@ def cmd_ship(args) -> int:
         size = sum(h["end"] - h["start"] for h in heads)
         paths = [*(str(f) for f in made), "include", "symbols"]
         shipped = {f.relative_to(ROOT).as_posix() for f in made}
-        for name, sources in lbplint.finished_near_misses(ROOT).items():
-            if shipped.intersection(sources):
-                near[ROOT / name] = (ROOT / name).read_bytes()
-                (ROOT / name).unlink()
+        go, stay = lbplint.removable(ROOT, {name: sources for name, sources in lbplint.finished_near_misses(ROOT).items()
+                                            if shipped.intersection(sources)})
+        for name in go:
+            near[ROOT / name] = (ROOT / name).read_bytes()
+            (ROOT / name).unlink()
+        for name, why in stay.items():
+            print(f"kept {name}: {why}")
         git("add", "--", *paths)
         staged_paths = [*paths, *(str(f) for f in near)]
         if near:

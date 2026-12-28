@@ -2,11 +2,13 @@
 """Tests for tools/lbplibrary.py: synthetic objects and a synthetic module. No WSL, no compiler, no retail bytes."""
 from __future__ import annotations
 
+import io
 import json
 import struct
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -26,10 +28,10 @@ def hi(a: int) -> int:
 
 
 def obj(code: bytes, rels: list[tuple[int, int, int]], names: tuple[str, ...] = ("callee", "counter"),
-        section: str = ".text") -> bytes:
-    """`f` in `section` after 8 bytes of another function, and a .bss. Symbol 1 is .bss, 2 is f, 3... are `names`."""
+        section: str = ".text", symbol: str = "f") -> bytes:
+    """`symbol` in `section` after 8 bytes of another function, and a .bss. Symbol 1 is .bss, 2 is f, 3... are `names`."""
     return make_obj([(section, PROGBITS, AX, 4, words(JR, NOP) + code), (".bss", NOBITS, WA, 4, 16)],
-                    [("", 0, 0, LOCAL, SECTION, 2), ("f", 8, len(code), GLOBAL, FUNC, 1),
+                    [("", 0, 0, LOCAL, SECTION, 2), (symbol, 8, len(code), GLOBAL, FUNC, 1),
                      *((n, 0, 0, GLOBAL, NOTYPE, 0) for n in names)], {1: [(o + 8, t, s) for o, t, s in rels]})
 
 
@@ -166,6 +168,8 @@ class RunTests(unittest.TestCase):
         for d in ("wip/gnu", "src/eboot", "symbols", "data", "build", "try/library-t"):
             (self.root / d).mkdir(parents=True)
         (self.root / "symbols/EBOOT.BIN.txt").write_text("known = 0x08800000;\n", encoding="utf-8")
+        (self.root / "data/functions-EBOOT.BIN.txt").write_text(
+            "# start end\n" + "".join(f"0x{BASE + a:08x} 0x{BASE + a + 24:08x}\n" for a in range(0, 0x100, 0x40)), encoding="utf-8")
         self.objects: dict[str, bytes] = {}
         self.module = bytearray(0x400)
         seg = {"file_offset": 0, "start": BASE}
@@ -175,12 +179,14 @@ class RunTests(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
 
-    def source(self, name: str, at: int, theirs: bytes, code: bytes = CODE, rels: list = RELS) -> Path:
+    def source(self, name: str, at: int, theirs: bytes, code: bytes = CODE, rels: list = RELS, symbol: str = "",
+               names: tuple[str, ...] = ("callee", "counter")) -> Path:
+        symbol = symbol or name.split(".")[0]
         self.module[at:at + len(theirs)] = theirs
         p = self.root / "wip/gnu" / name
-        p.write_text(f"/* LBPMATCH module=EBOOT.BIN start=0x{BASE + at:08x} end=0x{BASE + at + len(theirs):08x} symbol=f "
+        p.write_text(f"/* LBPMATCH module=EBOOT.BIN start=0x{BASE + at:08x} end=0x{BASE + at + len(theirs):08x} symbol={symbol} "
                      f"lang=c99 */\n/* Library source: x; {L.NOT_COMPARED}. */\nvoid f(void) {{}}\n", encoding="utf-8")
-        self.objects[name] = obj(code, rels)
+        self.objects[name] = obj(code, rels, names, symbol=symbol)
         return p
 
     def match(self, files: list[Path], report: Path, extra: Path, parallel: int) -> dict[Path, dict]:
@@ -192,7 +198,7 @@ class RunTests(unittest.TestCase):
             out = self.root / "build" / h["module"] / M.build_key(f)
             out.mkdir(parents=True, exist_ok=True)
             (out / "obj.o").write_bytes(blob)
-            missing = [n for n in ("callee", "counter") if n not in known]
+            missing = [n for n, *_r, sh in M.elf_symbols(blob) if n and sh == 0 and n not in known]
             status = "MISSING_SYMBOLS" if missing else "UNPLACED_SECTION" if "bss" not in h else "EXACT"
             rows[f.resolve()] = {"start": f"0x{h['start']:08x}", "status": status, "detail": " ".join(missing)}
         return rows
@@ -210,7 +216,7 @@ class RunTests(unittest.TestCase):
         a = self.source("a.c", 0, retail())
         status, rows, found, origin = self.run_it(a)
         self.assertEqual(status, {"a.c": "EXACT"})
-        self.assertEqual(L.install(rows, found, origin, "t"), (1, 3))
+        self.assertEqual(L.install(rows, found, origin, "t"), (1, 3))          # a, callee and counter
         text = (self.root / "src/eboot/a.c").read_text(encoding="utf-8")
         self.assertIn("bss=0x08c10000 */", text.split("\n")[0])
         self.assertNotIn(L.NOT_COMPARED, text)
@@ -237,6 +243,64 @@ class RunTests(unittest.TestCase):
         status, rows, *_ = self.run_it(self.source("a.c", 0, retail()))
         self.assertEqual(status, {"a.c": "CONFLICT"})
         self.assertIn(L.PLACES, next(iter(rows.values()))["detail"])
+
+    def test_a_callee_with_the_name_of_another_function_is_a_conflict(self) -> None:
+        """Two library functions that differ only in what they call: what stands at the called address decides."""
+        call, rels = words(0x0C000000, NOP, JR, NOP, NOP, NOP), [(0, JAL, 3)]
+        there = words(0x0C000000 | BASE + 0x80 >> 2 & 0x3FFFFFF, NOP, JR, NOP, NOP, NOP)
+        right = self.source("find.c", 0x80, words(JR, NOP, NOP, NOP, NOP, NOP), words(JR, NOP, NOP, NOP, NOP, NOP), [], names=())
+        one = self.source("calls_find.c", 0x40, there, call, rels, names=("find",))
+        two = self.source("calls_other.c", 0x40, there, call, rels, names=("find_first_of",))
+        for order in ((one, two, right), (right, two, one)):
+            with patch.object(self, "match", lambda *a: {f: dict(r, status="EXACT" if r["status"] == "UNPLACED_SECTION" else r["status"])
+                                                        for f, r in RunTests.match(self, *a).items()}):
+                status, rows, found, origin = self.run_it(*order)
+            self.assertEqual(status, {"find.c": "EXACT", "calls_find.c": "EXACT", "calls_other.c": "CONFLICT"})
+        self.assertIn("which is find", " ".join(str(r.get("detail")) for r in rows.values()))
+        self.assertEqual(L.install(rows, found, origin, "t")[0], 2)
+        self.assertNotIn("find_first_of", (self.root / "symbols/EBOOT.BIN.txt").read_text(encoding="utf-8"))
+        self.assertTrue(two.exists())
+
+    def test_a_function_that_stands_elsewhere_than_its_caller_says_is_a_conflict(self) -> None:
+        self.source("callee.c", 0x80, words(JR, NOP, NOP, NOP, NOP, NOP), words(JR, NOP, NOP, NOP, NOP, NOP), [], names=())
+        status, *_ = self.run_it(self.root / "wip/gnu/callee.c", self.source("a.c", 0, retail(callee=0x08809990)))
+        self.assertEqual(status, {"callee.c": "CONFLICT", "a.c": "CONFLICT"})
+
+    def test_two_exact_sources_of_one_function_are_ambiguous(self) -> None:
+        one, two = self.source("a.c", 0, retail(), symbol="f"), self.source("b.c", 0, retail(), symbol="f")
+        status, rows, found, origin = self.run_it(one, two)
+        self.assertEqual(status, {"a.c": "AMBIGUOUS", "b.c": "AMBIGUOUS"})
+        self.assertEqual(L.install(rows, found, origin, "t"), (0, 0))
+
+    def test_what_stands_at_an_address_beats_the_guess_of_the_map(self) -> None:
+        (self.root / L.PLACES).write_text(json.dumps({"functions": [{"symbol": "guess", "start": f"0x{BASE:08x}"}]}), encoding="utf-8")
+        self.assertEqual(self.run_it(self.source("a.c", 0, retail()))[0], {"a.c": "EXACT"})
+        self.source("b.c", 0x40, words(0x0C000000 | BASE >> 2 & 0x3FFFFFF, *([NOP] * 5)), words(0x0C000000, *([NOP] * 5)), [(0, JAL, 3)],
+                    names=("guess",))
+        self.assertEqual(self.run_it(self.root / "wip/gnu/a.c", self.root / "wip/gnu/b.c")[0], {"a.c": "EXACT", "b.c": "CONFLICT"})
+
+    def test_a_range_that_is_not_listed_waits_for_the_list(self) -> None:
+        a = self.source("a.c", 0x20, retail())
+        status, rows, found, origin = self.run_it(a)
+        self.assertEqual(status, {"a.c": "EXACT"})
+        self.assertEqual(L.install(rows, found, origin, "t"), (0, 0))
+        self.assertTrue(a.exists())
+
+    def test_the_names_are_written_before_an_original_is_removed(self) -> None:
+        a, b = self.source("a.c", 0, retail()), self.source("b.c", 0x40, retail())
+        _status, rows, found, origin = self.run_it(a, b)
+        table = self.root / "symbols/EBOOT.BIN.txt"
+        table.write_text("known = 0x08800000;   # a last line without its end", encoding="utf-8")
+
+        def locked(path: Path, *_a, **_k) -> None:
+            self.assertIn("callee = 0x08801230;", table.read_text(encoding="utf-8"))
+            raise PermissionError(13, "Permission denied")
+        said = io.StringIO()
+        with patch.object(Path, "unlink", locked), redirect_stdout(said):
+            self.assertEqual(L.install(rows, found, origin, "t")[0], 2)
+        self.assertIn("NOT REMOVED a.c: Permission denied", said.getvalue())
+        self.assertTrue(all((self.root / "src/eboot" / f).exists() for f in ("a.c", "b.c")))
+        self.assertEqual(M.load_symbols("EBOOT.BIN")["callee"], 0x08801230)
 
     def test_an_address_that_src_has_is_not_installed_again(self) -> None:
         (self.root / "src/eboot/old.c").write_text(f"/* LBPMATCH module=EBOOT.BIN start=0x{BASE:08x} end=0x{BASE + 24:08x} "
