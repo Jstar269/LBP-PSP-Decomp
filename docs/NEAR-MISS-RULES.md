@@ -72,6 +72,17 @@ stays swapped in every statement order has a wrong type, not a wrong order. `lbp
   store the short-lived value early (0x089df808*), or return the real struct type (0x089e68b4).
 - The shift temporary of `frames * 1000 / 30`: the called function takes a 64-bit value (0x08918e8c).
 
+## Single instructions
+
+- `lwl`/`lwr` and a plain `sw`: `__builtin_memcpy(&b->len, cursor, 4)` from a `char *` (0x08a1b4c8).
+- A field of the source loaded again after a store to the destination: both are read as arrays of one type; two typed structs drop the
+  second load (0x089762a0).
+- `sra` and `sll` of an element count that ours folds into one `ins`: take the count as a pointer difference before the call that lies
+  between (0x0889d408).
+- `lui`, `addiu`, `beqz` on the address of a function: the test of a weak symbol, `__attribute__((weak))` on the declaration
+  (0x089eb5a4).
+- unsigned to float with a pair of `cvt` on two paths: `gcc171-Os` (0x08823048, 0x088231d8).
+
 ## Branches
 
 - Constants or addresses in the other arm (`movn` for `movz`): `cond ? a : b` in the argument, the preset one first
