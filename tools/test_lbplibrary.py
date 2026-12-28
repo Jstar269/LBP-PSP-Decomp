@@ -80,6 +80,18 @@ class InferTests(unittest.TestCase):
         code = words(0x3C040000, 0x24840000)
         self.assertEqual(self.infer(code, [(0, HI, 3), (4, LO, 3)], words(0x3C0408BD, 0x24841234), names=("LIT_08bd1234",)), {})
 
+    def test_the_vtable_that_the_source_defines_is_placed_by_its_name(self) -> None:
+        code = words(0x3C040000, 0x24840008)
+        blob = make_obj([(".text", PROGBITS, AX, 4, code), (".gnu.linkonce.r._ZTV1A", PROGBITS, 2, 4, bytes(16)),
+                         (".gnu.linkonce.t._ZN1AD1Ev", PROGBITS, AX, 4, words(JR, NOP))],
+                        [("f", 0, 8, GLOBAL, FUNC, 1), ("_ZTV1A", 0, 16, GLOBAL, 1, 2), ("_ZN1AD1Ev", 0, 8, GLOBAL, FUNC, 3)],
+                        {1: [(0, HI, 2), (4, LO, 2)]})
+        self.assertEqual(L.infer(blob, "f", BASE, BASE + 8, reader(words(0x3C0408BC, 0x24845D40))), {"_ZTV1A": 0x08BC5D38})
+        code = words(0x0C000000, NOP)           # a call of a function the source defines gives no name
+        blob = make_obj([(".text", PROGBITS, AX, 4, code), (".gnu.linkonce.t._ZN1AD1Ev", PROGBITS, AX, 4, words(JR, NOP))],
+                        [("f", 0, 8, GLOBAL, FUNC, 1), ("_ZN1AD1Ev", 0, 8, GLOBAL, FUNC, 2)], {1: [(0, JAL, 2)]})
+        self.assertEqual(L.infer(blob, "f", BASE, BASE + 8, reader(words(0x0E201234, NOP))), {})
+
     def test_an_object_without_the_function_says_nothing(self) -> None:
         self.assertEqual(L.infer(obj(CODE, RELS), "g", BASE, BASE + 24, reader(retail())), {})
 
@@ -113,6 +125,15 @@ class NamesTests(unittest.TestCase):
                 n.add(name, 9, "b")
                 self.assertIn(where, n.refused[name])
                 self.assertNotIn(name, n.extra())
+
+
+    def test_a_name_that_spells_its_address_is_only_checked(self) -> None:
+        n = L.Names({"FUN_08800010": 0x08800014}, {})
+        n.add("FUN_08800020", 0x08800020, "a")
+        n.add("FUN_08800010", 0x08800014, "a")          # symbols/ says so
+        self.assertEqual((n.extra(), n.refused), ({}, {}))
+        n.add("DAT_08900000", 0x08900004, "a")
+        self.assertEqual((n.extra(), n.refused), ({}, {"DAT_08900000": "DAT_08900000 is 0x08900004 in a"}))
 
 
 class PlaceSectionTests(unittest.TestCase):

@@ -91,8 +91,10 @@ def infer(obj: bytes, symbol: str, start: int, end: int, retail: Callable[[int],
                 key, base = name, 0
             elif shndx < len(names) and names[shndx] in SECTION_KEYS:
                 key, base = names[shndx], value
+            elif shndx < len(names) and names[shndx] == f".gnu.linkonce.{names[shndx][14:15]}.{name}" and not sections[shndx][1][2] & 4:
+                key, base = name, value         # data the source defines, such as its class's vtable: placed by its name
             else:
-                continue                        # the object's own code, or a section the matcher places by its symbol
+                continue                        # the object's own code
             ours, theirs = struct.unpack_from("<I", obj, text[4] + at)[0], retail(start + at - offset)
             kind = info & 0xFF
             if kind == R_26:
@@ -149,6 +151,11 @@ class Names:
         self.refused: dict[str, str] = {}
 
     def add(self, name: str, address: int, who: str) -> None:
+        spelled = M.default_address(name)       # FUN_/DAT_ names: nothing to write down
+        if spelled is not None and name not in self.known:
+            if spelled != address:
+                self.refused.setdefault(name, f"{name} is 0x{address:08x} in {who}")
+            return
         for where, table in (("symbols/", self.known), (PLACES, self.places), (None, self.read)):
             if name in table and table[name] != address:
                 other = where or self.origin[name]
@@ -283,7 +290,7 @@ def install(rows: dict[Path, dict], names: dict[str, Names], origin: dict[Path, 
             if address is not None and k not in n.known:
                 n.known[k] = address
                 new[h["module"]].append(f"{k} = 0x{address:08x};   # read from the retail relocations of the exact "
-                                        f"library source {dest.relative_to(ROOT).as_posix()} (lbplibrary.py) [{tag}]")
+                                        f"source {dest.relative_to(ROOT).as_posix()} (lbplibrary.py) [{tag}]")
         origin[f].unlink()
     for module, lines in new.items():
         with (ROOT / "symbols" / f"{module}.txt").open("a", encoding="utf-8", newline="\n") as fh:
