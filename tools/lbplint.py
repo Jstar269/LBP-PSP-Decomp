@@ -2,6 +2,7 @@
 """Quality report over the exact sources in src/ (they all match; this is about how they read).
 
     python tools/lbplint.py [--json try/lint-report.json] [--show KIND]
+    python tools/lbplint.py --remove-finished       delete the near misses in wip/ whose function src/ has
 
 Checks:
   header      malformed LBPMATCH header, header not on the first line, or missing/unknown second-line
@@ -16,6 +17,9 @@ Checks:
               pragmas, extra= headers); gate-idiom lists the sources with an allowed register asm binding
   protos      functions/globals declared with different types in different sources (whole-tree
               consistency: a unified decomp needs one declaration per symbol)
+  finished    a near miss in wip/ for a function that a source in src/ already matches. It makes the list of open near
+              misses look longer than it is: move a note worth keeping to docs/TOOLCHAIN.md, then delete the file.
+              lbpprcheck.py refuses a change that adds the source and leaves such a file
 """
 from __future__ import annotations
 
@@ -101,6 +105,31 @@ DECL = re.compile(r"^(?:extern\s+)?(?:\"C\"\s+)?([A-Za-z_][\w\s\*]*?)\s*\b((?:FU
                   re.M)
 
 
+# Not near misses: complete sources, EXACT on another branch, kept beside the ones src/ has (the README there).
+ALTERNATIVES = "wip/reconcile-20261122/main-variants/"
+START = re.compile(r"/\* LBPMATCH (?=[^\n]*\bmodule=(\S+))(?=[^\n]*\bstart=(0x[0-9A-Fa-f]+)\b)")
+
+
+def functions_of(root: Path, folder: str) -> dict[tuple[str, int], list[str]]:
+    """{(module, start): the sources below `folder` whose first line names that function}, paths relative to root."""
+    found = defaultdict(list)
+    for p in sorted((root / folder).rglob("*")):
+        if p.suffix not in (".c", ".cpp") or not p.is_file():
+            continue
+        with p.open(encoding="utf-8", errors="replace") as stream:
+            m = START.match(stream.readline())
+        if m:
+            found[(m[1], int(m[2], 16))].append(p.relative_to(root).as_posix())
+    return dict(found)
+
+
+def finished_near_misses(root: Path) -> dict[str, list[str]]:
+    """{near miss in wip/: the sources in src/ that match its function}."""
+    matched = functions_of(root, "src")
+    return {f: matched[key] for key, files in functions_of(root, "wip").items() if key in matched
+            for f in files if not f.startswith(ALTERNATIVES)}
+
+
 def norm(s: str) -> str:
     s = re.sub(r"/\*.*?\*/", "", s)
     s = re.sub(r"\b(extern|static|const)\b", "", s)
@@ -124,8 +153,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", type=Path, default=M.ROOT / "try" / "lint-report.json")
     ap.add_argument("--show", help="print the files flagged with this check")
+    ap.add_argument("--remove-finished", action="store_true",
+                    help="only delete the near misses in wip/ whose function src/ has, and print each with its source")
     args = ap.parse_args()
+    finished = finished_near_misses(M.ROOT)
+    if args.remove_finished:
+        for f, sources in sorted(finished.items()):
+            (M.ROOT / f).unlink()
+            print(f"removed {f} ({', '.join(sources)})")
+        print(f"{len(finished)} near miss(es) removed")
+        return 0
     flags = defaultdict(list)
+    if finished:
+        flags["finished"] = sorted(finished)
     kinds = defaultdict(int)
     gate_kinds = defaultdict(int)
     decls = defaultdict(lambda: defaultdict(list))
@@ -192,6 +232,8 @@ def main() -> int:
             print(f)
     if flags.get("gate"):
         print(f"GATE: {len(flags['gate'])} source(s) fail the fake-match gate (python tools/lbpgate.py --all)")
+    if finished:
+        print(f"WIP: {len(finished)} near miss(es) of functions src/ already matches (--show finished, --remove-finished)")
     return 1 if flags.get("gate") else 0
 
 

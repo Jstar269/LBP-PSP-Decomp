@@ -54,5 +54,57 @@ class MalformedHeaderTests(unittest.TestCase):
         self.assertEqual(report["files"]["header"], ["src/eboot/none.c"])
 
 
+class FinishedNearMissTests(unittest.TestCase):
+    """A near miss in wip/ of a function that src/ matches (issue #61)."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.write("src/eboot/good_08804000.c", GOOD)
+
+    def write(self, rel: str, text: str) -> Path:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def run_lint(self, *args: str) -> tuple[int, str]:
+        said = io.StringIO()
+        with patch.object(L.M, "ROOT", self.root), patch("sys.stdout", said), \
+                patch.object(sys, "argv", ["lbplint.py", "--json", str(self.root / "try" / "lint.json"), *args]):
+            return L.main(), said.getvalue()
+
+    def test_same_module_and_start_is_finished_whatever_the_name(self) -> None:
+        near = GOOD.replace("0x08804008", "0x08804010").replace("start=0x08804000", "start=0x8804000")
+        self.write("wip/another_name.cpp", near)
+        self.write("wip/t/deeper.c", GOOD)
+        self.write("wip/open_08804008.c", GOOD.replace("start=0x08804000", "start=0x08804008"))
+        self.write("wip/other_module.c", GOOD.replace("EBOOT.BIN", "OTHER.PRX"))
+        self.write("wip/no_header.c", "int f(void) { return 0; }\n")
+        self.write("wip/notes.md", GOOD)
+        source = ["src/eboot/good_08804000.c"]
+        self.assertEqual(L.finished_near_misses(self.root), {"wip/another_name.cpp": source, "wip/t/deeper.c": source})
+
+    def test_the_kept_alternatives_are_not_near_misses(self) -> None:
+        self.write("wip/reconcile-20261122/main-variants/src/eboot/good.c", GOOD)
+        self.assertEqual(L.finished_near_misses(self.root), {})
+
+    def test_the_report_counts_them_and_does_not_fail(self) -> None:
+        self.write("wip/near.c", GOOD)
+        code, said = self.run_lint("--show", "finished")
+        self.assertEqual(code, 0)
+        self.assertIn('"finished": 1', said)
+        self.assertIn("\nwip/near.c\n", said)
+        self.assertTrue((self.root / "wip" / "near.c").exists())
+
+    def test_removing_them_leaves_the_open_ones(self) -> None:
+        done, still = self.write("wip/near.c", GOOD), self.write("wip/open.c", GOOD.replace("start=0x08804000", "start=0x08804008"))
+        code, said = self.run_lint("--remove-finished")
+        self.assertEqual((code, done.exists(), still.exists()), (0, False, True))
+        self.assertIn("removed wip/near.c (src/eboot/good_08804000.c)", said)
+        self.assertTrue((self.root / "src" / "eboot" / "good_08804000.c").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -204,6 +204,34 @@ class Ship(unittest.TestCase):
         self.assertEqual(list(self.dest.iterdir()), [])
         self.assertEqual(self.said[-1][:2], ("restore", "--staged"))
 
+    def near_misses(self):
+        wip = self.root / "wip"
+        wip.mkdir()
+        near, other = wip / "near.c", wip / "other.c"
+        near.write_bytes(f"/* LBPMATCH module={W.MODULE} start=0x08804100 end=0x08804108 symbol=f */\r\nint f;\n".encode())
+        other.write_text(f"/* LBPMATCH module={W.MODULE} start=0x08804200 end=0x08804208 symbol=g */\n", encoding="utf-8")
+        return near, other, near.read_bytes()
+
+    def test_a_shipped_function_takes_its_near_miss_along(self):
+        near, other, _ = self.near_misses()
+        self.assertEqual(self.ship(), 0)
+        self.assertEqual((near.exists(), other.exists()), (False, True))
+        self.assertIn(("rm", "-q", "--cached", "--ignore-unmatch", "--", str(near)), self.said)
+
+    def test_a_refused_commit_brings_the_near_miss_back(self):
+        near, other, was = self.near_misses()
+
+        def git(*args):
+            self.said.append(args)
+            if args[0] == "commit":
+                raise SystemExit("REFUSED by a hook")
+            return ""
+        with mock.patch.object(W, "git", git), self.assertRaisesRegex(SystemExit, "by a hook"):
+            self.ship()
+        self.assertEqual(list(self.dest.iterdir()), [])
+        self.assertEqual(near.read_bytes(), was)
+        self.assertIn(str(near), next(a for a in self.said if a[0] == "restore"))
+
     def test_staged_files_of_others(self):
         self.staged = "include/lbp/x.h\n"
         self.refused("already staged")

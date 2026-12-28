@@ -42,6 +42,8 @@ adds or changes:
                   although the note itself names a lane or an AI tool, or the commit that wrote those words has an
                   Assisted-by line (CONTRIBUTING.md: the words mean a person did it). A Contributed-by line in that
                   commit names the contributor whose own source an agent applied
+  wip             a source the change adds to src/ while a near miss of the same function stays in wip/ (tools/lbplint.py
+                  finished_near_misses): the function is done, so the near miss is no lead any more
   gate            a unit file (include/lbp/units/) that is not in order, or a function of one that has a second
                   definition anywhere in the tree (tools/lbpgate.py unit_tree_findings);
                   a source the fake-match gate refuses (tools/lbpgate.py: asm that emits instructions, data
@@ -362,6 +364,11 @@ def check(repo: Path, base: str) -> list[str]:
             found = lbpgate.refusals(lbpgate.check_file(file, repo))
             if found:
                 refusals.append(f"gate     {path}: " + "; ".join(str(f) for f in found)[:200])
+    # a match ends its near misses; one that an earlier change left is not this change's to answer for (lbplint.py lists it)
+    new = {path for status, path in changed if status == "A" and path.startswith("src/")}
+    refusals += [f"wip      {f}: a near miss of the function {src} matches; delete it in the same change"
+                 for f, sources in sorted(lbplint.finished_near_misses(repo).items()) if new.intersection(sources)
+                 for src in sources[:1]]
     # the unit files against the whole tree: a source the pull request leaves alone may define the same function
     refusals += [f"gate     {name}: {f}" for name, f in lbpgate.unit_tree_findings(repo)]
     return refusals

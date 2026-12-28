@@ -11,7 +11,8 @@
     python tools/lbpwork.py alias FILE                   GCC's count of aliased operands per function; from 500 on it
                                                          groups the aliases, and loops and reloads change shape
     python tools/lbpwork.py port FILE ADDR               a draft for ADDR from the exact source of a similar function
-    python tools/lbpwork.py ship "message" FILE...       install, EXACT, gate, casts, clones, commit
+    python tools/lbpwork.py ship "message" FILE...       install, EXACT, gate, casts, clones, drop their near misses in
+                                                         wip/, commit
 
 Drafts live in `try/w/` (never committed). Nothing here decides a match: lbpmatch.py does, and `ship` refuses anything
 it does not call EXACT. No command promotes or pushes. While a hold file exists nothing is compiled: the file named by the
@@ -739,6 +740,7 @@ def cmd_ship(args) -> int:
     mod, inv = Module(), inventory()
     staged_paths: list[str] = []
     appended = None
+    near: dict[Path, bytes] = {}        # the near misses of the functions shipped: gone with the commit, back on a refusal
     try:
         for f in args.files:
             h, text = M.parse_header(f), f.read_text(encoding="utf-8")
@@ -787,8 +789,15 @@ def cmd_ship(args) -> int:
         heads = [M.parse_header(f) for f in made]
         size = sum(h["end"] - h["start"] for h in heads)
         paths = [*(str(f) for f in made), "include", "symbols"]
+        shipped = {f.relative_to(ROOT).as_posix() for f in made}
+        for name, sources in lbplint.finished_near_misses(ROOT).items():
+            if shipped.intersection(sources):
+                near[ROOT / name] = (ROOT / name).read_bytes()
+                (ROOT / name).unlink()
         git("add", "--", *paths)
-        staged_paths = paths
+        staged_paths = [*paths, *(str(f) for f in near)]
+        if near:
+            git("rm", "-q", "--cached", "--ignore-unmatch", "--", *(str(f) for f in near))
         git("commit", "-q", "-m", args.message, "-m", f"{len(made)} functions, {size:,} bytes.", "-m", args.trailer)
     except BaseException:
         for f in made:
@@ -807,10 +816,13 @@ def cmd_ship(args) -> int:
                     stream.seek(offset)
                     stream.writelines(tail)
                     stream.truncate()
+        for f, data in near.items():
+            f.write_bytes(data)
         if staged_paths:
             git("restore", "--staged", "--", *staged_paths)
         raise
-    print(git("log", "--oneline", "-1").strip(), f"| {len(made)} functions, {size:,} bytes")
+    print(git("log", "--oneline", "-1").strip(), f"| {len(made)} functions, {size:,} bytes"
+          + (f", {len(near)} near miss(es) removed: read their notes in this commit" if near else ""))
     return 0
 
 

@@ -15,6 +15,7 @@ import lbpprcheck as P
 HEADER = "/* LBPMATCH module=EBOOT.BIN start=0x00010000 end=0x00010008 symbol=FUN_00010000 lang=c99 */\n"
 NOTE = "/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */\n"
 GOOD = HEADER + NOTE + "int FUN_00010000(void) { return 0; }\n"
+NEAR = HEADER.replace("start=0x0001", "start=0x0002").replace("end=0x0001", "end=0x0002")      # of a function src/ lacks
 
 
 class PrCheckTests(unittest.TestCase):
@@ -80,6 +81,18 @@ class PrCheckTests(unittest.TestCase):
         self.assertEqual([r.split()[1] for r in got], [f"src/eboot/{n}.c:" for n in ("agent", "claim", "claim2", "lane")])
         self.assertIn("Assisted-by", got[0])
         self.assertIn("names an agent", got[3])
+
+    def test_a_match_takes_its_near_misses_along(self) -> None:
+        """Issue #61: wip/ held 133 near misses of functions that src/ already had."""
+        new = GOOD.replace("0001", "0002")
+        self.write("wip/near_a.c", new.replace("return 0", "return 1"))
+        self.write("wip/left_before.c", GOOD)               # the base already had this source: not this change's
+        self.write("src/eboot/FUN_00020000.c", new)
+        self.commit("match")
+        self.assertEqual([r.split()[:2] for r in self.refusals()], [["wip", "wip/near_a.c:"]])
+        (self.repo / "wip" / "near_a.c").unlink()
+        self.commit("the near miss goes")
+        self.assertEqual(self.refusals(), [])
 
     def test_a_unit_file_may_not_define_a_function_an_untouched_source_defines(self) -> None:
         unit = "/* 0x00010000 */\nint FUN_00010000(void) { return 0; }\n"
@@ -328,9 +341,10 @@ class PrCheckTests(unittest.TestCase):
                "wip/subst_00010000.c": 'lang=c99 cc=gcc410-Os extra="-O2 $(touch${IFS}/tmp/x)"',
                "src/eboot/lang_00010000.c": 'lang="c++ `touch /tmp/x`"'}
         for rel, keys in bad.items():
-            self.write(rel, HEADER.replace("lang=c99", keys) + (NOTE if rel.startswith("src/") else "") + body)
-        self.write("wip/escape_00010000.c", HEADER.replace("module=EBOOT.BIN", "module=../../../tmp/out") + body)
-        self.write("wip/plain_00010000.c", HEADER.replace("lang=c99", 'lang=c++ cc=gcc410-Os extra="-fno-common -O2"') + body)
+            src = rel.startswith("src/")
+            self.write(rel, (HEADER if src else NEAR).replace("lang=c99", keys) + (NOTE if src else "") + body)
+        self.write("wip/escape_00010000.c", NEAR.replace("module=EBOOT.BIN", "module=../../../tmp/out") + body)
+        self.write("wip/plain_00010000.c", NEAR.replace("lang=c99", 'lang=c++ cc=gcc410-Os extra="-fno-common -O2"') + body)
         self.commit("headers")
         got = sorted(r.split()[0] + " " + r.split()[1] for r in self.refusals())
         self.assertEqual(got, sorted(f"header {rel}:" for rel in [*bad, "wip/escape_00010000.c"]))
@@ -342,10 +356,10 @@ class PrCheckTests(unittest.TestCase):
                 "   function verbatim from inflate.c. */\n")                 # the published zlib sources' note
         self.write("src/eboot/zlib_x.c", HEADER + zlib + body)
         self.write("src/eboot/annotated.c", HEADER + "/* see docs/TOOLCHAIN.md */\n" + NOTE + body)
-        self.write("wip/near_00010000.c", HEADER + body + "// near miss from lane x (unreviewed)\n")
+        self.write("wip/near_00010000.c", NEAR + body + "// near miss from lane x (unreviewed)\n")
         self.commit("ok")
         self.assertEqual(self.refusals(), [])
-        self.write("wip/twice_00010000.c", HEADER + HEADER + body)
+        self.write("wip/twice_00010000.c", NEAR + NEAR + body)
         self.write("src/eboot/late_note.c", HEADER + "/* a */\n/* b */\n/* c */\n" + NOTE + body)
         self.commit("bad")
         got = sorted(r.split()[0] + " " + r.split()[1] for r in self.refusals())
