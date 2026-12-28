@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a3a6c0 end=0x08a3a794 symbol=FUN_08a3a6c0 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp4a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unit is -O2. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unit is -O2. */
 typedef unsigned int uint;
 typedef unsigned char uchar;
 struct VT { int pad[23]; uint (*fn)(void *); };

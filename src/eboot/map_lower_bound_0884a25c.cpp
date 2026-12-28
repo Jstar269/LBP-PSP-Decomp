@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884a25c end=0x0884a294 symbol=FUN_0884a25c lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/map_lower_bound_08805014.cpp (lbpclone.py tag c11): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::lower_bound (GCC 4.0) for unsigned keys. */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::lower_bound (GCC 4.0) for unsigned keys. */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { unsigned key; };
 struct Tree { int compare; NodeBase header; unsigned count; };

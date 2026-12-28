@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887a718 end=0x0887a8c8 symbol=FUN_0887a718 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp13d, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp13d, Codex GPT-6); names and types await human review. */
 extern "C" { void *FUN_08879808(void *,const char *); int FUN_08ba0d98(const char *,const char *); void FUN_0887a220(void *,void *); void FUN_0887a1a0(void *,void *); void *FUN_0887a564(void *,void *,void *); void FUN_08ad3088(void *); void FUN_08ad2810(void *); extern char DAT_08bef8f4; }
 struct Ref { void **v; int count; };
 static inline void release(Ref *p) { if(p) { FUN_08ad3088(&DAT_08bef8f4); int n=--p->count; FUN_08ad2810(&DAT_08bef8f4); if(!n) ((void (*)(Ref *))p->v[1])(p); } }

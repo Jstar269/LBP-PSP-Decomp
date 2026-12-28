@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886ba38 end=0x0886bac0 symbol=FUN_0886ba38 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22sa, Gemini 4 Neon), after src/eboot/FUN_08931120.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sa, Gemini 4 Neon), after src/eboot/FUN_08931120.cpp; exact match verified; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 
 struct Heap_0886ba38 {

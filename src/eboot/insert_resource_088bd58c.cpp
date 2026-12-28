@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088bd58c end=0x088bd658 symbol=FUN_088bd58c lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/insert_resource_088b1b80.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22ga, GPT-6.3 Astra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ga, GPT-6.3 Astra); exact match verified; names and types await human review. */
 #include "lbp/named_resource_ref.h"
 #include "lbp/tree_insert_result.h"
 

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c7f70 end=0x089c7fd8 symbol=FUN_089c7f70 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/with_handle_08981de0.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/with_handle_08981de0.cpp; exact match verified; names and types await human review. */
 #include "lbp/rd2a_refobj.h"
 
 struct Allocator_089c7f70 {};

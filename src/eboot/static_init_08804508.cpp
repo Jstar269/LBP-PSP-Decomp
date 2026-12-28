@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08804508 end=0x08804764 symbol=_Z41__static_initialization_and_destruction_0ii lang=c++ cc=gcc404xs-Os bss=0x08be8448 rodata=0x08bab598 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. The static-init holder template (src/eboot/static_init_08804948.cpp, -Os, written out by wip/t/sigen.py) plus one object defined first with init_priority(101) whose inline destructor calls abort (retail: the destruction path tests priority 101 after 65535 and calls abort). */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. The static-init holder template (src/eboot/static_init_08804948.cpp, -Os, written out by wip/t/sigen.py) plus one object defined first with init_priority(101) whose inline destructor calls abort (retail: the destruction path tests priority 101 after 65535 and calls abort). */
 extern "C" void FUN_08adb8a4(void *p);
 extern "C" void abort(void);
 struct Block { void *p; int f4; int f8; int fc; int f10; char f14; };

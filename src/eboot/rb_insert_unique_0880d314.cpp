@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880d314 end=0x0880d3fc symbol=_Z12FUN_0880d314P4TreeRKs lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Node { int color; Node *parent; Node *left; Node *right; short key; };
 struct Tree { int compare; Node header; unsigned count; };
 struct Pair { Node *first; bool second; Pair(Node *a, bool b) : first(a), second(b) {} };

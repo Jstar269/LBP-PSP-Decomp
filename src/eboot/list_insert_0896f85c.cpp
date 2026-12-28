@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896f85c end=0x0896f8d0 symbol=FUN_0896f85c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp4d, Claude Sonnet 5.5); exact match verified; names and types await human review. Placement new with a throw() operator reproduces the null check on the element address. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4d, Claude Sonnet 5.5); exact match verified; names and types await human review. Placement new with a throw() operator reproduces the null check on the element address. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 extern "C" void *DAT_08be84a0;
 extern "C" void *FUN_08adbb84(void *, int);

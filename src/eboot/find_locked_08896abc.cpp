@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08896abc end=0x08896b64 symbol=FUN_08896abc lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Key { int w[5]; };
 struct PKey { char b[20]; } __attribute__((packed));
 struct Container { char pad[0x2c]; int lock; };

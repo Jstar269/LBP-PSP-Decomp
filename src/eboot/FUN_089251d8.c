@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089251d8 end=0x089252a8 symbol=FUN_089251d8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9a, Claude Sonnet 5.5); the count is re-read from the object after the allocation call (matching idiom: local copy); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9a, Claude Sonnet 5.5); the count is re-read from the object after the allocation call (matching idiom: local copy); exact match verified; names and types await human review. */
 struct Slot {
   char data[0x70];
 };

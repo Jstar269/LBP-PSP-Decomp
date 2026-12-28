@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4bda8 end=0x08a4bff4 symbol=FUN_08a4bda8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp15d, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp15d, Codex GPT-6); names and types await human review. */
 extern void *FUN_08a9e4a4(unsigned,int,int);
 extern void *FUN_08b9e7a8(void *, const void *, unsigned);
 static unsigned read32(const char *p) { unsigned x; __builtin_memcpy(&x,p,4); return x; }

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ed308 end=0x089ed3d0 symbol=FUN_089ed308 lang=c99 rodata=0x08bab598 */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct St { void *p; int a, b, c, d; unsigned char flag; };
 extern unsigned long long DAT_08be83e8;
 extern struct St DAT_08be8418;

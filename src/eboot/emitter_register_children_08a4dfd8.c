@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4dfd8 end=0x08a4e08c symbol=FUN_08a4dfd8 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-emitter, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-emitter, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Gadget;
 struct GadgetVtable {
   void *slot[32];

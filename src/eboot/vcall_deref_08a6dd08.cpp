@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a6dd08 end=0x08a6dd18 symbol=FUN_08a6dd08 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): calls virtual slot 61 with the word its argument points to; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): calls virtual slot 61 with the word its argument points to; exact match verified; names and types await human review. */
 struct Obj_08a6dd08 {
     virtual void v0();
     virtual void v1();

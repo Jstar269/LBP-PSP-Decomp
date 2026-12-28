@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ec8b4 end=0x089ecaa8 symbol=_ZN3AppC1Ev lang=c++ cc=gcc404xs-O2 rodata=0x08bc2814 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-app-frame, Claude Code); exact match verified; names and types await human review. */
 #include "lbp/app_frame.h"
 
 extern "C" int sceKernelGetThreadId(void);

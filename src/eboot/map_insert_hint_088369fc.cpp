@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088369fc end=0x08836ba8 symbol=FUN_088369fc lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction (lane lbp19o, Claude Opus 5.5) adapted from src/eboot/map_insert_hint_0880daa4.cpp: libstdc++'s std::_Rb_tree::insert_unique(iterator hint, const value&) (GCC 4.0) for short keys; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent (lane lbp19o, Claude Opus 5.5) adapted from src/eboot/map_insert_hint_0880daa4.cpp: libstdc++'s std::_Rb_tree::insert_unique(iterator hint, const value&) (GCC 4.0) for short keys; exact match verified; names and types await human review. */
 struct Node { int color; Node *parent; Node *left; Node *right; short key; };
 struct Base { int color; Node *parent; Node *left; Node *right; };
 struct Tree { int compare; Base header; unsigned count; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089acd84 end=0x089acdf8 symbol=FUN_089acd84 lang=c99 cc=gcc404xs-Os */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp2b, DeepSeek through Freebuff): the two swc1 stores of one float to +0x70 and +0x74 are written in the opposite order in the translation, and retail emits the lower offset first; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp2b, DeepSeek through Freebuff): the two swc1 stores of one float to +0x70 and +0x74 are written in the opposite order in the translation, and retail emits the lower offset first; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

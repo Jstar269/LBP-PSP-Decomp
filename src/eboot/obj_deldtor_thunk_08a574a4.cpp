@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a574a4 end=0x08a574f0 symbol=_ZThn588_N12Obj_08a574b0D0Ev lang=c++ cc=gcc404xsg-O2 */
-/* Hand-written reconstruction from the disassembly: the this-adjusting thunk and the deleting destructor (D0) of Obj_08a574b0; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Antigravity, Gemini 4 Neon): the this-adjusting thunk and the deleting destructor (D0) of Obj_08a574b0; exact match verified; names and types await human review. */
 /* Obj_08a574b0 derives from Base_08a3e7ac (base-object destructor 0x08a3e7ac), itself derived from two polymorphic classes so the second vptr sits at +588. Its own vtable (0x08bc61c8) has 77 primary slots (second vptr at _ZTV+324). The implicit destructor resets both vptrs, calls Base_08a3e7ac::~Base_08a3e7ac(), and tail-calls operator delete. The key function is defined here so GCC emits the vtable with D1 and D0, each after its thunk in .gnu.linkonce.t.<D1|D0>. */
 struct Primary_08a3e7ac {
     virtual ~Primary_08a3e7ac();

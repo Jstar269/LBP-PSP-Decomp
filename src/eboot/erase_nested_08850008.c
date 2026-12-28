@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08850008 end=0x0885013c symbol=FUN_08850008 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/dtor_lists_08872ea0.c; redraft by lbp22ta, Codex GPT-6, from supplied diff, unverified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/dtor_lists_08872ea0.c; redraft by lbp22ta, Codex GPT-6, from supplied diff, unverified; names and types await human review. */
 #include "lbp/counted_tree_cleanup.h"
 
 struct Payload_08850008 {

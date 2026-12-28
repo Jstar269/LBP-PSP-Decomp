@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f7ec8 end=0x088f7f90 symbol=FUN_088f7ec8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Lock { int x; };
 struct Res { char pad[8]; int refs; char pad1[8]; struct Lock lock; char pad2[144]; void *table; };
 struct Self { const void *vt; int first; unsigned count; };

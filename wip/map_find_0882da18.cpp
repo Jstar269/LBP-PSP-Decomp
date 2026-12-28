@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0882da18 end=0x0882dab8 symbol=FUN_0882da18 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. map find on (int,unsigned) keys: lower_bound then end check; matching idiom: end kept as a separate local pointer from y. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. map find on (int,unsigned) keys: lower_bound then end check; matching idiom: end kept as a separate local pointer from y. */
 struct Key { int first; int second; };
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { Key key; };

@@ -92,7 +92,7 @@ These hold for every file, commit, pull request, issue and comment, here and any
 2. **Read the code.** `python tools/lbpdis.py 0xADDR` prints the retail disassembly of any reviewed function, so look at
    the callees and callers too: they tell you types, argument counts and what a call returns. The Ghidra pseudocode
    is advisory and often wrong in detail (see the compiler notes below).
-3. **Write the function.** Start from the generated candidate, or write it by hand. Write natural code (member
+3. **Write the function.** Start from the generated candidate, or write it from the disassembly. Write natural code (member
    functions, loops with `break`) and reach every field through a typed struct or class member: a new match that
    keeps the decompiler's fixed-offset pointer arithmetic is not accepted ("Source quality" below).
 4. **Iterate.** `python tools/lbpmatch.py <file>` compiles, links at the retail address and compares;
@@ -153,21 +153,29 @@ Without `cc=` a source uses the default profile `gcc404xs-Os`. It uses the `psp-
 The earlier builds are available too: `psp-gcc-4.0.4c` through `gcc404c-*` and `gcc404cs-*`, `psp-gcc-4.0.4x` through `gcc404p-*` and `gcc404ps-*`. `gcc404xl-O2` is for newlib sources only (`-fno-builtin -fshort-wchar`). The other profiles are `gcc404xs-O0`...`-O3`, the other GCC 4.x builds of `toolchain/gcc4/` (`gcc410-*`, `gcc402x-*`, `gcc402t-*`, `gcc402h-*`, `gcc404x-*`, `gcc404xi-Os`, and the unpatched `gcc402-*`, `gcc432-*`), the decomp.me psp-gcc kits (`gcc131-*`, `gcc171-*`, with `x` after the version for Allegrex `ext`/`ins`), SN Systems SNC (`snc127-O0`...`-O3`) and Metrowerks `mwcc219` (`tools/lbpmatch.py` has the list;
 [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) says which functions need which).
 
-**Line 2: the note.** Exactly one provenance note, and it must be true. "Hand-written" means a person wrote it; a
-source that started from a generated candidate names the generator tag.
+**Line 2: the note.** Exactly one provenance note, and it must be true. AI agents and tools wrote the sources that are
+already here, and their notes say so. "Hand-written" and "by hand" are for a source or a correction you made yourself.
+A source that started from a generated candidate names the generator tag.
 
-- Written from scratch, or heavily restructured:
+- You wrote it from scratch, or restructured it heavily, yourself:
   `/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */`
+- An AI agent wrote it; the brackets name the tool, or say "tool not recorded":
+  `/* Reconstruction by an AI agent from the disassembly (<tool>, <model>); exact match verified; names and types await human review. */`
+  Start with `AI-assisted reconstruction` instead when you and an AI tool wrote it together.
 - Derived from a generated candidate with small corrections:
   `/* Ghidra pseudocode (lbpgen.py tag <tag>) corrected by hand: <what you changed>; exact match verified; names and types await human review. */`
+  (`corrected by an AI agent:` when an agent made the corrections).
 - The tools write the other kinds themselves: `Mechanical translation of Ghidra pseudocode (lbpgen.py tag X)`,
   `Mechanical translation of the disassembly (m2c <commit>, lbpm2c.py tag X)`,
   `Clone of src/... (lbpclone.py tag X)`, `Clone of hst-decomp src/... (lbpxclone.py tag X)` and
   `Library source: newlib <release> <dir>/<file>.c function <name>, ...`; the zlib sources name their release first
-  (`zlib 1.2.3 (zlib.net, <archive> md5 <digest>), <file>.c; ...`).
+  (`zlib 1.2.3 (zlib.net, <archive> md5 <digest>), <file>.c; ...`). `Template instance of src/... (...)` marks the static
+  initialisers that a script of ours wrote from a matched one.
 
 A one-line pointer comment may sit between the header and the note; nothing else may. `python tools/lbplint.py` and
-`python tools/lbpprcheck.py` reject a source without a known note kind there.
+`python tools/lbpprcheck.py` reject a source without a known note kind there. `lbpprcheck.py` also refuses "Hand-written" and
+"corrected by hand" when the note itself names an AI tool, or when the commit that wrote the words has an `Assisted-by` line,
+unless a `Contributed-by` line names the person who wrote the source.
 
 ## Inline VFPU asm (LBP project rule)
 
@@ -257,8 +265,9 @@ function, a family of clones of one function, one compiler finding, or one tool 
 
 A pull request contains:
 
-- the sources, each with its header and a true line-2 note (`Hand-written reconstruction ...` when you wrote it;
-  name the generator tag when you started from a generated candidate), and any appended `symbols/` lines;
+- the sources, each with its header and a true line-2 note (`Hand-written reconstruction ...` when you wrote it
+  yourself, `Reconstruction by an AI agent ...` when an AI tool did; name the generator tag when you started from a
+  generated candidate), and any appended `symbols/` lines;
 - in the description: the `python tools/lbpmatch.py <files>` output showing `EXACT` for each source, what you
   changed from any starting candidate, and, if you used an AI tool, which one;
 - for a near miss in `wip/`: the differing words and what you ruled out, as trailing `//` comments;

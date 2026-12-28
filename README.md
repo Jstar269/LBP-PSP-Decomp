@@ -13,7 +13,7 @@
 
 <!-- lbpfigures:begin readme-badges -->
 
-[![Code matched: 21.7%, functions matched: 43.3%](docs/progress-badge.svg)](docs/COMPLETION.md)
+[![Code matched: 24.8%, functions matched: 45.8%](docs/progress-badge.svg)](docs/COMPLETION.md)
 [![CodeQL on main](https://github.com/Jstar269/lbp-psp-decomp/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/Jstar269/lbp-psp-decomp/actions/workflows/github-code-scanning/codeql?query=branch%3Amain)
 [![REUSE status](https://api.reuse.software/badge/github.com/Jstar269/lbp-psp-decomp)](https://api.reuse.software/info/github.com/Jstar269/lbp-psp-decomp)
 [![License: CC0-1.0 + GPL-3.0; third-party parts keep their own licences](docs/license-badge.svg)](#license)
@@ -27,7 +27,7 @@ This project rebuilds the code of *LittleBigPlanet* (PSP, UCUS98744, disc versio
 as matched only when its compiled and linked bytes equal the original exactly.
 
 It covers the game's executable (`EBOOT.BIN`): the game's own code and the open-source libraries it links (newlib,
-zlib 1.2.3, GNU libstdc++/libsupc++). A [historical hybrid build](docs/COMPLETION.md#tiers-how-progress-is-reported)
+zlib 1.2.3, TinyXML, GNU libstdc++/libsupc++). A [historical hybrid build](docs/COMPLETION.md#tiers-how-progress-is-reported)
 reproduced the executable byte for byte using matched sources and scaffolding from the maintainer's own copy.
 T2 counts only the bytes produced from source in a byte-identical whole-module rebuild. T2 has not been measured
 for the current published proof set.
@@ -43,11 +43,11 @@ the work of [Nakagawa Recomp](https://github.com/Jstar269/nakagawa-recomp), whic
 
 | | Progress | What it counts |
 |---|---|---|
-| **Code matched** (T1) | **21.7%** | 831,088 of the 3,827,976 code bytes of the game's executable (`EBOOT.BIN`), Sony SDK code included, are in functions whose C or C++ source compiles, function by function, to the game's exact bytes. |
-| **Functions matched** (T1) | **43.3%** | 6,755 of the 15,584 functions of the executable. |
+| **Code matched** (T1) | **24.8%** | 949,948 of the 3,827,976 code bytes of the game's executable (`EBOOT.BIN`), Sony SDK code included, are in functions whose C or C++ source compiles, function by function, to the game's exact bytes. |
+| **Functions matched** (T1) | **45.8%** | 7,131 of the 15,584 functions of the executable. |
 | **Built from source** (T2) | not measured | No whole-module build of the current accepted proofs yet (`python tools/lbpbuild.py`). |
 
-Code and functions matched are the figures to compare with other matching decompilations: objdiff's matched code and functions, exact matches only, over every function of the game's executable, including the Sony SDK code this repository does not publish ([how they compare](docs/COMPLETION.md#comparing-with-other-decompilations)). The project's strict finish line is in [`docs/COMPLETION.md`](docs/COMPLETION.md). Measured from the maintainer's private ledger of accepted proofs of 2026-12-24 by `tools/lbppublish.py`, which needs that ledger.
+Code and functions matched are the figures to compare with other matching decompilations: objdiff's matched code and functions, exact matches only, over every function of the game's executable, including the Sony SDK code this repository does not publish ([how they compare](docs/COMPLETION.md#comparing-with-other-decompilations)). The project's strict finish line is in [`docs/COMPLETION.md`](docs/COMPLETION.md). Measured from the maintainer's private ledger of accepted proofs of 2026-12-28 by `tools/lbppublish.py`, which needs that ledger.
 
 <!-- lbpfigures:end -->
 
@@ -93,13 +93,13 @@ output of the game to web tools such as decomp.me, pastebins or public issues.
 
 <!-- lbpfigures:begin readme-progress -->
 
-**6,755 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-12-24 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the whole executable, Sony SDK code included:
+**7,131 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-12-28 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the whole executable, Sony SDK code included:
 
 | Module | Matched / functions | Matched / code bytes | Share of bytes |
 |---|---|---|---|
-| `EBOOT.BIN` | 6,755 / 15,584 | 831,088 / 3,827,976 | 21.711 % |
+| `EBOOT.BIN` | 7,131 / 15,584 | 949,948 / 3,827,976 | 24.816 % |
 
-`EBOOT.BIN` public scope (the game's own code and the open-source libraries it links, which this repository publishes; Sony SDK code, Sony's startup code and the code not attributed yet are left out of the total, so this share is not comparable with other projects' figures): 6,755 / 11,756 functions, 831,088 / 2,880,032 code bytes (28.857 %).
+`EBOOT.BIN` public scope (the game's own code and the open-source libraries it links, which this repository publishes; Sony SDK code, Sony's startup code and the code not attributed yet are left out of the total, so this share is not comparable with other projects' figures): 7,131 / 11,776 functions, 949,948 / 2,904,728 code bytes (32.704 %).
 
 `EBOOT.BIN` built from source (T2): not measured (no whole-module build report: python tools/lbpbuild.py).
 
@@ -158,8 +158,8 @@ the documentation) is **CC0-1.0**, a public-domain dedication (`LICENSE`). Two p
 GPL-2.0-or-later with the runtime exception; the sources `ORIGINS.json` classes `libstdc++`, and the `std::vector`,
 `std::map` and `std::list` members, written out or compiled inline, listed in `REUSE.toml`) and the GCC build kit in
 `toolchain/gcc4/` (patches to GCC and the scripts around them). Most of those listed members carried CC0-1.0 by
-mistake until 2026-12-22; the revisions published before that date stay as they are. Other third-party code keeps its
-own terms: newlib (the notices in each source; `third_party/newlib/`), zlib 1.2.3 (zlib licence) and one `qsort` in
+mistake until 2026-12-22, two of them until 2026-12-27; the revisions published before stay as they are. Other third-party code keeps its
+own terms: newlib (the notices in each source; `third_party/newlib/`), zlib 1.2.3 and TinyXML (zlib licence) and one `qsort` in
 the compiler kit (BSD-3-Clause). CC0 covers only the project's own work, not the original game. Until 2026-11-23 the project's own work was offered under
 GPL-3.0-or-later; the revisions published before that date remain available under that licence. `REUSE.toml` maps
 every file (`python tools/lbpreuse.py check`); [THIRD_PARTY.md](THIRD_PARTY.md) has the details.

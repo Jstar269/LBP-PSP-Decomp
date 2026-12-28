@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b971e4 end=0x08b97284 symbol=FUN_08b971e4 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pd, Gemini 4 Neon), after src/eboot/compare_parts_08ba96fc.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pd, Gemini 4 Neon), after src/eboot/compare_parts_08ba96fc.c; exact match verified; names and types await human review. */
 #include "lbp/parts_types.h"
 
 extern int FUN_08b97a24(struct ExpandedParts *x, struct ExpandedParts *y);

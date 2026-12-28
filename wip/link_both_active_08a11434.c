@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a11434 end=0x08a114cc symbol=FUN_08a11434 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane pilot-lbp12-sonnet, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane pilot-lbp12-sonnet, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct StateBits {
   unsigned int unused0 : 3;
   unsigned int flag3 : 1;

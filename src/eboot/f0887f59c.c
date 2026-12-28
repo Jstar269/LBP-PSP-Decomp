@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887f59c end=0x0887f644 symbol=FUN_0887f59c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17b, Codex GPT-6): matching idiom: weak optional function-address guard preserves the retail branch before each virtual call; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17b, Codex GPT-6): matching idiom: weak optional function-address guard preserves the retail branch before each virtual call; exact match verified; names and types await human review. */
 
 typedef void (*Method)(void *);
 typedef struct { Method *vtable; } Subobject;

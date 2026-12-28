@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e1a80 end=0x088e1b10 symbol=FUN_088e1a80 lang=c99  */
-/* Hand-written reconstruction from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Info { int pad0; unsigned short id; };
 struct Cur { char pad[0x18]; struct Info *info; };
 struct State { int pad0; int mode; };

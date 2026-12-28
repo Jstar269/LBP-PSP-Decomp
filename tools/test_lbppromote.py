@@ -37,7 +37,7 @@ REAL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REAL / "tools"))
 import lbpproof as P  # noqa: E402
 
-TOOL_FILES = ("lbpmatch.py", "lbpgate.py", "lbpconfig.py", "lbpproof.py", "lbppromote.py", "lbplane.py", "lbplint.py")
+TOOL_FILES = ("lbpmatch.py", "lbpgate.py", "lbpconfig.py", "lbpproof.py", "lbplits.py", "lbppromote.py", "lbplane.py", "lbplint.py")
 G171 = "src/eboot/FUN_08804f24.c"                   # Sony psp-gcc 1.7.1 (-B), 8 bytes
 SNC = "src/eboot/FUN_08b1526c.c"                    # SNC (native), an address-named call
 ROD = "src/eboot/FUN_088827cc.c"                    # GCC 4.1.0s with rodata= (a string)

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08937888 end=0x0893799c symbol=FUN_08937888 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/queue_message_0892b0dc.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/queue_message_0892b0dc.cpp; exact match verified; names and types await human review. */
 #include "lbp/locked_message_ref.h"
 
 struct ListNode_08937888 {

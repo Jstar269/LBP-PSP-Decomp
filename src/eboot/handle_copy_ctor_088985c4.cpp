@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088985c4 end=0x08898644 symbol=FUN_088985c4 lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/handle_copy_ctor_0887a1a0.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
 struct Mutex_088985c4 {
     int unk_00;
 };

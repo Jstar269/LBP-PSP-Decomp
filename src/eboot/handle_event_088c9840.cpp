@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088c9840 end=0x088c9a08 symbol=FUN_088c9840 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ub, Gemini 4 Neon, revised by Codex), after src/eboot/release_lists_0886b7ac.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ub, Gemini 4 Neon, revised by Codex), after src/eboot/release_lists_0886b7ac.c; exact match verified; names and types await human review. */
 #include "lbp/event_queue_owner.h"
 
 static inline void dispatch(EventQueueOwner *self, const QueuedEvent &event)

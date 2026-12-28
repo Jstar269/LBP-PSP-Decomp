@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a307ac end=0x08a307f8 symbol=FUN_08a307ac lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/func_08a30738.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/func_08a30738.c; exact match verified; names and types await human review. */
 typedef struct Child_08a307ac Child_08a307ac;
 struct Child_08a307ac {
     void (**vt)(Child_08a307ac *, float);

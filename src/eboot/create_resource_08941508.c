@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08941508 end=0x08941624 symbol=FUN_08941508 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/create_resource_0883b0a0.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/create_resource_0883b0a0.c; exact match verified; names and types await human review. */
 #include "lbp/resource_create.h"
 
 extern void *DAT_08bb6da8;

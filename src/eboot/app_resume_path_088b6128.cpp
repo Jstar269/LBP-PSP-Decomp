@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b6128 end=0x088b6190 symbol=FUN_088b6128 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Temp {
   int words[8];
 };

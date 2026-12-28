@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a3f7e4 end=0x08a3f894 symbol=FUN_08a3f7e4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp4d, Claude Sonnet 5.5); NEAR MISS, not exact. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4d, Claude Sonnet 5.5); NEAR MISS, not exact. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

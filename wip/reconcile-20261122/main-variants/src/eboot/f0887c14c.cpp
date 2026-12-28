@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887c14c end=0x0887c1fc symbol=FUN_0887c14c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp17b, Codex GPT-6): matching idiom: volatile secondary-base field store stays before the loop-entry jump; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17b, Codex GPT-6): matching idiom: volatile secondary-base field store stays before the loop-entry jump; exact match verified; names and types await human review. */
 
 class Primary
 {

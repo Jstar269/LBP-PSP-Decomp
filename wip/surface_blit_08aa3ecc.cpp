@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08aa3ecc end=0x08aa4044 symbol=_ZN7Surface4blitEjjjjPS_jj lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Format { char pad[16]; int id; };
 struct Surface {
     virtual void slot0();

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0898ec18 end=0x0898ed18 symbol=FUN_0898ec18 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Q;
 struct QVT { int pad[2]; void (*f8)(struct Q *q, int b); };
 struct Q { const struct QVT *vt; };

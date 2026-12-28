@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088fb344 end=0x088fb3e8 symbol=FUN_088fb344 lang=c++ rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); near match; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); near match; names and types await human review. */
 
 struct Widget {
     virtual void v0();

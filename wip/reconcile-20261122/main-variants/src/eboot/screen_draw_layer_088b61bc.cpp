@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b61bc end=0x088b6260 symbol=FUN_088b61bc lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct GeList_088b61bc { unsigned start; unsigned *cur; };
 extern "C" GeList_088b61bc *DAT_08bdc188;
 struct Surface_088b61bc { int f0; int width; int height; };

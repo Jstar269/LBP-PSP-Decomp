@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089a4e60 end=0x089a4f4c symbol=FUN_089a4e60 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/clear_visual_089dbc5c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/clear_visual_089dbc5c.cpp; exact match verified; names and types await human review. */
 #include "lbp/visual_item.h"
 
 struct Source_089a4e60 {

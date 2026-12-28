@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08861b40 end=0x08861c6c symbol=FUN_08861b40 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_08866c48_08866c48.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_08866c48_08866c48.c; exact match verified; names and types await human review. */
 #include "lbp/counted_tree_cleanup.h"
 
 struct Owner_08861b40 { char unk_00[206]; unsigned short value; };

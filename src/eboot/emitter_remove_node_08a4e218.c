@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4e218 end=0x08a4e2a8 symbol=FUN_08a4e218 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-emitter, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-emitter, claude-sonnet-5-5); exact match verified; names and types await human review. */
 extern int DAT_08be84a0;
 struct ListNode {
   struct ListNode *next;

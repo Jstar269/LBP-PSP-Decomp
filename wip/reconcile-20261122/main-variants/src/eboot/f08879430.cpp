@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08879430 end=0x088794c4 symbol=FUN_08879430 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp17b, Codex GPT-6): matching idiom: volatile secondary-base flag store leaves the call delay slot empty; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17b, Codex GPT-6): matching idiom: volatile secondary-base flag store leaves the call delay slot empty; exact match verified; names and types await human review. */
 
 extern "C" {
 extern void FUN_0894a258(void *);

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ba780 end=0x089ba8fc symbol=FUN_089ba780 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/group_children_089ba660.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/group_children_089ba660.c; exact match verified; names and types await human review. */
 #include "lbp/item_group_layout.h"
 extern const struct Rd4dIntPair DAT_08bc09ec;
 

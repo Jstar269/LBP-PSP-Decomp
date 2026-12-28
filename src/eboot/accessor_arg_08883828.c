@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08883828 end=0x08883898 symbol=FUN_08883828 lang=c99 cc=gcc404xs-Os */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp2b, DeepSeek through Freebuff): retail feeds the value FUN_089ecaa8 returns into the next accessor as its first argument (move a0,v0 in the jal delay slot), which the translation had dropped; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp2b, DeepSeek through Freebuff): retail feeds the value FUN_089ecaa8 returns into the next accessor as its first argument (move a0,v0 in the jal delay slot), which the translation had dropped; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

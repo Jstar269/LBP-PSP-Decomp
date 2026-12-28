@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08aa4044 end=0x08aa4208 symbol=FUN_08aa4044 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Format { char pad[16]; int id; };
 struct Pixel { unsigned char r, g, b; };
 struct Image {

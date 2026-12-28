@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894e7c8 end=0x0894e89c symbol=FUN_0894e7c8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Lock { int x; };
 struct Pool { int pad; void **items; int cap; int next; int allocated; };
 extern struct Lock DAT_08bef8f4;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08879808 end=0x08879870 symbol=FUN_08879808 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Node {
   int pad0;
   int pad1;

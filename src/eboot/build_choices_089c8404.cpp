@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c8404 end=0x089c863c symbol=FUN_089c8404 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/build_dialog_08982010.cpp.; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/build_dialog_08982010.cpp.; exact match verified; names and types await human review. */
 #include "lbp/dialog_choices.h"
 
 extern "C" LayoutParent *FUN_089c8404(ScreenBuilder *self, int title, const CaptionSlot &choice, unsigned rawWidth, int height)

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b88cb8 end=0x08b88d60 symbol=FUN_08b88cb8 lang=c++ cc=gcc404x-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, GPT-6.3 Astra), exact match verified, names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, GPT-6.3 Astra), exact match verified, names and types await human review. */
 #include "lbp/rd4d_cowstr.h"
 
 struct Allocator_08b88cb8 {};

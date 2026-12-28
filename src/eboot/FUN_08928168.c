@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08928168 end=0x08928208 symbol=FUN_08928168 lang=c99 */
 /* Clone of src/eboot/FUN_088927c8.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9a, Claude Sonnet 5.5); store order of the four reset stores follows the scheduler (matching idiom); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9a, Claude Sonnet 5.5); store order of the four reset stores follows the scheduler (matching idiom); exact match verified; names and types await human review. */
 struct Node {
   char pad[8];
   struct Node *next;

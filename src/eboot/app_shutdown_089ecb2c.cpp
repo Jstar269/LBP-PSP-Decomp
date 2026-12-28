@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ecb2c end=0x089ecc80 symbol=FUN_089ecb2c lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-app-frame, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-app-frame, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 #include "lbp/app_frame.h"
 #include "lbp/rd4b_dat08bf03b8.h"
 

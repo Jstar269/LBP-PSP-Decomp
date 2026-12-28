@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0891585c end=0x08915a18 symbol=FUN_0891585c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp-30hz-readers, Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-30hz-readers, Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Handle { int pad0; int pad1; int id; } Handle;
 typedef struct AudioSeq { char pad[0x30]; int owner; int state; int unk_38; int unk_3c; int volume; int f44; int f48; int f4c; } AudioSeq;
 typedef struct Engine { int pad; } Engine;

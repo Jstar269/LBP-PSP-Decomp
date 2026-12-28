@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886255c end=0x088625e8 symbol=FUN_0886255c lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, GPT-6.3 Astra), exact match verified, names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, GPT-6.3 Astra), exact match verified, names and types await human review. */
 #include "lbp/locked_delete_ref.h"
 
 struct Owner_0886255c {

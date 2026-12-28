@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c8da0 end=0x089c8e70 symbol=FUN_089c8da0 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane cx1202b, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane cx1202b, Codex GPT-6); exact match verified; names and types await human review. */
 
 #include "lbp/rd4d_intpair.h"
 

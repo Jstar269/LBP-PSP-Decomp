@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a55f00 end=0x08a55fbc symbol=FUN_08a55f00 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Cursor {
   char pad0[4];
   char *ptr;

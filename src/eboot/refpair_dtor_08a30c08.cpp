@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a30c08 end=0x08a30cc0 symbol=FUN_08a30c08 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
 #include "lbp/ref_pair.h"
 
 extern "C" void *DAT_08bc3d48[];

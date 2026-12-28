@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089570a0 end=0x08957144 symbol=FUN_089570a0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Q;
 struct Obj { char pad[8]; unsigned char id[20]; char pad1[0]; };
 struct Src { struct Obj *o; };

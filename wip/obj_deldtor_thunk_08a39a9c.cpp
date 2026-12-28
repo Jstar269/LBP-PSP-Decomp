@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a39a9c end=0x08a39b2c symbol=_ZThn152_N12Obj_08a39aa8D0Ev lang=c++ cc=gcc404xsg-O2 */
-/* Hand-written reconstruction from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the deleting destructor (D0) of Obj_08a39aa8; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the deleting destructor (D0) of Obj_08a39aa8; exact match verified; names and types await human review. */
 /* Obj_08a39aa8 derives from PA_08a6fbac (destructor 0x08a6fbac) and PB_08bc493c (vtable 0x08bc4934, inline destructor, second base at +152); its destructor fetches the handle at +228 (looked up from the sub-object at +216 when null) and unregisters this with the manager (FUN_08a50fbc() + 2940). */
 extern "C" char *FUN_08a50fbc(void);
 extern "C" void *FUN_08a52bb8(void *, void *);

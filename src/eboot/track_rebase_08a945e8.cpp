@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a945e8 end=0x08a9463c symbol=FUN_08a945e8 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/track_rebase_08a0b810.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/track_rebase_08a0b810.cpp; exact match verified; names and types await human review. */
 struct Ref_08a945e8 {
   int pad[0x1c / 4];
   float base; /* +0x1c */

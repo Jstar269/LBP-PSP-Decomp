@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e99e0 end=0x088e9b74 symbol=FUN_088e99e0 lang=c99 rodata=0x08bb3660 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-step-tree, Claude Code); exact match verified; names and types await human review. */
 typedef struct StepApp { char pad0[0x194]; unsigned char fixedStep; } StepApp;
 typedef struct MsTarget MsTarget;
 typedef struct MsTargetVtbl {

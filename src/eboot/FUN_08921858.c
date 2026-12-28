@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08921858 end=0x089218b4 symbol=FUN_08921858 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag gen) corrected by hand (lane lbp3d, Claude Sonnet 5.5): rewrote the goto as plain if/else on a struct and wrote the four trailing clears in field order (+4, +8, +0xc, +0x10); exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag gen) corrected by an AI agent (lane lbp3d, Claude Sonnet 5.5): rewrote the goto as plain if/else on a struct and wrote the four trailing clears in field order (+4, +8, +0xc, +0x10); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

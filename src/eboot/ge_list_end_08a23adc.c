@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a23adc end=0x08a23bfc symbol=FUN_08a23adc lang=c99 cc=gcc404xs-O2 rodata=0x08bac1b8 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/ge_list_end_08a24670.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/ge_list_end_08a24670.c; exact match verified; names and types await human review. */
 typedef unsigned int uint;
 struct GeList_08a23adc { uint *start; uint *cursor; uint size; };
 extern struct GeList_08a23adc *DAT_08bdc18c;

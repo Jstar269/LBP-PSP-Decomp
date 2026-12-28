@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c6c38 end=0x089c6d70 symbol=FUN_089c6c38 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/screen_label_089c4904.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/screen_label_089c4904.cpp; exact match verified; names and types await human review. */
 #include "lbp/screen_layout.h"
 extern "C" void FUN_089d1e70(ScreenLabel *, int, int);
 extern "C" LayoutParent *FUN_089c6a7c(LayoutParent *, int, int, int, int);

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089db324 end=0x089db3b4 symbol=FUN_089db324 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/FUN_089db2b8.cpp.; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/FUN_089db2b8.cpp.; exact match verified; names and types await human review. */
 extern "C" void FUN_089d831c(void *, int, int, int);
 extern void *DAT_08bc1970[];
 struct Widget_089db324 {

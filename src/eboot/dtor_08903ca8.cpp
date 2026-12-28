@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08903ca8 end=0x08903dd4 symbol=_ZN12Obj_08903ca8D1Ev lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ub, Gemini 4 Neon, revised by Codex), after src/eboot/FUN_08877bbc_08877bbc.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ub, Gemini 4 Neon, revised by Codex), after src/eboot/FUN_08877bbc_08877bbc.c; exact match verified; names and types await human review. */
 #include "lbp/locked_message_ref.h"
 
 struct Doc_08903ca8;

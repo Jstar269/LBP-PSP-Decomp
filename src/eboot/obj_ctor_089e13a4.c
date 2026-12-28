@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e13a4 end=0x089e1438 symbol=FUN_089e13a4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Parent { int pad0; unsigned flags; struct Obj *child; };
 struct Obj {
   const void *vt;

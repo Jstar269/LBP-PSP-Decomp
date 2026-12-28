@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08918e8c end=0x08918ebc symbol=FUN_08918e8c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane pilot-lbp12-sonnet, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane pilot-lbp12-sonnet, claude-sonnet-5-5); exact match verified; names and types await human review. */
 extern void FUN_08918074(unsigned int millis, int flag);
 void FUN_08918e8c(int self, int frames)
 {

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a0d080 end=0x08a0d0d4 symbol=FUN_08a0d080 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct World {
   int pad[0x206c / 4];
   float clock; /* +0x206c */

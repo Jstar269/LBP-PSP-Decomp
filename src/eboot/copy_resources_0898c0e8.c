@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0898c0e8 end=0x0898c1f0 symbol=FUN_0898c0e8 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_08988f6c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_08988f6c.c; exact match verified; names and types await human review. */
 #include "lbp/bound_resource.h"
 struct Shared_0898c0e8 { struct BoundResource *resource; void *value; int *count; };
 struct Bundle_0898c0e8 {

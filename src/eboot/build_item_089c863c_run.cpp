@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c863c end=0x089c8764 symbol=FUN_089c863c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane astra1212-c), adjacent wrapper run. Exact match verified. Names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-c, Codex), adjacent wrapper run. Exact match verified. Names and types await human review. */
 #include "lbp/rd2a_refobj.h"
 
 struct Builder;

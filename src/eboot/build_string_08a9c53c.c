@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9c53c end=0x08a9c5b0 symbol=FUN_08a9c53c lang=c99 cc=gcc402x-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/FUN_08b46a34.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/FUN_08b46a34.c; exact match verified; names and types await human review. */
 #include "lbp/owned_string.h"
 extern void FUN_08a9c014(OwnedString *);
 extern void FUN_08a9c444(OwnedString *, const char *, int);

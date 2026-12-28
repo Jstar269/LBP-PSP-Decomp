@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b35a8 end=0x088b3618 symbol=FUN_088b35a8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern "C" void FUN_08804f3c(void *h);
 extern "C" void FUN_08804f34() __attribute__((weak));
 struct Item { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };

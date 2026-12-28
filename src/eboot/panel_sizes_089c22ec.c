@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c22ec end=0x089c2470 symbol=FUN_089c22ec lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/build_panel_08a663dc.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/build_panel_08a663dc.c; exact match verified; names and types await human review. */
 #include "lbp/resource_slot.h"
 
 struct Params_089c22ec {

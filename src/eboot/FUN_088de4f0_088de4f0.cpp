@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088de4f0 end=0x088de5dc symbol=FUN_088de4f0 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
 struct Net {
     int f0;

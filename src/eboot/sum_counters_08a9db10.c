@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9db10 end=0x08a9dbec symbol=FUN_08a9db10 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vd, Gemini 4 Neon), after src/eboot/map_foreach_0894d5e4.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vd, Gemini 4 Neon), after src/eboot/map_foreach_0894d5e4.cpp; exact match verified; names and types await human review. */
 struct Counter_08a9db10;
 struct CounterVtbl_08a9db10 {
     void *slots[13];

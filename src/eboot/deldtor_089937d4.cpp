@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089937d4 end=0x0899385c symbol=FUN_089937d4 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/FUN_088733f0.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/FUN_088733f0.cpp; exact match verified; names and types await human review. */
 struct Rc_089937d4 { virtual ~Rc_089937d4(); int refs; };
 struct Obj_089937d4 {
     void **vt;

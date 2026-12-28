@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08871d5c end=0x08871e28 symbol=FUN_08871d5c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17h, GPT-6.1 Terra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17h, GPT-6.1 Terra); exact match verified; names and types await human review. */
 typedef struct Self Self;
 typedef struct Source Source;
 typedef void (*Callback)(void *, int, Self *);

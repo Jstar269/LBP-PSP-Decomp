@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9f344 end=0x08a9f3fc symbol=FUN_08a9f344 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/contact_vec_copy_08a11c10.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/contact_vec_copy_08a11c10.cpp; exact match verified; names and types await human review. */
 struct Element_08a9f344;
 struct Vec_08a9f344 { Element_08a9f344 **begin; Element_08a9f344 **end; Element_08a9f344 **cap; };
 extern "C" void *FUN_08a9e838(unsigned size);

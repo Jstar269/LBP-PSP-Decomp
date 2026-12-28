@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a12130 end=0x08a12208 symbol=FUN_08a12130 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Body_08a12130;
 extern "C" void FUN_08a9e0cc(void *p);
 template <class T>

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894b790 end=0x0894b888 symbol=_ZN6Writer12FUN_0894b790EP6StreamPv lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp21e, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21e, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Stream {
     int _0;
     char *base;

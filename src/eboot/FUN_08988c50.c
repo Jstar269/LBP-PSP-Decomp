@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08988c50 end=0x08988ce8 symbol=FUN_08988c50 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Tg;
 struct TVT { int pad[57]; void (*fe4)(struct Tg *); };
 struct Tg { const struct TVT *vt; };

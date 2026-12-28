@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089db920 end=0x089dba44 symbol=FUN_089db920 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/swap_item_089e0850.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/swap_item_089e0850.c; exact match verified; names and types await human review. */
 #include "lbp/visual_item.h"
 extern const float DAT_08bbd980;
 extern void *FUN_08a9e838(int);

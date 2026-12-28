@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08914644 end=0x08914718 symbol=FUN_08914644 lang=c99 */
-/* Hand-written reconstruction (external matching lane); exact match verified; names and types await human review. */
-/* Ghidra pseudocode (lbpgen.py candidate) corrected by hand (lane lbp4b, Claude Sonnet 5.5): list end pointer kept in a named local before the first loop; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent (external matching lane, Claude Code, Opus 5.5); exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py candidate) corrected by an AI agent (lane lbp4b, Claude Sonnet 5.5): list end pointer kept in a named local before the first loop; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

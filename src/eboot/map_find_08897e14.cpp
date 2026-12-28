@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08897e14 end=0x08897eb0 symbol=FUN_08897e14 lang=c++ */
 /* Clone of src/eboot/map_find_088854c4.cpp (lbpclone.py tag c19): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. map find on (int,unsigned) keys: lower_bound then end check; matching idiom: end kept as a separate local pointer from y. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. map find on (int,unsigned) keys: lower_bound then end check; matching idiom: end kept as a separate local pointer from y. */
 struct Key { int first; unsigned second; };
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { Key key; };

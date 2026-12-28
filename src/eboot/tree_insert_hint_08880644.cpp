@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08880644 end=0x088807f0 symbol=_ZN10UniqueTreeIi16Members_08880644E11insert_hintE12TreeIteratorRKi lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. std::_Rb_tree::insert_unique(iterator hint, const value &) (libstdc++, GCC 4.0). */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. std::_Rb_tree::insert_unique(iterator hint, const value &) (libstdc++, GCC 4.0). */
 #include "lbp/std_tree.h"
 
 extern "C" TreeIterator FUN_08880478(RbTree *, RbNode *x, RbNode *parent, const int &);

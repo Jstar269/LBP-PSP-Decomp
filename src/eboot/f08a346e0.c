@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a346e0 end=0x08a34728 symbol=FUN_08a346e0 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction (external matching lane); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent (external matching lane lbp3c, Claude Sonnet 5.5, finished in lane fb-near1, Claude); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

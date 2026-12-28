@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088bc478 end=0x088bc630 symbol=FUN_088bc478 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp21h, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21h, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Mutex { int a; };
 extern "C" Mutex DAT_08bef8f4;
 extern "C" char *DAT_08be84ac;

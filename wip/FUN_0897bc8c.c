@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0897bc8c end=0x0897bd8c symbol=FUN_0897bc8c lang=c99 rodata=0x08bbd980 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Slot { int pad0[2]; void *p; int pad1[3]; };
 struct Self {
   char pad0[8];

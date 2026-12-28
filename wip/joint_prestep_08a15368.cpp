@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a15368 end=0x08a154a4 symbol=FUN_08a15368 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-app-frame, Claude Code); exact match verified; names and types await human review. */
 #include "lbp/phys_world.h"
 
 extern const float DAT_08babcfc;

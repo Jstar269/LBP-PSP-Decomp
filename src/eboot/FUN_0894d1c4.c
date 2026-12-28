@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894d1c4 end=0x0894d220 symbol=FUN_0894d1c4 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag gen) corrected by hand (lane lbp3d, Claude Sonnet 5.5): typed the object as a struct with an embedded sub-object whose vtable slot 0x38 is called, magic constant stored as uint, dropped the generated rodata= key; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag gen) corrected by an AI agent (lane lbp3d, Claude Sonnet 5.5): typed the object as a struct with an embedded sub-object whose vtable slot 0x38 is called, magic constant stored as uint, dropped the generated rodata= key; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

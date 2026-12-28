@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a69dd0 end=0x08a69edc symbol=FUN_08a69dd0 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/init_named_field_08a8687c.cpp.; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/init_named_field_08a8687c.cpp.; exact match verified; names and types await human review. */
 #include "lbp/named_field_buffer.h"
 struct Context_08a69dd0 { char unk_00[2940]; int registry; };
 extern "C" Context_08a69dd0 *FUN_08a50fbc();

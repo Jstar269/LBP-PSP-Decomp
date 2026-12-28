@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08879430 end=0x088794c4 symbol=FUN_08879430 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); matching idiom: volatile on sub->b8 (keeps sb out of jal delay slot); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); matching idiom: volatile on sub->b8 (keeps sb out of jal delay slot); exact match verified; names and types await human review. */
 
 extern int DAT_08bb07d0;
 extern int DAT_08bb0804;

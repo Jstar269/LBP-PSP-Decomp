@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a6d93c end=0x08a6dab8 symbol=FUN_08a6d93c lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp11b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Stream {
     char pad0[4];
     char *cur;

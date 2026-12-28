@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884dff0 end=0x0884e0cc symbol=FUN_0884dff0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unaligned 20-byte copy by struct assignment between packed-struct lvalues (member at an aligned offset stores with sw, source loads with lwl/lwr). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unaligned 20-byte copy by struct assignment between packed-struct lvalues (member at an aligned offset stores with sw, source loads with lwl/lwr). */
 typedef struct W5 { int w[5]; } __attribute__((packed)) W5;
 extern char DAT_08baed50[];
 extern void FUN_0894a258(void *self);

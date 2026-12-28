@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f1e6c end=0x088f1f9c symbol=FUN_088f1e6c lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/erase_task_088efa98.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/erase_task_088efa98.cpp; exact match verified; names and types await human review. */
 #include "lbp/rd1c_rbtree.h"
 
 extern "C" RbNode *FUN_08b89838(RbNode *n);

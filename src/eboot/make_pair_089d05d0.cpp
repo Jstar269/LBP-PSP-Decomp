@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d05d0 end=0x089d0674 symbol=FUN_089d05d0 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/make_pair_089cedd4.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/make_pair_089cedd4.cpp; exact match verified; names and types await human review. */
 struct Child_089d05d0 {
     char unk_00[24];
     unsigned color;

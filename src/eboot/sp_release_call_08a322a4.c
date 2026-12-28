@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a322a4 end=0x08a3239c symbol=FUN_08a322a4 lang=c99 cc=gcc404xs-O2 */
 /* Clone of src/eboot/sp_release_call_08a209d0.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the always-true test of a function address is kept by declaring that function weak (retail compares the constant against zero at run time). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the always-true test of a function address is kept by declaring that function weak (retail compares the constant against zero at run time). */
 typedef struct Obj { void **vtable; } Obj;
 typedef struct Root { char pad[156]; Obj sub; } Root;
 typedef struct Pair { Obj *ptr; int *count; } Pair;

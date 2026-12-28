@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088eca74 end=0x088ecb2c symbol=FUN_088eca74 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Tmp { int a; int b; int c[5]; };
 extern void *DAT_08be85fc;
 extern void *DAT_08bf03b8;

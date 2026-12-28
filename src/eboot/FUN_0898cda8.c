@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0898cda8 end=0x0898ce5c symbol=FUN_0898cda8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct It { int pad; unsigned flags; };
 struct Ctx {
   char pad0[40];

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08858d94 end=0x08858f94 symbol=FUN_08858d94 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/obj_ctor_08863410.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/obj_ctor_08863410.cpp; exact match verified; names and types await human review. */
 #include "lbp/profile_save_task.h"
 struct Result_08858d94 { char data[52]; int error; };
 struct Settings_08858d94 { char data[36]; int first, second; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a1f998 end=0x08a1fa24 symbol=FUN_08a1f998 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/FUN_08990268.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/FUN_08990268.c; exact match verified; names and types await human review. */
 struct Self_08a1f998 {
     const void *vt;
     int pad0;

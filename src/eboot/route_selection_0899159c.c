@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0899159c end=0x08991748 symbol=FUN_0899159c lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/selection_event_089db74c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/selection_event_089db74c.c; exact match verified; names and types await human review. */
 #include "lbp/events_types.h"
 
 struct Model_0899159c { char unk_00[240]; int selected; };

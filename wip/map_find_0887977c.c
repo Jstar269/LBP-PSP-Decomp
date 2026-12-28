@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887977c end=0x08879808 symbol=FUN_0887977c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Node { int color; struct Node *parent; struct Node *left; struct Node *right; char key[1]; } Node;
 typedef struct Tree { int pad; Node hdr; } Tree;
 extern int FUN_08ba0d98(const char *, const char *);

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b7a6c end=0x088b7b18 symbol=FUN_088b7a6c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; names and types await human review. */
 struct FirstRef { unsigned char pad_00[8]; int references; unsigned char pad_0c[8]; unsigned char lock[1]; };
 extern void FUN_08ad3088(void *);
 extern void FUN_08ad2810(void *);

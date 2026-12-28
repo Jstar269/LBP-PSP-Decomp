@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089b0378 end=0x089b0480 symbol=FUN_089b0378 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/caption_menu_089b081c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/caption_menu_089b081c.c; exact match verified; names and types await human review. */
 #include "lbp/caption_slots.h"
 
 void FUN_089b0378(struct CaptionMenu *menu)

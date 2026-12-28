@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894c704 end=0x0894c75c symbol=FUN_0894c704 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; matching idiom: the non-null result is computed into a local before the stores (otherwise it folds to 1); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; matching idiom: the non-null result is computed into a local before the stores (otherwise it folds to 1); names and types await human review. */
 typedef struct Vt Vt;
 typedef struct Obj { Vt *v; int a, b; } Obj;
 typedef struct Owner { char pad[168]; Obj *obj; int size; } Owner;

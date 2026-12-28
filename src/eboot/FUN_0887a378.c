@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887a378 end=0x0887a47c symbol=FUN_0887a378 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Key {
   int w[5];
 };

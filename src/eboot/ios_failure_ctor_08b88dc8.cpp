@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b88dc8 end=0x08b88e30 symbol=_ZN16Failure_08b88dc8C1ERK12Str_08b88dc8 lang=c++ cc=gcc404x-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22wd, Gemini 4 Neon), after src/eboot/exception_ctor_08b89588.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wd, Gemini 4 Neon), after src/eboot/exception_ctor_08b89588.cpp; exact match verified; names and types await human review. */
 extern "C" {
     void FUN_08b8a800(void *dst, const void *src);
     void FUN_08b8cdc4(void *self);

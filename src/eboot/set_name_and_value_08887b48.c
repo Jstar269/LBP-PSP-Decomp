@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08887b48 end=0x08887b8c symbol=FUN_08887b48 lang=c99 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
 extern char *FUN_08ba10e8(char *to, const char *from, unsigned int count);
 
 struct Named {

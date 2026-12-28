@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08892fd4 end=0x08893138 symbol=FUN_08892fd4 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ub, Gemini 4 Neon), after src/eboot/buffer_ctor_08858108.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ub, Gemini 4 Neon), after src/eboot/buffer_ctor_08858108.cpp; exact match verified; names and types await human review. */
 #include "lbp/locked_delete_ref.h"
 
 struct Entry_08892fd4 : LockedDeleteRef {

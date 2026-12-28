@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b8028 end=0x088b8080 symbol=FUN_088b8028 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
 
 struct StrView;
 extern "C" int FUN_08a9b8a4(StrView *, const char *);

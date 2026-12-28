@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0890728c end=0x0890733c symbol=FUN_0890728c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane astra1212-oc, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-oc, Codex GPT-6); exact match verified; names and types await human review. */
 
 struct Text_0890728c;
 extern "C" long long FUN_08a9b8a4(Text_0890728c *, const char *);

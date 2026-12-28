@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0893e89c end=0x0893e9b8 symbol=FUN_0893e89c lang=c99 */
 /* Clone of src/eboot/create_resource_08877780.c (lbpclone.py tag c16): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the handle temporary is declared 32 bytes aligned to 8 (retail frame), locals declared in reverse order, key copied field by field b then a. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the handle temporary is declared 32 bytes aligned to 8 (retail frame), locals declared in reverse order, key copied field by field b then a. */
 typedef struct Pair { int a, b; } Pair;
 typedef struct Handle { int a, b; int rest[6]; } __attribute__((aligned(8))) Handle;
 typedef struct Obj { void **vtbl; int pad[0x29]; int f2a; int f2b; } Obj;

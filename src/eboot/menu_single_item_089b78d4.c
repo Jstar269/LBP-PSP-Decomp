@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089b78d4 end=0x089b7984 symbol=FUN_089b78d4 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane cx1202b, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane cx1202b, Codex GPT-6); exact match verified; names and types await human review. */
 
 struct Menu;
 struct MenuContext;

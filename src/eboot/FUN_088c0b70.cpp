@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088c0b70 end=0x088c0be4 symbol=FUN_088c0b70 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern "C" void FUN_089f1a64(void *p);
 extern "C" void FUN_089f19c0(void *p);
 struct Ctx { struct In *in; };

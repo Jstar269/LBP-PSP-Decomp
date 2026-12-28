@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a8b5a8 end=0x08a8b614 symbol=FUN_08a8b5a8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/FUN_08a5f598.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/FUN_08a5f598.cpp; exact match verified; names and types await human review. */
 struct Object_08a8b5a8 {
     void **vt;
     char data[348];

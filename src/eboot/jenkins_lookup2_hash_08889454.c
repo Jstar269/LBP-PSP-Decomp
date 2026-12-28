@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08889454 end=0x08889670 symbol=FUN_08889454 lang=c99 rodata=0x08bb0e50 */
-/* Hand-written reconstruction from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 /* Bob Jenkins' lookup2 hash; FUN_08889330 is its mix(a, b, c) taking the three words by address. */
 extern void FUN_08889330(unsigned *a, unsigned *b, unsigned *c);
 

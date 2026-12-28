@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0891c29c end=0x0891c310 symbol=FUN_0891c29c lang=c99 */
 /* Clone of src/eboot/flag_and_vcall_0891c124.c (lbpclone.py tag d1): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane fb-near1, Claude); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane fb-near1, Claude); names and types await human review. */
 typedef struct Obj Obj;
 typedef struct Other Other;
 

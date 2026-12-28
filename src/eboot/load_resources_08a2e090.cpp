@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a2e090 end=0x08a2e46c symbol=FUN_08a2e090 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/assign_resources_08a4ab9c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/assign_resources_08a4ab9c.cpp; exact match verified; names and types await human review. */
 #include "lbp/draw_resource_set.h"
 
 inline void *&resource_manager()

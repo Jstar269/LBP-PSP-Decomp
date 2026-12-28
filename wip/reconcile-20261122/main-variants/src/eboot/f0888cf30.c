@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0888cf30 end=0x0888cff0 symbol=FUN_0888cf30 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17b, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17b, Codex GPT-6); exact match verified; names and types await human review. */
 
 typedef struct Node Node;
 struct Node { unsigned char pad[0x14]; char *name; char *value; };

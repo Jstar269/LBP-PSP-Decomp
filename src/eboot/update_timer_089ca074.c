@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ca074 end=0x089ca208 symbol=FUN_089ca074 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/enable_shared_089634f4.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/enable_shared_089634f4.c; exact match verified; names and types await human review. */
 #include "lbp/sys_heap.h"
 
 struct Widget_089ca074 {

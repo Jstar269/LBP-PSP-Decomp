@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08890ebc end=0x08891114 symbol=_ZN10UniqueTreeI12Key_08890ebc16Members_08890ebcE11insert_hintE12TreeIteratorRKS0_ lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. std::_Rb_tree::insert_unique(iterator hint, const value &) (libstdc++, GCC 4.0). */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. std::_Rb_tree::insert_unique(iterator hint, const value &) (libstdc++, GCC 4.0). */
 #include "lbp/std_tree.h"
 
 struct Key_08890ebc {

@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0899cb70 end=0x0899cbbc symbol=FUN_0899cb70 lang=c99 */
 /* Clone of src/eboot/deleting_dtor_release_base_08993b90.c (lbpclone.py tag c19): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp12c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Obj {
   void *vt;
   char pad[32];

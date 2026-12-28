@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b6b3c end=0x088b6ba8 symbol=FUN_088b6b3c lang=c++ */
-/* Hand-written reconstruction from the disassembly (decomp-opus lane 2026-11-04, Claude Opus 5.5), store order refined by lbpperm.py tag o1 (value before vtable); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (decomp-opus lane 2026-11-04, Claude Opus 5.5), store order refined by lbpperm.py tag o1 (value before vtable); exact match verified; names and types await human review. */
 struct Node {
   void *const *vtable;
   short size;  /* +0x4 */

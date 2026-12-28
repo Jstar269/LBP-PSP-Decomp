@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887d014 end=0x0887d3ec symbol=FUN_0887d014 lang=c99 rodata=0x08bb08e8 */
-/* Hand-written reconstruction from the disassembly (lane lbp-30hz-readers, Sonnet 5.5); near miss, not verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-30hz-readers, Sonnet 5.5); near miss, not verified; names and types await human review. */
 typedef struct VObj VObj;
 struct VObj { void (**vt)(VObj *); int refs; int pad8; int padc; int state; };
 typedef struct Status { int pad0; int pad4; int code; } Status;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e0558 end=0x089e05e0 symbol=FUN_089e0558 lang=c99 */
-/* Hand-written reconstruction (lane lbp4a); NEAR. */
+/* Reconstruction by an AI agent (lane lbp4a, Claude Code, Opus 5.5); NEAR. */
 typedef unsigned int uint;
 struct Info { int pad; uint flags; };
 struct Node { void *a; void *b; struct Info *info; };

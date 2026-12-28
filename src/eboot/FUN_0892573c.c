@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0892573c end=0x0892580c symbol=FUN_0892573c lang=c99 */
 /* Clone of src/eboot/FUN_089251d8.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9a, Claude Sonnet 5.5); the count is re-read from the object after the allocation call (matching idiom: local copy); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9a, Claude Sonnet 5.5); the count is re-read from the object after the allocation call (matching idiom: local copy); exact match verified; names and types await human review. */
 struct Slot {
   char data[0x70];
 };

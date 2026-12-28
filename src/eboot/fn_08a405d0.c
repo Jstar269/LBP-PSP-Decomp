@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a405d0 end=0x08a4069c symbol=FUN_08a405d0 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp4b, Claude Sonnet 5.5): callee FUN_08a352f8 takes four arguments (p4 passed on); two pending values kept in a local pair struct; cc=gcc404xs-O2; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4b, Claude Sonnet 5.5): callee FUN_08a352f8 takes four arguments (p4 passed on); two pending values kept in a local pair struct; cc=gcc404xs-O2; exact match verified; names and types await human review. */
 struct VT { char pad[0x1c]; void (*f)(void *, int, int, int); };
 struct O { struct VT *vt; };
 struct S { char pad[400]; struct O *o; int z[2]; unsigned a; unsigned b; };

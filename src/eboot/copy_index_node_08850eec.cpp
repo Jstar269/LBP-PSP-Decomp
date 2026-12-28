@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08850eec end=0x08850f70 symbol=FUN_08850eec lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/list_insert_0886ba38.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/list_insert_0886ba38.cpp; exact match verified; names and types await human review. */
 #include "lbp/request_tree_owners.h"
 #include "lbp/request_nodes.h"
 #include "lbp/indexed_message.h"

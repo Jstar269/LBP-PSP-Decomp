@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0885df50 end=0x0885e004 symbol=FUN_0885df50 rodata=0x08bafa04 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, the OpenCode lane agent); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, the OpenCode lane agent); exact match verified; names and types await human review. */
 
 extern float DAT_08bab59c;
 extern float DAT_08babcb4;

@@ -192,6 +192,34 @@ def toy_retail() -> B.Retail:
     return B.Retail(data, 0x1000, loaded, [B.RetailSec(".bss", B.SHT_NOBITS, WA, 0x1060, 0, 0x20)])
 
 
+class PublicSourcesTests(unittest.TestCase):
+    def test_a_source_of_a_held_unit_is_not_linked_as_public(self) -> None:
+        regions = {"module": "EBOOT.BIN", "regions": [{"start": "0x08800000", "end": "0x08810000", "class": "game"},
+                                                      {"start": "0x08810000", "end": "0x08820000", "class": "sony-sdk"}]}
+        line = '/* LBPMATCH module=EBOOT.BIN start=0x{:08x} end=0x{:08x} symbol=f */\n{}\n'
+        include = '#include "lbp/units/u.h"'
+
+        def run(marks: str, cls_b: str = "game") -> set[str]:
+            files = {"include/lbp/units/u.h": marks, "data/origin-regions.json": json.dumps(regions),
+                     "src/eboot/a.cpp": line.format(0x08800010, 0x08800020, include),
+                     "src/eboot/b.cpp": line.format(0x08800020, 0x08800030, include),
+                     "src/eboot/free.cpp": line.format(0x08800040, 0x08800050, "int x;"),
+                     "src/eboot/sdk.c": line.format(0x08810040, 0x08810050, "int y;")}
+            classes = {"src/eboot/a.cpp": "game", "src/eboot/b.cpp": cls_b, "src/eboot/free.cpp": "game",
+                       "src/eboot/sdk.c": "sony-sdk"}
+            with tempfile.TemporaryDirectory() as tmp:
+                for name, text in files.items():
+                    (Path(tmp) / name).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / name).write_text(text, encoding="utf-8")
+                return B.public_sources(Path(tmp), classes)
+
+        both = "/* 0x08800010 */\n/* 0x08800020 */\n"
+        free = {"src/eboot/free.cpp"}
+        self.assertEqual(run(both), free | {"src/eboot/a.cpp", "src/eboot/b.cpp"})
+        self.assertEqual(run(both, cls_b="sony-sdk"), free)     # a.cpp is game code, but its unit is held back
+        self.assertEqual(run(both + "/* 0x08810030 MATCH-PENDING: x */\n"), free)
+
+
 class LayoutTests(unittest.TestCase):
     def setUp(self) -> None:
         self.retail = toy_retail()

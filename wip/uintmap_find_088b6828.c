@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b6828 end=0x088b6884 symbol=FUN_088b6828 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
 
 #include "lbp/rbnode.h"
 

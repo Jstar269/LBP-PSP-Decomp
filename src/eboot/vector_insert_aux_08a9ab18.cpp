@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9ab18 end=0x08a9ac50 symbol=_ZN12Vec_08a9ab1810insert_auxEPjRKj lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/vector_insert_aux_0889aba0.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/vector_insert_aux_0889aba0.cpp; exact match verified; names and types await human review. */
 #include "lbp/std_vector.h"
 
 extern "C" {

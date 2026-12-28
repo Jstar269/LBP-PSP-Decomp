@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884fe44 end=0x0884ff20 symbol=FUN_0884fe44 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp17g, GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17g, GPT-6); exact match verified; names and types await human review. */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { unsigned key; };
 struct Tree { int compare; NodeBase header; unsigned count; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08875664 end=0x08875784 symbol=FUN_08875664 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ub, Gemini 4 Neon), after src/eboot/FUN_088755c4.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ub, Gemini 4 Neon), after src/eboot/FUN_088755c4.c; exact match verified; names and types await human review. */
 
 struct Stream_08875664 {
     char pad_00[0x10];

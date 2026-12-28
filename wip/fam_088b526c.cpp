@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b526c end=0x088b5468 symbol=FUN_088b526c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp1a, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp1a, Codex GPT-6); names and types await human review. */
 struct Pair { int a,b; }; struct Large { int a,b; char pad[32]; }; struct Obj { int a,b,count; char pad[8]; char lock[4]; };
 extern void *DAT_08be84a8; extern "C" void FUN_08a9c304(Large*,Pair*), FUN_08946ce8(Large*), FUN_08a9bff8(Large*), FUN_08877780(Obj**,Pair*), FUN_088050b8(Obj*), FUN_08ad3088(void*),FUN_08ad2810(void*); extern "C" int FUN_08aaab78(Pair*); extern "C" Obj *FUN_08aaaa80(void*,Large*); extern "C" void FUN_088c32b8(void*,Obj**,Pair*,int,int); extern "C" long long FUN_0883d904(void*,void*);
 inline void inc(Obj *p) { if(p) { FUN_08ad3088(p->lock); p->count++; FUN_08ad2810(p->lock); } }

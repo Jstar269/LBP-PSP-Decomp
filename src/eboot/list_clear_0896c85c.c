@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896c85c end=0x0896c8dc symbol=FUN_0896c85c lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp2b, DeepSeek through Freebuff): the two list-head stores are written +4 before +0, which is the order retail emits; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp2b, DeepSeek through Freebuff): the two list-head stores are written +4 before +0, which is the order retail emits; exact match verified; names and types await human review. */
 typedef unsigned char byte;
 typedef unsigned short ushort;
 typedef unsigned int uint;

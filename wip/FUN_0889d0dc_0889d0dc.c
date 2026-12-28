@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0889d0dc end=0x0889d194 symbol=FUN_0889d0dc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
 struct Item {
     int f0;

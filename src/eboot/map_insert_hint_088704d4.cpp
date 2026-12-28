@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088704d4 end=0x08870680 symbol=FUN_088704d4 lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/map_insert_hint_088058a8.cpp (lbpclone.py tag c11): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::insert_unique(iterator hint, const value&) (GCC 4.0) for unsigned keys; the key comparisons go through a comparator taking references, so the key is reloaded after the iterator step calls, as in retail. */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::insert_unique(iterator hint, const value&) (GCC 4.0) for unsigned keys; the key comparisons go through a comparator taking references, so the key is reloaded after the iterator step calls, as in retail. */
 struct Node { int color; Node *parent; Node *left; Node *right; unsigned key; };
 struct Base { int color; Node *parent; Node *left; Node *right; };
 struct Tree { int compare; Base header; unsigned count; };

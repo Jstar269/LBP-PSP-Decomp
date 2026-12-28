@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887a2d0 end=0x0887a378 symbol=FUN_0887a2d0 lang=c++ */
 /* Clone of src/eboot/find_locked_08896abc.cpp (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Key { int w[5]; };
 struct PKey { char b[20]; } __attribute__((packed));
 struct Container { char pad[0x2c]; int lock; };

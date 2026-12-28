@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088431c4 end=0x08843228 symbol=FUN_088431c4 lang=c++  */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Node {
   virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
   virtual int test();

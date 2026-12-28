@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a234e8 end=0x08a23580 symbol=FUN_08a234e8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane pilot-lbp12-sonnet, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane pilot-lbp12-sonnet, claude-sonnet-5-5); exact match verified; names and types await human review. */
 extern const float DAT_08bab5c8;
 extern const float DAT_08bab610;
 struct DisplayList {

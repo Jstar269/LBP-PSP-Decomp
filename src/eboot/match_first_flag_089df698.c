@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089df698 end=0x089df72c symbol=FUN_089df698 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane astra1212-c). Exact match verified. Names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-c, Codex). Exact match verified. Names and types await human review. */
 struct Selection {
     unsigned char state[48];
     int key;

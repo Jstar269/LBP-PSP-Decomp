@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e68b4 end=0x089e6968 symbol=FUN_089e68b4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/FUN_088a1170_088a1170.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/FUN_088a1170_088a1170.c; exact match verified; names and types await human review. */
 #include "lbp/owned_string.h"
 struct Text_089e68b4 { int storage[6]; };
 extern char *DAT_08bdbd04[];

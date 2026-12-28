@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b5a90 end=0x088b5c24 symbol=FUN_088b5a90 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp21h, Claude Opus 5.5); matching idiom: the clear() call takes the tree as (char *)self + 20 rather than &self->tree_14, so the address is recomputed for the last erase loop; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21h, Claude Opus 5.5); matching idiom: the clear() call takes the tree as (char *)self + 20 rather than &self->tree_14, so the address is recomputed for the last erase loop; exact match verified; names and types await human review. */
 typedef unsigned int uint;
 typedef struct NodeBase NodeBase;
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };

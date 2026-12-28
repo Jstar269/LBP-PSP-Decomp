@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088430b0 end=0x08843144 symbol=FUN_088430b0 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp3c, Claude Sonnet 5.5): modelled the buffer as a struct with a length, capacity and data array and cached the buffer pointer after the call; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp3c, Claude Sonnet 5.5): modelled the buffer as a struct with a length, capacity and data array and cached the buffer pointer after the call; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

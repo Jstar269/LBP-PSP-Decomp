@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0889ebc4 end=0x0889ec90 symbol=FUN_0889ebc4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp18a, Codex GPT-6): matching idiom: volatile initialization stores preserve retail store order; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp18a, Codex GPT-6): matching idiom: volatile initialization stores preserve retail store order; exact match verified; names and types await human review. */
 typedef struct Vector { char *begin; char *end; char *capacity; } Vector;
 typedef struct Buffer { char *data; char *size; char *capacity; } Buffer;
 typedef struct Object {

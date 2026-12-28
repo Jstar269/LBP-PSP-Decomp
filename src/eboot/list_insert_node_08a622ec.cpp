@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a622ec end=0x08a62340 symbol=FUN_08a622ec lang=c++ */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp4c, Claude Sonnet 5.5): rewritten as C++: heap-allocated list node with throw() placement new on the item member (null check on &node->item), insert before the list's end node; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp4c, Claude Sonnet 5.5): rewritten as C++: heap-allocated list node with throw() placement new on the item member (null check on &node->item), insert before the list's end node; exact match verified; names and types await human review. */
 typedef unsigned int undefined4;
 
 struct ListNode { void *next; void *prev; int item; };

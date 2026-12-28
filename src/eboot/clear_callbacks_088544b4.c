@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088544b4 end=0x088545dc symbol=FUN_088544b4 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ua, GPT-6.3 Astra), after src/eboot/lane13a_0887ac18.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ua, GPT-6.3 Astra), after src/eboot/lane13a_0887ac18.c; exact match verified; names and types await human review. */
 #include "lbp/counted_tree_cleanup.h"
 
 struct Entry_088544b4 {

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088da790 end=0x088da83c symbol=FUN_088da790 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
 struct Desc {
     unsigned char pad1[0x10];

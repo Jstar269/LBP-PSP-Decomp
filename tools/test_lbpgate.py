@@ -76,6 +76,88 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual([f.line for f in found], [3])
 
 
+class UnitFileTests(unittest.TestCase):
+    """Several functions of one original source file in include/lbp/units/, each with a small source of its own."""
+    UNIT = ('/* 0x08800010 */\nint FUN_08800010(int a)\n{\n    return a;\n}\n\n'
+            '/* 0x08800020 MATCH-PENDING: two registers */\nint FUN_08800020(int a)\n{\n    return a + 1;\n}\n\n'
+            '/* 0x08800030 */\ntemplate void Tree<Value>::erase(Node *);\n')
+
+    @staticmethod
+    def part(start: int, body: str = '#include "lbp/units/a.h"\n', size: int = 16) -> str:
+        return (f"/* LBPMATCH module=EBOOT.BIN start=0x{start:08x} end=0x{start + size:08x} symbol=FUN_{start:08x} */\n"
+                f"/* Hand-written reconstruction. */\n{body}")
+
+    def tree(self, files: dict[str, str], unit: str | None = None) -> tuple[dict[str, set[str]], set[tuple[str, str]]]:
+        """({source: kinds refused}, {(path, kind)} refused over the whole tree) of the unit file, its two exact sources
+        and `files` ("" takes a file away)."""
+        base = {"include/lbp/units/a.h": self.UNIT if unit is None else unit,
+                "src/eboot/one.cpp": self.part(0x08800010), "src/eboot/three.cpp": self.part(0x08800030)}
+        files = {k: v for k, v in {**base, **files}.items() if v}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            found = {n: {f.kind for f in G.refusals(G.check_file(root / n, root))} for n in files if not n.startswith("include/")}
+            return found, {(name, f.kind) for name, f in G.unit_tree_findings(root)}
+
+    def test_a_unit_file_with_one_source_for_each_exact_function_passes(self) -> None:
+        self.assertEqual(self.tree({}), ({"src/eboot/one.cpp": set(), "src/eboot/three.cpp": set()}, set()))
+
+    def test_a_second_definition_of_a_function_is_refused_wherever_it_is(self) -> None:
+        own = "int f(int a) { return a; }\n"
+        for name, text in (("src/eboot/x.c", self.part(0x08800010, own)), ("src/eboot/x.c", self.part(0x08800020, own)),
+                           ("wip/x.c", self.part(0x08800030, own)),                 # a function with a symbol name
+                           ("src/eboot/x.c", self.part(0x08800000, own, 0x20)),     # a range that covers it
+                           ("src/eboot/x.c", self.part(0x08800100, "int FUN_08800020(int a)\n{\n    return a;\n}\n"))):
+            with self.subTest(name=name, text=text):
+                self.assertEqual(self.tree({name: text})[1], {(name, "second-definition")})
+        self.assertEqual(self.tree({"include/lbp/units/b.h": "/* 0x08800020 */\n"})[1],
+                         {("include/lbp/units/b.h", "second-definition"), ("include/lbp/units/b.h", "unit-missing")})
+        self.assertIn(("include/lbp/units/sub/b.hpp", "second-definition"),
+                      self.tree({"include/lbp/units/sub/b.hpp": "/* 0x08800010 */\n"})[1])
+        uses = "int FUN_08800020(int);\nint g(void) { return FUN_08800020(1); }\n"
+        self.assertEqual(self.tree({"src/eboot/x.c": self.part(0x08800100, uses)})[1], set())     # neither defines it
+        self.assertEqual(self.tree({"try/x.c": self.part(0x08800010, own)})[1], set())            # a scratch file
+
+    def test_a_pending_or_unnamed_function_never_counts(self) -> None:
+        for start in (0x08800020, 0x08800040):
+            with self.subTest(start=hex(start)):
+                self.assertEqual(self.tree({"src/eboot/x.cpp": self.part(start)})[0]["src/eboot/x.cpp"], {"unit-part"})
+        for name in ("try/x.cpp", "wip/x.cpp"):                 # a draft may try the pending one
+            self.assertEqual(self.tree({name: self.part(0x08800020)}),
+                             ({"src/eboot/one.cpp": set(), "src/eboot/three.cpp": set(), name: set()}, set()))
+
+    def test_an_exact_function_has_exactly_one_source(self) -> None:
+        missing = {("include/lbp/units/a.h", "unit-missing")}
+        self.assertEqual(self.tree({"src/eboot/three.cpp": ""})[1], missing)
+        self.assertEqual(self.tree({"src/eboot/again.cpp": self.part(0x08800010)})[1], missing)
+        self.assertEqual(self.tree({"src/eboot/three.cpp": "", "wip/three.cpp": self.part(0x08800030)})[1], missing)
+
+    def test_a_source_of_a_unit_file_holds_nothing_else(self) -> None:
+        line = '#include "lbp/units/a.h"\n'
+        for body in (line + "int x;\n", '#include "lbp/b.h"\n' + line, line + '#include "lbp/units/b.h"\n',
+                     '#include "lbp/through.h"\n', '#include "../../include/lbp/units/a.h"\n', "#define N 1\n" + line):
+            with self.subTest(body=body):
+                found, _tree = self.tree({"src/eboot/one.cpp": self.part(0x08800010, body), "include/lbp/b.h": "",
+                                          "include/lbp/units/b.h": "", "include/lbp/through.h": line})
+                self.assertEqual(found["src/eboot/one.cpp"], {"unit-source"})
+
+    def test_a_unit_file_is_in_address_order_and_names_every_function(self) -> None:
+        one, two, three = self.UNIT.split("\n\n")
+        for unit in ("\n\n".join((two, one, three)), "\n\n".join((one, two, one, three)),
+                     self.UNIT.replace("/* 0x08800010 */\n", ""), self.UNIT.replace("0x08800010 */", "0x08800010*/"),
+                     self.UNIT.replace("MATCH-PENDING: two registers", "MATCH-PENDING:")):
+            with self.subTest(unit=unit):
+                found, tree = self.tree({}, unit)
+                self.assertIn("unit-order", found["src/eboot/three.cpp"])
+                self.assertIn(("include/lbp/units/a.h", "unit-order"), tree)
+
+    def test_assembly_in_a_unit_file_is_refused_in_every_source(self) -> None:
+        found, _tree = self.tree({}, self.UNIT.replace("return a;", 'asm("nop"); return a;'))
+        self.assertEqual(found, {"src/eboot/one.cpp": {"asm-emit"}, "src/eboot/three.cpp": {"asm-emit"}})
+
+
 class WiringTests(unittest.TestCase):
     """The gate must be called from the matcher, the harvester and the linter."""
 

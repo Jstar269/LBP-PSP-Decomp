@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089f72f4 end=0x089f73b8 symbol=FUN_089f72f4 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22tc, GPT-6.3 Astra), after src/eboot/FUN_0890451c_0890451c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tc, GPT-6.3 Astra), after src/eboot/FUN_0890451c_0890451c.cpp; exact match verified; names and types await human review. */
 extern "C" void FUN_089ee4b4(void *);
 extern "C" void FUN_088050b8(void *);
 extern "C" void FUN_08a9e0cc(void *);

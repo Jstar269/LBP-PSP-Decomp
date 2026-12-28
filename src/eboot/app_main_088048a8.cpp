@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088048a8 end=0x08804948 symbol=FUN_088048a8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review; matching idiom: volatile running flag (the only exact form found: with a plain flag GCC copies the loop test load into the loop-entry jump's delay slot, retail leaves it empty). */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review; matching idiom: volatile running flag (the only exact form found: with a plain flag GCC copies the loop test load into the loop-entry jump's delay slot, retail leaves it empty). */
 extern "C" void FUN_089f1a0c(void);
 extern "C" void FUN_089f1a64(int mode);
 extern "C" int FUN_089f19c0(int mode);

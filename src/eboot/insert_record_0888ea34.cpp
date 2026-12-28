@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0888ea34 end=0x0888eb38 symbol=FUN_0888ea34 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_0888e97c_0888e97c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_0888e97c_0888e97c.cpp; exact match verified; names and types await human review. */
 #include "lbp/request_nodes.h"
 extern "C" void FUN_08872cf4(void *, const void *);
 struct Nested_0888ea34 {

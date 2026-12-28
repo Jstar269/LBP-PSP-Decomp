@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08922e58 end=0x08922ed8 symbol=FUN_08922e58 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/reconstruct_08948580.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/reconstruct_08948580.c; exact match verified; names and types await human review. */
 struct Mgr_08922e58 {
     char unk_00[8];
     int lock_08;

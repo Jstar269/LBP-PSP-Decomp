@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e04a8 end=0x089e0558 symbol=FUN_089e04a8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Item { int pad0; unsigned flags; };
 struct Node { Node *next; Node *prev; Item *item; };
 struct Iface {

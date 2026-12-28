@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ab4f0 end=0x089ab578 symbol=FUN_089ab4f0 lang=c++ */
 /* Clone of src/eboot/pooled_ref_factory_vt_08993684.cpp (lbpclone.py tag c19): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp12c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Pair {
   int a;
   int b;

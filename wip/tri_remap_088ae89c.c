@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ae89c end=0x088ae960 symbol=FUN_088ae89c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Tri { struct Tri *next; struct Tri *prev; unsigned short v[3]; };
 extern void *DAT_08be84a0;
 extern void FUN_08b88fc8(struct Tri *t);

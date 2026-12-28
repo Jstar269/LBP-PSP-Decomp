@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a234e8 end=0x08a23580 symbol=FUN_08a234e8 lang=c99 rodata=0x08bab5c8 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct List08a234e8 {
     char unk_00[4];
     unsigned int *cur;

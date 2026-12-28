@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08995cb4 end=0x08995d04 symbol=FUN_08995cb4 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp2a, Codex GPT-6): pass the object to the first call; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp2a, Codex GPT-6): pass the object to the first call; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

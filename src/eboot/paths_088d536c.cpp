@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d536c end=0x088d5524 symbol=FUN_088d536c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp21h, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21h, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Path;
 struct View { int data; int size; View(const Path &p); };
 extern "C" void FUN_08a9c014(Path *);

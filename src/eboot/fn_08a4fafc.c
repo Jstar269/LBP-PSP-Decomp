@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4fafc end=0x08a4fb98 symbol=FUN_08a4fafc lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp4b, Claude Sonnet 5.5): list walk with two temporaries, cc=gcc404xs-O2; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4b, Claude Sonnet 5.5): list walk with two temporaries, cc=gcc404xs-O2; exact match verified; names and types await human review. */
 struct Node { struct Node *next; int pad; char *obj; };
 extern void FUN_08a34d40(char *);
 extern void FUN_08a9bff8(void *);

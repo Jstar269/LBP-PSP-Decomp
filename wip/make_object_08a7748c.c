@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a7748c end=0x08a77578 symbol=FUN_08a7748c lang=c99 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-sackboy-jump, Claude Code); exact match verified; names and types await human review. */
 struct Triple { int a; int b; int c; };
 
 struct Block;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894c3f8 end=0x0894c42c symbol=FUN_0894c3f8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbpt0, Claude Opus 5.5, lane-tool test); exact match verified; names and types await human review. Calls the fourth virtual function of the object at +0xa8 and clears the result word. */
+/* Reconstruction by an AI agent from the disassembly (lane lbpt0, Claude Opus 5.5, lane-tool test); exact match verified; names and types await human review. Calls the fourth virtual function of the object at +0xa8 and clears the result word. */
 class Target {
 public:
     virtual void m0();

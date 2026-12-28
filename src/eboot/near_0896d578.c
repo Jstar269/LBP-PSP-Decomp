@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896d578 end=0x0896d63c symbol=FUN_0896d578 lang=c99 rodata=0x08bb89f8 */
-/* Ghidra pseudocode (lbpgen.py tag g10) corrected by hand (lane lbp3a, Claude Sonnet 5.5): callees declared as returning short (0x0896c61c ends with seh v0): this keeps GCC from turning the calls into tail calls as retail did not; parameters 6 and 7 are int; unused short locals dropped; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g10) corrected by an AI agent (lane lbp3a, Claude Sonnet 5.5): callees declared as returning short (0x0896c61c ends with seh v0): this keeps GCC from turning the calls into tail calls as retail did not; parameters 6 and 7 are int; unused short locals dropped; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

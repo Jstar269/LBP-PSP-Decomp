@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cb800 end=0x088cb8b8 symbol=_Z41__static_initialization_and_destruction_0ii lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/static_init_0886c79c.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
 extern "C" void FUN_08adb8a4(void *p);
 
 struct Block_088cb800 {

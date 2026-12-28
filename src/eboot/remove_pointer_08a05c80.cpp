@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a05c80 end=0x08a05d14 symbol=FUN_08a05c80 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane astra1212-d, Codex Astra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-d, Codex Astra); exact match verified; names and types await human review. */
 
 #include "lbp/rd3b_list.h"
 #include "lbp/rd2a_list.h"

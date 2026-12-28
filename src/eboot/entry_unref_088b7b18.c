@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b7b18 end=0x088b7c7c symbol=FUN_088b7b18 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
 struct Lock { int x; };
 struct Shared;
 struct SharedVt { int pad[2]; void (*del)(struct Shared *); };

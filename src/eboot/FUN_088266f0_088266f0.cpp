@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088266f0 end=0x088267cc symbol=FUN_088266f0 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp17g, Codex GPT-6.1); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17g, Codex GPT-6.1); exact match verified; names and types await human review. */
 
 class Selector_088266f0 {
 public:

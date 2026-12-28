@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ed0d0 end=0x088ed1e8 symbol=FUN_088ed0d0 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Node { struct Node *next; struct Node *prev; };
 struct Obj {
   char pad0[0x40]; int handle; int state; char pad1[0xa0 - 0x48]; int f_a0;

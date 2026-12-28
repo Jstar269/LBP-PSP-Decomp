@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0888d9a8 end=0x0888da24 symbol=FUN_0888d9a8 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/list_insert_0886ba38.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/list_insert_0886ba38.cpp; exact match verified; names and types await human review. */
 #include "lbp/request_nodes.h"
 #include "lbp/rbnode.h"
 struct Value_0888d9a8 { unsigned data[2]; };

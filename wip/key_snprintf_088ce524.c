@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ce524 end=0x088ce628 symbol=FUN_088ce524 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp11a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct { int w[5]; } __attribute__((packed)) PKey;
 typedef struct { int w[5]; } Key;
 typedef struct Obj {

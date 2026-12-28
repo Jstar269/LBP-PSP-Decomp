@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089258dc end=0x0892649c symbol=_Z41__static_initialization_and_destruction_0ii lang=c++ cc=gcc404xs-Os bss=0x08bef7a8 */
-/* Hand-written reconstruction from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/static_init_08959f44.cpp; exact match verified; names and types await human review. MATCH-PENDING matching idiom: dyn() keeps the initialisers dynamic, as retail stores them at run time. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/static_init_08959f44.cpp; exact match verified; names and types await human review. MATCH-PENDING matching idiom: dyn() keeps the initialisers dynamic, as retail stores them at run time. */
 #include "lbp/static_init_block.h"
 
 extern "C" {

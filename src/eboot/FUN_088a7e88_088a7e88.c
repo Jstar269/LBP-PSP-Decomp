@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088a7e88 end=0x088a7f34 symbol=FUN_088a7e88 lang=c99 rodata=0x08bb301c */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
 extern float FUN_08b840bc(float x);
 
 /* Writes three numbers of -1..1 as signed bytes and a zero, and steps the write pointer. */

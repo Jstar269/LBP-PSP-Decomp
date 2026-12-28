@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088aea18 end=0x088aea80 symbol=FUN_088aea18 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp4a, Claude Sonnet 5.5); exact match verified; names and types await human review. Placement new with throw() gives the null check on the member address (matching idiom). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4a, Claude Sonnet 5.5); exact match verified; names and types await human review. Placement new with throw() gives the null check on the member address (matching idiom). */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 struct Value;
 extern "C" void FUN_088ae998(Value *dst, const Value *src);

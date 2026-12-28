@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4b5ac end=0x08a4b630 symbol=FUN_08a4b5ac lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-emitter-settings, Claude Code); exact match verified; names and types await human review. */
 struct KeyedMap {
   int unk_00;
   char header[4];   /* +4: the end() node of the tree (std::map header) */

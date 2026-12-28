@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e67b8 end=0x089e68b4 symbol=FUN_089e67b8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Rec { int a; int state; int pad[6]; };
 struct Glob { char pad[168]; struct Rec r[4]; };
 struct Pair { void *p; int v; };

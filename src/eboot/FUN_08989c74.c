@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08989c74 end=0x08989d3c symbol=FUN_08989c74 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Obj { char pad[6]; short rc; };
 struct Node;
 struct VT { int pad[2]; int (*handle)(struct Node *n, struct Obj **ref); };

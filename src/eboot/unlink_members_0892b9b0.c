@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0892b9b0 end=0x0892bb3c symbol=FUN_0892b9b0 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/dtor_list_08922554.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/dtor_list_08922554.c; exact match verified; names and types await human review. */
 #include "lbp/counted_tree_cleanup.h"
 struct Owner_0892b9b0 { CountedSlot base; char unk_08[24]; SlotTree entries; };
 struct Peer_0892b9b0 { CountedSlot base; SlotTree links; };

@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a1af58 end=0x08a1afac symbol=FUN_08a1af58 lang=c99 */
 /* Clone of src/eboot/FUN_08a1ad68.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern void *FUN_08a9e838(int size);
 extern void FUN_08a1aea0(void *obj, int a, int b);
 void *FUN_08a1af58(int unused, int a, int b)

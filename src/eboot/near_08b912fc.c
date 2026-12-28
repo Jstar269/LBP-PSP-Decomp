@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b912fc end=0x08b9138c symbol=FUN_08b912fc lang=c99 cc=gcc404xs-O2 */
-/* Ghidra pseudocode (lbpgen.py tag g8) corrected by hand (lane lbp3a, Claude Sonnet 5.5): needs cc=gcc404xs-O2 (grow path out of line) and the capacity test written as (size + n) > capacity; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g8) corrected by an AI agent (lane lbp3a, Claude Sonnet 5.5): needs cc=gcc404xs-O2 (grow path out of line) and the capacity test written as (size + n) > capacity; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

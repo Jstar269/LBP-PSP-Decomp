@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089117a4 end=0x089117e4 symbol=FUN_089117a4 lang=c99 rodata=0x08bac1b4 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-sackboy-jump, Claude Code); exact match verified; names and types await human review. */
 typedef struct Pair { int first; int second; } Pair;
 typedef struct Object {
     void *vtable;

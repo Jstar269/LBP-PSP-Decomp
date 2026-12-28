@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e0b9c end=0x089e0bec symbol=FUN_089e0b9c lang=c99 cc=gcc410-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/FUN_0899fe20.c.; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/FUN_0899fe20.c.; exact match verified; names and types await human review. */
 struct Object_089e0b9c;
 struct Table_089e0b9c { void *slots[9]; void (*notify)(struct Object_089e0b9c *); };
 struct Object_089e0b9c { struct Table_089e0b9c *vt; unsigned flags; };

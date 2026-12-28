@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08804794 end=0x088048a8 symbol=FUN_08804794 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Lock {
   int handle;
 };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088fcbb4 end=0x088fcc34 symbol=FUN_088fcbb4 lang=c99 rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Source {
   void **vtable;
 };

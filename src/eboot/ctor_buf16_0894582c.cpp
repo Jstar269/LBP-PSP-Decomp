@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894582c end=0x089458b4 symbol=_ZN12Obj_0894582cC1Ev lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/FUN_08909418_08909418.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/FUN_08909418_08909418.cpp; exact match verified; names and types await human review. */
 extern "C" {
     void FUN_0894a258(void *p);
     void *FUN_08b9eb88(void *dst, int val, unsigned int n);

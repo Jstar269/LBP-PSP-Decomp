@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08891b40 end=0x08891b94 symbol=_ZN12Map_08891b404findERKi lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/map_find_0892fbb8.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/map_find_0880c1d8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/map_find_0880c1d8.cpp; exact match verified; names and types await human review. */
 #include "lbp/rd1c_rbtree.h"
 
 /* The pair of the map; its second member is not read here. */

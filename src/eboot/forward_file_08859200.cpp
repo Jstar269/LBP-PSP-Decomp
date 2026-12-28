@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08859200 end=0x08859418 symbol=FUN_08859200 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/submit_file_08858d94.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/submit_file_08858d94.cpp; exact match verified; names and types await human review. */
 #include "lbp/file_callback_owner.h"
 extern "C" void FUN_08859088();
 extern "C" int FUN_08859200(FileCallbackResult **result, FileCallbackOwner *owner)

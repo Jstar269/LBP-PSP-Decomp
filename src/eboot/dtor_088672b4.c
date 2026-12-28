@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088672b4 end=0x08867330 symbol=FUN_088672b4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/dtor_0885b7f0.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/dtor_0885b7f0.c; exact match verified; names and types await human review. */
 #include "lbp/checked_member_d0.h"
 
 extern char DAT_08baff88, DAT_08bae6e0, DAT_08bedb94, DAT_08baec60;

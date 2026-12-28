@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08956adc end=0x08956b38 symbol=FUN_08956adc lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Sub;
 struct SubVt { void *slot[15]; void (*write)(struct Sub *, unsigned int *); };
 struct Sub { const struct SubVt *vt; };

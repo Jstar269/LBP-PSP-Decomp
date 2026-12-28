@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880fb50 end=0x0880fc40 symbol=FUN_0880fb50 lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/list_assign_0880fa30.cpp (lbpclone.py tag c25): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22gb, GPT-6.3 Astra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22gb, GPT-6.3 Astra); exact match verified; names and types await human review. */
 #include "lbp/rd3b_list.h"
 
 inline void *operator new(unsigned, void *place) throw() { return place; }

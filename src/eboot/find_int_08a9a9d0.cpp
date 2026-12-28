@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9a9d0 end=0x08a9aa98 symbol=FUN_08a9a9d0 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp3c, Claude Sonnet 5.5); exact match verified; names and types await human review. libstdc++'s std::find for int* (random-access __find, four-way unrolled loop plus switch on the remainder). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp3c, Claude Sonnet 5.5); exact match verified; names and types await human review. libstdc++'s std::find for int* (random-access __find, four-way unrolled loop plus switch on the remainder). */
 extern "C" int *FUN_08a9a9d0(int *first, int *last, const int *val)
 {
   int trip = (last - first) >> 2;

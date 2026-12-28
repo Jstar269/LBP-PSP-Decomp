@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08981ee8 end=0x08982010 symbol=FUN_08981ee8 lang=c99 rodata=0x08bbec94 */
-/* Ghidra pseudocode (lbpgen.py tag gen) corrected by hand (lane lbp3d, Claude Sonnet 5.5): declared the locals in a different order for the stack layout, and called the hash function separately in each branch of the theme/category test; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag gen) corrected by an AI agent (lane lbp3d, Claude Sonnet 5.5): declared the locals in a different order for the stack layout, and called the hash function separately in each branch of the theme/category test; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

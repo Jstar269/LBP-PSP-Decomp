@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a8e180 end=0x08a8e360 symbol=FUN_08a8e180 lang=c++ cc=gcc404xs-O2 */
 /* Clone of src/eboot/map_insert_hint_089edf5c.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::insert_unique(iterator hint, const value&) (GCC 4.0) for unsigned keys. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, claude-opus-5-6); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::insert_unique(iterator hint, const value&) (GCC 4.0) for unsigned keys. */
 #include "lbp/tree_insert_result.h"
 
 struct KeyLess {

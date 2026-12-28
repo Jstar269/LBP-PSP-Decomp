@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4c488 end=0x08a4c4fc symbol=_ZN12Obj_08a4c488C1EPvS0_ lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp19o, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp19o, Claude Opus 5.5); exact match verified; names and types await human review. */
 extern "C" void *memset(void *p, int v, unsigned int n);
 
 struct ObjBase_08a4c488 {

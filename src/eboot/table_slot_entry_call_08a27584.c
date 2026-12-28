@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a27584 end=0x08a275b8 symbol=FUN_08a27584 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane pilot-lbp12-sonnet, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane pilot-lbp12-sonnet, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Entry_08a27218 { char bytes[176]; };
 struct Slot_08a27218 { float v[8]; };
 struct Table_08a27584 {

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088afc3c end=0x088afc94 symbol=FUN_088afc3c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp4b, Claude Sonnet 5.5): placement new of a copy-constructed value in a heap node (null check on the member address comes from the throw() placement new); constructor symbol appended; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4b, Claude Sonnet 5.5): placement new of a copy-constructed value in a heap node (null check on the member address comes from the throw() placement new); constructor symbol appended; exact match verified; names and types await human review. */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 struct Value { Value(const Value &); unsigned a; unsigned b; };
 struct Node { unsigned x; unsigned y; Value v; };

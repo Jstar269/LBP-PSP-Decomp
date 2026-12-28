@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08982010 end=0x08982230 symbol=FUN_08982010 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/layout_wrapped_089c7224.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/layout_wrapped_089c7224.cpp; exact match verified; names and types await human review. */
 #include "lbp/screen_layout.h"
 
 struct ScreenBuilder_08982010 {

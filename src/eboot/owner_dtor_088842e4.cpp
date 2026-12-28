@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088842e4 end=0x088843c0 symbol=FUN_088842e4 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Heap { char pad[32]; char lock[1]; };
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { char payload[8]; };

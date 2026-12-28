@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088784ac end=0x088786e4 symbol=FUN_088784ac lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp15d, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp15d, Codex GPT-6); names and types await human review. */
 typedef struct Ref { void (**v)(struct Ref *); int refs; char pad[12]; char *data; } Ref;
 extern char DAT_08bef8f4, DAT_08bb0758;
 extern void FUN_0886e018(void *,int), FUN_08ad3088(void *), FUN_08ad2810(void *), FUN_08855b64(Ref **), FUN_08af767c(void *), FUN_08af72b0(void *,void *,int), FUN_08af7480(void *,void *);

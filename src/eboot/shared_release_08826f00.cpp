@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08826f00 end=0x08826fd0 symbol=FUN_08826f00 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Heap { char pad[32]; char lock[1]; };
 struct Mutex { int a; };
 struct Object { char x; };

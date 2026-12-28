@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08948580 end=0x089485fc symbol=FUN_08948580 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Big { char pad0[0x614]; char sub[0x94]; unsigned int f6a8; };
 extern struct Big *DAT_08bedb1c;
 extern unsigned int DAT_08bef8d8;

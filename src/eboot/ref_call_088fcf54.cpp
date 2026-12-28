@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088fcf54 end=0x088fd00c symbol=FUN_088fcf54 lang=c++ rodata=0x08bab5d8 */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5; exact under psp-gcc-4.0.4w, the 4.0.4x kit adopted 2026-11-04); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5; exact under psp-gcc-4.0.4w, the 4.0.4x kit adopted 2026-11-04); exact match verified; names and types await human review. */
 struct Res {
   virtual void v0();
   virtual void v1();

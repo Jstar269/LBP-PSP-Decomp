@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a76de8 end=0x08a76ecc symbol=FUN_08a76de8 lang=c99 rodata=0x08bb5960 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-sackboy-jump, Claude Code); exact match verified; names and types await human review. */
 struct Child;
 
 struct Thing {

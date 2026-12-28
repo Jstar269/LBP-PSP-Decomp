@@ -18,7 +18,7 @@ struct AsyncTask {
   int refs;                 /* +4 */
   char unk_08[0x30];
   void (*callback)();       /* +0x38 */
-  ProfileSaveOwner *owner;  /* +0x3c */
+  void *owner;              /* +0x3c */
 };
 
 /* Second kind of task (made by FUN_0883b1bc): the same count and release, with a flag word and the settings
@@ -37,6 +37,12 @@ struct FileTask {
   char unk_3e[2];
   void (*callback)();       /* +0x40 */
   void *owner;             /* +0x44 */
+  char unk_48[8];
+  void (*onData)();        /* +0x50: two more callbacks, with their own owner */
+  char unk_54[8];
+  void (*onFinish)();      /* +0x5c */
+  char unk_60[8];
+  void *context;           /* +0x68 */
 };
 
 /* The record the owner points at (+0x1e4): words read when a FileTask is set up. */

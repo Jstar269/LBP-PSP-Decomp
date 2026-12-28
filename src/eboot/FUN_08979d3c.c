@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08979d3c end=0x08979df8 symbol=FUN_08979d3c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Obj { char pad[6]; short rc; };
 extern void FUN_0896b4a0(struct Obj **out, int a, int *x);
 extern void FUN_08979514(struct Obj **out, int code, int *p);

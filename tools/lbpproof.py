@@ -88,7 +88,7 @@ PROOF_SCHEMA = "lbp-decomp.proof.v1"
 
 # The code whose behaviour decides a verdict. Any change to one of these files is a toolchain change.
 COMPARISON_CODE = ("tools/lbpmatch.py", "tools/lbpgate.py", "tools/lbpconfig.py", "tools/lbpproof.py",
-                   "tools/lbppromote.py")
+                   "tools/lbppromote.py", "tools/lbplits.py")
 SOURCE_SUFFIXES = (".c", ".cpp")
 MWCC_PROFILE = "mwcc219"
 # where the Sony psp-gcc driver looks for its pspspecs/pspfixup helpers (it warns that they are absent); a file appearing
@@ -951,7 +951,7 @@ def include_closure(path: Path, root: Path = ROOT) -> dict:
 
 
 SYMBOL_LINE = re.compile(r"(\S+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;?")
-DEFAULT_NAME = re.compile(r"(?:FUN|DAT|LAB|PTR|jtbl)_([0-9a-fA-F]{8})")
+DEFAULT_NAME = re.compile(r"(?:FUN|DAT|LAB|PTR|LIT|jtbl)_([0-9a-fA-F]{8})")
 
 
 def symbol_map(module: str, root: Path = ROOT) -> dict[str, int]:

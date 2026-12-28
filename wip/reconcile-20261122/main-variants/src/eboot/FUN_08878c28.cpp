@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08878c28 end=0x08878cb8 symbol=FUN_08878c28 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp17a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17a, Codex GPT-6); exact match verified; names and types await human review. */
 typedef unsigned int u32;
 struct Self {
   char prefix[16];

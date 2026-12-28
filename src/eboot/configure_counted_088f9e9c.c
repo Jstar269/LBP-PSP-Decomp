@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f9e9c end=0x088f9fa8 symbol=FUN_088f9e9c lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/assign_counted_pair_088f9fa8.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/assign_counted_pair_088f9fa8.c; exact match verified; names and types await human review. */
 struct Value_088f9e9c;
 struct Ops_088f9e9c {
     void *slot0, *slot1;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886f414 end=0x0886f4c0 symbol=FUN_0886f414 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-sonnet-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-sonnet-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern "C" void *FUN_08a9e824(unsigned n);
 extern "C" void FUN_08b9e7a8(void *d, const void *s, unsigned n);
 struct Self;

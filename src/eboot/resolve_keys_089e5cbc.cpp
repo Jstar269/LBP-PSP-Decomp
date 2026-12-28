@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e5cbc end=0x089e5d70 symbol=FUN_089e5cbc lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Elem { int f0; int f4; int f8; char pad[24]; };
 struct Vec { Elem *begin; int pad4; int count; int pad12[3]; };
 struct Obj {

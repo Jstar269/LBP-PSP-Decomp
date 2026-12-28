@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894a7ec end=0x0894a860 symbol=FUN_0894a7ec lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag gen) corrected by hand (lane lbp3d, Claude Sonnet 5.5): container typed as a begin/end struct at +0xc; sum accumulated before the offset; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag gen) corrected by an AI agent (lane lbp3d, Claude Sonnet 5.5): container typed as a begin/end struct at +0xc; sum accumulated before the offset; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

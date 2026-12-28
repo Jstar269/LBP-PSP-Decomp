@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e1548 end=0x089e15dc symbol=FUN_089e1548 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 extern "C" void *DAT_08be84a0;
 extern "C" void *FUN_08adbb84(void *, int);

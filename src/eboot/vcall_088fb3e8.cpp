@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088fb3e8 end=0x088fb45c symbol=FUN_088fb3e8 lang=c++ rodata=0x08baf1c0 */
-/* Hand-written reconstruction from the disassembly (lane lbp6b; exact under psp-gcc-4.0.4w, the 4.0.4x kit adopted 2026-11-04); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6b; exact under psp-gcc-4.0.4w, the 4.0.4x kit adopted 2026-11-04, Claude Code, Opus 5.5); exact match verified; names and types await human review. */
 struct Globals { char pad[0x7fc]; int v; };
 struct Child {
   int field_4, field_8, field_c;

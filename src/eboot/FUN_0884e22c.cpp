@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884e22c end=0x0884e28c symbol=FUN_0884e22c lang=c++  */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern "C" unsigned FUN_08882758(void);
 extern "C" void FUN_0884e0cc(unsigned a, unsigned b);
 struct Rec { int pad[12]; int f48, f52, f56, f60, f64, f68; };

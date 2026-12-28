@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08934388 end=0x089343d8 symbol=FUN_08934388 lang=c99 */
 /* Clone of src/eboot/near_088b5868.c (lbpclone.py tag c16): addresses substituted; exact match verified; names and types await human review. */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp3a, Claude Sonnet 5.5): the five field stores reordered (0x14, 4, 8, 0xc, 0x10) so the scheduler emits retail's store order; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp3a, Claude Sonnet 5.5): the five field stores reordered (0x14, 4, 8, 0xc, 0x10) so the scheduler emits retail's store order; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884d3b4 end=0x0884d3bc symbol=FUN_0884d3b4 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): forwards to FUN_0884d2d4 with the member at +8; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): forwards to FUN_0884d2d4 with the member at +8; exact match verified; names and types await human review. */
 struct Owner_0884d3b4 {
     char unk_0[8];
     char sub[1];

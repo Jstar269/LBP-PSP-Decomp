@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08974b08 end=0x08974b9c symbol=FUN_08974b08 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Item;
 struct IVT { int pad; void (*del)(struct Item *); };
 struct Item { const struct IVT *vt; };

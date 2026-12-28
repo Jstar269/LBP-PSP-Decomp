@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e1438 end=0x089e14c0 symbol=FUN_089e1438 lang=c99 */
 /* Clone of src/eboot/obj_ctor_089e14c0.c (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/obj_ctor_089e13a4.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/obj_ctor_089e13a4.c; exact match verified; names and types await human review. */
 struct Parent_089e1438 { int pad0; unsigned flags; struct Obj_089e1438 *child; };
 struct Obj_089e1438 {
     const void *vt;

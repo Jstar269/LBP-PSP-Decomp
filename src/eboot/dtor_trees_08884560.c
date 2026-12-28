@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08884560 end=0x08884634 symbol=FUN_08884560 lang=c99 */
 /* Clone of src/eboot/dtor_trees_088843c0.c (lbpclone.py tag c18): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp11c, Claude Sonnet 5.5); matching idiom: the tree address is kept in a local pointer; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11c, Claude Sonnet 5.5); matching idiom: the tree address is kept in a local pointer; exact match verified; names and types await human review. */
 struct Node {
   char pad[8];
   struct Node *next;

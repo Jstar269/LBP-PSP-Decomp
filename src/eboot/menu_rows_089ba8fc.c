@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ba8fc end=0x089baa58 symbol=FUN_089ba8fc lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/init_menu_089c99f4.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/init_menu_089c99f4.c; exact match verified; names and types await human review. */
 struct Self_089ba8fc {
     const void *vt;
     int pad[3];

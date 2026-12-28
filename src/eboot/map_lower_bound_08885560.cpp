@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08885560 end=0x088855b8 symbol=FUN_08885560 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. std::pair<int,unsigned> keyed lower_bound. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. std::pair<int,unsigned> keyed lower_bound. */
 struct Key { int first; unsigned second; };
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { Key key; };

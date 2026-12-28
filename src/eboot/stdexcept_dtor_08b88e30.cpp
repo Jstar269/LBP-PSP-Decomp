@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b88e30 end=0x08b88ed0 symbol=_ZN12Obj_08b88e30D1Ev lang=c++ cc=gcc404x-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
 extern "C" void *DAT_08bd8b08[];
 extern "C" char DAT_08c11078[];
 extern "C" int FUN_08b8cbbc(int *mem, int val);

@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0891ea80 end=0x0891eb64 symbol=FUN_0891ea80 lang=c++ */
 /* Clone of src/eboot/map_insert_locked_08870308.cpp (lbpclone.py tag c16): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 struct Value { unsigned key; unsigned val; };
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };

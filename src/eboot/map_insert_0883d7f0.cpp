@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0883d7f0 end=0x0883d904 symbol=FUN_0883d7f0 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22sa, Gemini 4 Neon), after src/eboot/map_insert_088b777c.cpp; exact match verified; names and types await human review. MATCH-PENDING matching idiom: the weak heap pointer stands for an inline accessor's local static. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sa, Gemini 4 Neon), after src/eboot/map_insert_088b777c.cpp; exact match verified; names and types await human review. MATCH-PENDING matching idiom: the weak heap pointer stands for an inline accessor's local static. */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 
 struct Heap_0883d7f0 {

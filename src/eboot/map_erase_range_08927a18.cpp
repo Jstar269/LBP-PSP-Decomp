@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08927a18 end=0x08927b48 symbol=FUN_08927a18 lang=c++ */
 /* Clone of src/eboot/map_erase_range_088eb018.cpp (lbpclone.py tag c16): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Shared { void (**vtbl)(Shared *); int count; };
 struct Node : NodeBase { unsigned key; Shared *val; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896c774 end=0x0896c85c symbol=FUN_0896c774 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Stack { unsigned *base; unsigned short idx; short pad; unsigned char flag; };
 struct Out { char pad[76]; struct Stack st; };
 struct Self { char pad[104]; unsigned color; };

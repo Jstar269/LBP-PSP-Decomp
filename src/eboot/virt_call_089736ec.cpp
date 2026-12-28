@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089736ec end=0x08973714 symbol=FUN_089736ec lang=c++ cc=gcc402x-O1 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/near_08849fc8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/near_08849fc8.cpp; exact match verified; names and types await human review. */
 struct Obj_089736ec {
     virtual void d0();
     virtual void d1();

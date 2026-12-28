@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4d098 end=0x08a4d1fc symbol=FUN_08a4d098 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-emitter-settings, Claude Code); exact match verified; names and types await human review. */
 #include "lbp/profile_save_task.h"
 
 extern "C" void FUN_08a4d368();

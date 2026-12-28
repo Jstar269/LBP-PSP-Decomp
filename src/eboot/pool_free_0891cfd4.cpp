@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0891cfd4 end=0x0891d0bc symbol=FUN_0891cfd4 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/pool_free_0894d40c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/pool_free_0894d40c.cpp; exact match verified; names and types await human review. */
 #include "lbp/object_pool.h"
 
 extern PoolMutex DAT_08bef8f4;

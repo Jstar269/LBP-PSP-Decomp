@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089569d4 end=0x089569e8 symbol=_ZThn4_N12Obj_089569e02fnEv lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly: the this-adjusting thunk and inline virtual forwarder of Obj_089569e0; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Antigravity, Gemini 4 Neon): the this-adjusting thunk and inline virtual forwarder of Obj_089569e0; exact match verified; names and types await human review. */
 extern "C" void FUN_0894fca4(void *);
 struct PA_089569d4 {
     virtual void key();

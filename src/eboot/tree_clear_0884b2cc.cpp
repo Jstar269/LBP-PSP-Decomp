@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884b2cc end=0x0884b36c symbol=FUN_0884b2cc lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. Tree clear: inlined erase loop (as tree_erase_0884b0b4), header reset; the four header stores are in the order found by search. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. Tree clear: inlined erase loop (as tree_erase_0884b0b4), header reset; the four header stores are in the order found by search. */
 struct Node { int pad[2]; Node *left; Node *right; int pad2[3]; };
 struct Tree { int pad; int header[1]; Node *root; Node *leftmost; Node *rightmost; unsigned count; };
 struct Heap { char pad[32]; char lock[1]; };

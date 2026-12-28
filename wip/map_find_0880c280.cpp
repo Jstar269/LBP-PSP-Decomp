@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880c280 end=0x0880c2dc symbol=_ZN12Map_0880c2804findERKj lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::find (GCC 4.0) for unsigned keys, written as the member function (the free-function form allocates registers differently): lower-bound walk, then end() unless the key matches (retail if-converts the end test into movz). */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, Opus 5.5); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::find (GCC 4.0) for unsigned keys, written as the member function (the free-function form allocates registers differently): lower-bound walk, then end() unless the key matches (retail if-converts the end test into movz). */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { unsigned key; };
 struct Iter { NodeBase *node; Iter(NodeBase *n) : node(n) {} bool operator==(const Iter &o) const { return node == o.node; } };

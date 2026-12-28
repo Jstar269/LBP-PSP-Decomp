@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a78000 end=0x08a780fc symbol=FUN_08a78000 lang=c99 cc=gcc404xs-O2 rodata=0x08babd20 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-sackboy-jump, Claude Code); exact match verified; names and types await human review. */
 struct Slot {
   unsigned char active;     /* +0x00 */
   char pad_01[0x13];

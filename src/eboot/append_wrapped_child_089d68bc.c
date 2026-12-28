@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d68bc end=0x089d6954 symbol=FUN_089d68bc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane astra1212-c). Exact match verified. Names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-c, Codex). Exact match verified. Names and types await human review. */
 struct Container;
 
 struct Child {

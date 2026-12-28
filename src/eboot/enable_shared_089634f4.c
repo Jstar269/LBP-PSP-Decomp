@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089634f4 end=0x08963644 symbol=FUN_089634f4 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/sp_release_call_08a20ac8.c; redraft by lbp22ta, Codex GPT-6, from supplied diff, unverified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/sp_release_call_08a20ac8.c; redraft by lbp22ta, Codex GPT-6, from supplied diff, unverified; names and types await human review. */
 #include "lbp/sys_heap.h"
 typedef struct Obj_089634f4 { void **vtable; char unk_04[224]; unsigned char enabled; } Obj_089634f4;
 typedef struct Root_089634f4 { char unk_00[156]; Obj_089634f4 sub; } Root_089634f4;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a89c80 end=0x08a89d30 symbol=FUN_08a89c80 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. This unit is gcc404xs-O2 (conditional blocks laid out of line). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. This unit is gcc404xs-O2 (conditional blocks laid out of line). */
 struct Obj {
   void *vt;
   char pad4[0x98];

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089888e8 end=0x08988934 symbol=FUN_089888e8 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Child;
 struct ChildVt { void *slot[58]; void (*destroy)(struct Child *); };
 struct Child { const struct ChildVt *vt; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0899950c end=0x089995c4 symbol=FUN_0899950c lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/list_clear_089eebc8.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/list_clear_089eebc8.c; exact match verified; names and types await human review. */
 struct Input_0899950c {
     int unk_00;
     unsigned int flags;

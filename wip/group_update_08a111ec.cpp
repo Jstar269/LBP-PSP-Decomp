@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a111ec end=0x08a112e8 symbol=FUN_08a111ec lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); NEAR MISS, not exact: see the trailing comments. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); NEAR MISS, not exact: see the trailing comments. */
 struct Obj_08a111ec {
   virtual void vf0();
   virtual void vf1();

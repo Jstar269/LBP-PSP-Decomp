@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089883bc end=0x089884b8 symbol=FUN_089883bc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Pl { char pad[68]; int kind; };
 struct Ev { char pad[6]; short rc; int type; struct Pl *pl; };
 struct Self { char pad[28]; int type; struct Pl *f32; struct Pl *f36; struct Pl *f40; };

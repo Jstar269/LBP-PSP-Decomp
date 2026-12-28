@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089b081c end=0x089b091c symbol=FUN_089b081c lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane cx1202b, Codex GPT-6, from the GPT-6 Sol draft); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane cx1202b, Codex GPT-6, from the GPT-6 Sol draft); exact match verified; names and types await human review. */
 
 struct MenuItem;
 struct MenuGroup;

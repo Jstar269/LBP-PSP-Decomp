@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08993684 end=0x0899370c symbol=FUN_08993684 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp12c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Pair {
   int a;
   int b;

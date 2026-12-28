@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880bf6c end=0x0880c03c symbol=FUN_0880bf6c lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g4) corrected by hand (lane lbp4c, Claude Sonnet 5.5): flag test written !(x & 1) (andi+beqz, not xori), and the address &param_2[0x24] kept in a local declared before the -1 test (puts addiu a1 in the beq delay slot); exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g4) corrected by an AI agent (lane lbp4c, Claude Sonnet 5.5): flag test written !(x & 1) (andi+beqz, not xori), and the address &param_2[0x24] kept in a local declared before the -1 test (puts addiu a1 in the beq delay slot); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a5676c end=0x08a56874 symbol=FUN_08a5676c lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/save_stream_obj_08a398dc.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/save_stream_obj_08a398dc.c; exact match verified; names and types await human review. */
 typedef struct Stream_08a5676c {
     char pad0[4];
     char *cur;

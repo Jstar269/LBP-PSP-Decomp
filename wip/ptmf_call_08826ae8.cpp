@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08826ae8 end=0x08826b24 symbol=FUN_08826ae8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp12c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Target { virtual void f0(); };
 typedef void (Target::*Pmf)();
 struct Holder { int pad; Target *obj; Pmf pmf; };

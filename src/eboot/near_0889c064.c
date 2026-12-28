@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0889c064 end=0x0889c094 symbol=FUN_0889c064 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp3a, Claude Sonnet 5.5): the local buffer is 76 words (first element passed as a 32-bit value: lw, not lhu); exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp3a, Claude Sonnet 5.5): the local buffer is 76 words (first element passed as a 32-bit value: lw, not lhu); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

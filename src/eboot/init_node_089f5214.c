@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089f5214 end=0x089f5264 symbol=FUN_089f5214 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/init_node_08a31dc8.c.; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/init_node_08a31dc8.c.; exact match verified; names and types await human review. */
 struct Node_089f5214 {
     void *vt;
     char unk_04[32];

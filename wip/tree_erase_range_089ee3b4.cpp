@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ee3b4 end=0x089ee4b4 symbol=FUN_089ee3b4 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::erase(first, last) (GCC 4.0) for a set/map with 8-byte values. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::erase(first, last) (GCC 4.0) for a set/map with 8-byte values. */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { unsigned key; unsigned val; };
 extern "C" void FUN_08adbc24(void *heap, void *p, unsigned size);

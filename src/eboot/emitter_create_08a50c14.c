@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a50c14 end=0x08a50c98 symbol=FUN_08a50c14 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-emitter, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-emitter, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct EmitterGadget;
 struct EmitterSource {
   char unk0[0x2f4];

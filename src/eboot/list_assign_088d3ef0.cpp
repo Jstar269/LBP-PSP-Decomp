@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d3ef0 end=0x088d4084 symbol=_ZN16RefList_088d3ef0aSERKS_ lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp21h, Claude Opus 5.5): a std::list<Ref>::operator= instance (libstdc++ 4.0 list.tcc shape, written with plain iterator classes); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21h, Claude Opus 5.5): a std::list<Ref>::operator= instance (libstdc++ 4.0 list.tcc shape, written with plain iterator classes); exact match verified; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 extern "C" void *DAT_08be84a0;
 extern "C" void FUN_08adbc24(void *heap, void *p, unsigned size);

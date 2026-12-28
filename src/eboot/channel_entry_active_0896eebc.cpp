@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896eebc end=0x0896ef04 symbol=FUN_0896eebc lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Channel;
 struct Voice;
 struct Owner {

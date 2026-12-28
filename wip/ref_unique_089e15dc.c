@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e15dc end=0x089e16ac symbol=FUN_089e15dc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Shared { int pad0; int pad4; int rc; int pad12[2]; int lock; };
 struct Ref { struct Shared *p; };
 struct Obj { unsigned x; int pad4[4]; int list; };

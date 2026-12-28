@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886bcc4 end=0x0886bef0 symbol=FUN_0886bcc4 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/read_list_08865994.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/read_list_08865994.cpp; exact match verified; names and types await human review. */
 #include "lbp/request_tree_owners.h"
 struct Reader_0886bcc4 { char data[200]; unsigned request; };
 extern "C" RequestHandle FUN_0885cacc(unsigned *);

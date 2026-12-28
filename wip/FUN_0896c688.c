@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896c688 end=0x0896c774 symbol=FUN_0896c688 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Cnt { int pad; unsigned short n; short pad1; unsigned char flag; char pad2[3]; };
 struct Self {
   int pad0;

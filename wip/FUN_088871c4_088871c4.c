@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088871c4 end=0x088872a4 symbol=FUN_088871c4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); near match; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); near match; names and types await human review. */
 
 extern int DAT_08bef8f4;
 

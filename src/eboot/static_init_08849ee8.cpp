@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08849ee8 end=0x08849fb0 symbol=_Z41__static_initialization_and_destruction_0ii lang=c++ cc=gcc404xs-Os bss=0x08bedba0 rodata=0x08bab598 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. C++ static initialisation: one global set at run time to -FLT_MAX, then one holder of the static-init template (src/eboot/static_init_08804948.cpp). */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. C++ static initialisation: one global set at run time to -FLT_MAX, then one holder of the static-init template (src/eboot/static_init_08804948.cpp). */
 extern "C" void FUN_08adb8a4(void *p);
 struct Block { void *p; int f4; int f8; int fc; int f10; char f14; };
 extern unsigned long long DAT_08be83e8;

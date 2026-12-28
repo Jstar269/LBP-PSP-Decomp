@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e7658 end=0x088e76b4 symbol=FUN_088e7658 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp3a, Claude Sonnet 5.5): the indirect virtual call passes its object (loaded into a0): retail's this argument was dropped; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp3a, Claude Sonnet 5.5): the indirect virtual call passes its object (loaded into a0): retail's this argument was dropped; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

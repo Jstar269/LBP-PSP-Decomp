@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089af4e4 end=0x089af564 symbol=FUN_089af4e4 lang=c99 cc=gcc404xs-Os */
 /* Clone of src/eboot/f0880f9b0.c (lbpclone.py tag d1): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction (external matching lane); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent (external matching lane, Claude Code, Sonnet 5.5); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

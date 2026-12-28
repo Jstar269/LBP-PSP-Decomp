@@ -22,6 +22,21 @@ instruction pasted as text is the thing to find):
   asm-paste         a `##` (or `%:%:`) in a #define whose two sides could join into `asm`, `_asm`, `__asm` or
                     `__asm__`, such as `CAT(as, m)`: the pasted keyword never appears in the text
 
+Unit files (include/lbp/units/*.h): the functions of one original source file that the compiler only reproduces together,
+written once, in address order. The line before each function names it, `/* 0x089336e0 */`, or, while it is not exact,
+`/* 0x08933dfc MATCH-PENDING: what differs */`. Each exact function has a source of its own under src/ that holds only its
+LBPMATCH header, its note and the #include of the unit file, so it keeps its own proof. The last two kinds are looked for in
+the whole tree (`--all`, tools/lbpprcheck.py and tools/lbppublish.py), because no single file shows them; a proof is never
+counted twice meanwhile, as the ledger refuses a range that overlaps another. Refused:
+  unit-order         a unit file whose lines are not in address order, name an address twice, or leave a function
+                     defined as FUN_<address> without its line
+  unit-source        a source that includes a unit file and holds anything else, or two unit files, or one through
+                     another header
+  unit-part          a source of a unit file whose function that file does not name, or (under src/) names as pending
+  unit-missing       a function that a unit file names as exact and that has no source of the unit under src/, or two
+  second-definition  a function of a unit file that another unit file names too, or that a source under src/ or wip/ with
+                     its own text covers or defines
+
 A repository header that a source #includes (in its own directory, the source's or include/) is checked as part of
 the source, transitively, and each refusal inside it is reported on the line of the source's #include.
 
@@ -58,6 +73,10 @@ PRAGMA = re.compile(r"^[ \t]*#[ \t]*pragma[ \t]+([A-Za-z_][\w]*)(.*)$", re.M)
 # #import, with the `%:` digraph or the `??=` trigraph for `#`; a computed include (`#include NAME`) names no file
 INCLUDE = re.compile(r'^[ \t]*(?:#|%:|\?\?=)[ \t]*(?:include_next|include|import)\b[ \t]*(.*)$', re.M)
 INCLUDE_NAME = re.compile(r'"([^"\n]+)"|<([^>\n]+)>')
+UNIT_DIR = "include/lbp/units"
+UNIT_MARK = re.compile(r"^/\* (0x[0-9a-f]{8})( MATCH-PENDING: [^\n]*\S)? \*/$", re.M)
+# a definition of FUN_<address> at file scope or in extern "C": the name, one parameter list, then the body
+FUNCTION_BODY = re.compile(r"\bFUN_([0-9a-fA-F]{8})\s*\([^;{}]*\)\s*(?:const\b\s*)?\{")
 TEXT_SECTION = re.compile(r"""(?:section(?:__)?\s*\(\s*["']\s*\.text|__declspec\s*\(\s*section\s*["']\s*\.text|"""
                           r"""(?:#|%:)\s*pragma\s+\w*(?:section|segment)\w*\b[^\n]*\.text|"""
                           r"""_Pragma\s*\(\s*"[^"\n]*(?:section|segment)[^\n]*\.text)""")
@@ -416,13 +435,111 @@ def included_findings(path: Path, root: Path = ROOT, seen: set | None = None,
     return out
 
 
+def unit_marks(text: str) -> list[tuple[int, bool, int]]:
+    """[(address, pending, line)] of a unit file, in the order of the file."""
+    return [(int(m.group(1), 16), bool(m.group(2)), _line_of(text, m.start())) for m in UNIT_MARK.finditer(text)]
+
+
+def unit_files(root: Path = ROOT) -> dict[str, str]:
+    """{path relative to `root`: text} of every unit file."""
+    return {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8", errors="replace")
+            for p in sorted((root / UNIT_DIR).rglob("*")) if p.is_file()}
+
+
+def unit_file_findings(text: str) -> list[Finding]:
+    """unit-order: what is wrong with a unit file by itself."""
+    out: list[Finding] = []
+    lines, marks = text.split("\n"), unit_marks(text)
+    for (a, _p, _l), (b, _q, ln) in zip(marks, marks[1:]):
+        if b <= a:
+            out.append(Finding("unit-order", REFUSE, ln, f"{lines[ln - 1]} follows 0x{a:08x}"))
+    code = strip_comments(splice_lines(text))
+    for m in FUNCTION_BODY.finditer(code):
+        address, ln = int(m.group(1), 16), _line_of(code, m.start())
+        above = [a for a, _p, at in marks if at < ln]
+        if not above or above[-1] != address:
+            out.append(Finding("unit-order", REFUSE, ln, f"FUN_{address:08x} has no line `/* 0x{address:08x} */` of its own"))
+    return out
+
+
+def span_of(header: dict | None) -> tuple[int, int]:
+    """(start, end) of an LBPMATCH header's text fields; (0, 0) when it has none."""
+    try:
+        return int((header or {})["start"], 16), int((header or {})["end"], 16)
+    except (KeyError, ValueError):
+        return 0, 0
+
+
+def unit_findings(code: str, header: dict | None, used: set[Path], tree: str, root: Path) -> list[Finding]:
+    """The unit-file rules (module docstring) for one source: `code` is its text without comments, `used` every
+    repository file it includes, directly or not."""
+    units = unit_files(root)
+    mine = [name for name in units if (root / name).resolve() in used]
+    if not mine:
+        return []
+    start = span_of(header)[0]
+    out: list[Finding] = []
+    includes = [m.group(1).strip() for m in INCLUDE.finditer(code)]
+    if len(mine) > 1 or includes != [f'"{mine[0].removeprefix("include/")}"'] or INCLUDE.sub("", code).strip():
+        out.append(Finding("unit-source", REFUSE, 1, "it holds more than its header, its note and one #include of a unit file"))
+    out += [Finding(f.kind, REFUSE, 1, f"{mine[0]}:{f.line}: {f.text}") for f in unit_file_findings(units[mine[0]])]
+    state = {a: pending for a, pending, _l in unit_marks(units[mine[0]])}
+    if start not in state:
+        out.append(Finding("unit-part", REFUSE, 1, f"{mine[0]} does not name 0x{start:08x}"))
+    elif state[start] and tree == "src":
+        out.append(Finding("unit-part", REFUSE, 1, f"0x{start:08x} is MATCH-PENDING in {mine[0]}"))
+    return out
+
+
+def unit_tree_findings(root: Path = ROOT) -> list[tuple[str, Finding]]:
+    """[(path, finding)] over the whole tree: every unit file by itself, each function it names as exact against the
+    sources under src/ that include it (exactly one), and every other definition of a function a unit file names."""
+    units = unit_files(root)
+    out = [(name, f) for name, text in units.items() for f in unit_file_findings(text)]
+    named: dict[int, str] = {}
+    for name, text in units.items():
+        for a, _pending, ln in unit_marks(text):
+            if named.setdefault(a, name) != name:
+                out.append((name, Finding("second-definition", REFUSE, ln, f"0x{a:08x} is in {named[a]}")))
+    if not named:
+        return out
+    users: dict[tuple[str, int], int] = {}
+    for p in sorted(p for tree in ("src", "wip") for p in (root / tree).rglob("*") if p.suffix in (".c", ".cpp")):
+        text = p.read_text(encoding="utf-8", errors="replace")
+        start, end = span_of(header_fields(text))
+        includes = [f"include/{m.group(1).strip().strip(chr(34))}" for m in INCLUDE.finditer(strip_comments(splice_lines(text)))] \
+            if "lbp/units/" in text else []
+        unit = next((name for name in includes if name in units), None)
+        if unit:                                # a small source: check_file has seen that it holds nothing else
+            if tree_of(p, root) == "src":
+                users[unit, start] = users.get((unit, start), 0) + 1
+            continue
+        found = {a for a in named if start <= a < end}
+        if any(f"FUN_{a:08x}" in text for a in named):
+            code = strip_comments(splice_lines(text))
+            found |= {int(m.group(1), 16) for m in FUNCTION_BODY.finditer(code)} & set(named)
+        out += [(p.relative_to(root).as_posix(), Finding("second-definition", REFUSE, 1, f"0x{a:08x} is in {named[a]}"))
+                for a in sorted(found)]
+    for name, text in units.items():
+        for a, pending, ln in unit_marks(text):
+            n = users.get((name, a), 0)
+            if not pending and n != 1:
+                out.append((name, Finding("unit-missing", REFUSE, ln, f"0x{a:08x} has {n} sources under src/, not one")))
+    return out
+
+
+def header_fields(text: str) -> dict | None:
+    """The LBPMATCH header's fields as text, or None without a header."""
+    m = re.search(r"/\*\s*LBPMATCH\s+(.*?)\*/", text[:2000], re.S)
+    return {k: v.strip('"') for k, v in re.findall(r'(\w+)=("[^"]*"|\S+)', m.group(1))} if m else None
+
+
 def check_file(path: Path, root: Path = ROOT) -> list[Finding]:
     text = path.read_text(encoding="utf-8", errors="replace")
-    header = None
-    m = re.search(r"/\*\s*LBPMATCH\s+(.*?)\*/", text[:2000], re.S)
-    if m:
-        header = {k: v.strip('"') for k, v in re.findall(r'(\w+)=("[^"]*"|\S+)', m.group(1))}
-    found = check_text(text, header, tree_of(path, root)) + included_findings(path, root)
+    header = header_fields(text)
+    tree, used = tree_of(path, root), set()
+    found = check_text(text, header, tree) + included_findings(path, root, used)
+    found += unit_findings(strip_comments(splice_lines(text)), header, used, tree, root)
     return sorted(found, key=lambda f: (f.line, f.kind))
 
 
@@ -463,6 +580,10 @@ def main() -> int:
             if f.severity in shown:
                 print(f"{p.resolve().relative_to(ROOT).as_posix() if p.resolve().is_relative_to(ROOT) else p}: {f}")
         refused += bool(refusals(findings))
+    for name, f in unit_tree_findings() if args.all else []:
+        counts[f.kind] = counts.get(f.kind, 0) + 1
+        print(f"{name}: {f}")
+        refused += 1
     print(f"checked {len(paths)} files: {refused} refused; findings by kind: {counts or 'none'}")
     return 1 if refused else 0
 

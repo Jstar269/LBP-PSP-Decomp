@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0883aadc end=0x0883ac04 symbol=FUN_0883aadc lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp13c, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp13c, Codex GPT-6); exact match verified; names and types await human review. */
 struct Ref { virtual void f(); virtual void destroy(); int count; char data[20]; int kind; };
 struct Target { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void send(void *, Ref **); };
 struct Owner { char pad[152]; Target *target; char pad2[4]; void *queue; };

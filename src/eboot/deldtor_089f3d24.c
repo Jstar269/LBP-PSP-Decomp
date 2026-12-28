@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089f3d24 end=0x089f3e04 symbol=FUN_089f3d24 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/FUN_08a2daf0.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/FUN_08a2daf0.c; exact match verified; names and types await human review. */
 struct SubA_089f3d24 {
     char pad[32];
     void *ptr;

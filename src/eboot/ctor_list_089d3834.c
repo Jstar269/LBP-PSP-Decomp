@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d3834 end=0x089d38ec symbol=FUN_089d3834 lang=c99 */
 /* Clone of src/eboot/ctor_list_089d377c.c (lbpclone.py tag c18): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern char DAT_08bc16f0[];
 struct Ref { char pad[6]; unsigned short count; };
 struct Pair { int key; struct Ref *ref; };

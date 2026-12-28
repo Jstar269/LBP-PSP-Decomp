@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08860e74 end=0x08860f20 symbol=FUN_08860e74 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, the OpenCode lane agent); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, the OpenCode lane agent); exact match verified; names and types await human review. */
 // wip: 3 words differ. Retail prologue saves: sw s0,48(sp); sw ra,60(sp); sw s2,56(sp); sw s1,52(sp);
 // ours: sw s0,48(sp); sw ra,56(sp); sw s1,52(sp) - ours does not save the register holding the
 // 0x88451b8 result (retail keeps it in s2, ours assigns the result to extraout_v0 which GCC places in s1).

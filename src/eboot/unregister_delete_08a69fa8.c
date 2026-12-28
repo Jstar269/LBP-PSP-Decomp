@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a69fa8 end=0x08a69ff4 symbol=FUN_08a69fa8 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/m2c_08a69f64.c.; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/m2c_08a69f64.c.; exact match verified; names and types await human review. */
 struct Owner_08a69fa8 { void *vt; char unk_04[584]; int key; };
 struct Context_08a69fa8 { char unk_00[2940]; int registry; };
 extern char DAT_08bc75c0[];

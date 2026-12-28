@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a11cc8 end=0x08a11e24 symbol=FUN_08a11cc8 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); exact match verified; names and types await human review. MATCH-PENDING matching idiom: empty base class ItemBase, so that push_back of the derived pointer binds a temporary on the stack as retail does. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); exact match verified; names and types await human review. MATCH-PENDING matching idiom: empty base class ItemBase, so that push_back of the derived pointer binds a temporary on the stack as retail does. */
 struct Vec3_08a11cc8 {
   float v[3];
 };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089046bc end=0x08904704 symbol=FUN_089046bc lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/m2c_0899fc08.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/m2c_0899fc08.c; exact match verified; names and types await human review. */
 struct Obj_089046bc {
     void **vt;
     char unk_04[32];

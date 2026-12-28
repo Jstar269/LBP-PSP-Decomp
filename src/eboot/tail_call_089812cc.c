@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089812cc end=0x08981360 symbol=FUN_089812cc lang=c99 cc=gcc404xs-Os */
-/* Ghidra pseudocode (lbpgen.py tag g10) corrected by hand (lane lbp2c, DeepSeek through Freebuff): the candidate carried cc=gcc171-Os (the lane primary gcc404xs-Os reproduces the whole prologue and the tail jump) and the translation dropped the call's sixth argument (retail li t1,2); exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g10) corrected by an AI agent (lane lbp2c, DeepSeek through Freebuff): the candidate carried cc=gcc171-Os (the lane primary gcc404xs-Os reproduces the whole prologue and the tail jump) and the translation dropped the call's sixth argument (retail li t1,2); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

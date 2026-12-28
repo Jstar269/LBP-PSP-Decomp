@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08865c54 end=0x08865d64 symbol=_ZThn12_N12Obj_08865c60D1Ev lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the complete-object destructor (D1) of Obj_08865c60; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the complete-object destructor (D1) of Obj_08865c60; exact match verified; names and types await human review. */
 /* Obj_08865c60 derives from Base_088794c4 (base-object destructor 0x088794c4, 200 bytes, vptrs at +0 and +12) and holds a member at +200 (vptr 0x08bafdc0, over the root class 0x0885c9f8) with a ref-counted pointer at +208; vtable 0x08bafde8 with 11 primary slots. */
 struct Lock { int x; };
 extern "C" Lock DAT_08bef8f4;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a5fcb4 end=0x08a5fcdc symbol=_ZThn588_N12Obj_08a5fce8D1Ev lang=c++ cc=gcc404xsg-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pd, Gemini 4 Neon), after src/eboot/obj_dtor_thunk_08a5747c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pd, Gemini 4 Neon), after src/eboot/obj_dtor_thunk_08a5747c.cpp; exact match verified; names and types await human review. */
 struct Primary_08a364b0 {
     virtual ~Primary_08a364b0();
     virtual void v2();

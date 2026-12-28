@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e7840 end=0x088e787c symbol=FUN_088e7840 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g8) corrected by hand (lane lbp4c, Claude Sonnet 5.5): rewritten as a flag-test-or, with comparisons written param_2[i] > param_3[i] (operand order sets the sltu registers); exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g8) corrected by an AI agent (lane lbp4c, Claude Sonnet 5.5): rewritten as a flag-test-or, with comparisons written param_2[i] > param_3[i] (operand order sets the sltu registers); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

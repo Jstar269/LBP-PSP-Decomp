@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d75a0 end=0x089d7658 symbol=FUN_089d75a0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/FUN_0898117c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/FUN_0898117c.c; exact match verified; names and types await human review. */
 #include "lbp/grid_range.h"
 struct Owner_089d75a0 { char pad[144]; struct ListLink ranges; };
 extern void FUN_089d71ac(void *, struct GridRange *, struct GridEntry *);

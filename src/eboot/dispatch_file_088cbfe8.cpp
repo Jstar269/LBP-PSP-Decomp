@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cbfe8 end=0x088cc0f4 symbol=FUN_088cbfe8 lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/obj_dtor_thunk_08944de8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/obj_dtor_thunk_08944de8.cpp; exact match verified; names and types await human review. */
 #include "lbp/profile_save_task.h"
 struct Owner_088cbfe8 { char data[20]; int state; char gap[8]; unsigned index; };
 extern void *DAT_08bdb2cc[];

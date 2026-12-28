@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08910574 end=0x08910604 symbol=FUN_08910574 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp18b, GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp18b, GPT-6); exact match verified; names and types await human review. */
 typedef unsigned int uint;
 struct Item { void **vtable; int mode; };
 struct Owner { uint pad0; struct Item *current; uint pad1; struct Item *items[6]; char pad2[76]; int previous; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d5374 end=0x089d54a8 symbol=FUN_089d5374 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp21d, Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21d, Opus 5.5); exact match verified; names and types await human review. */
 
 typedef struct Page {
     char pad0[12];

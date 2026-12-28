@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08805014 end=0x0880504c symbol=FUN_08805014 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::lower_bound (GCC 4.0) for unsigned keys. */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::lower_bound (GCC 4.0) for unsigned keys. */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { unsigned key; };
 struct Tree { int compare; NodeBase header; unsigned count; };

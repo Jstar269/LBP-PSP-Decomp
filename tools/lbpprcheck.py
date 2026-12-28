@@ -29,7 +29,8 @@ adds or changes:
                   instruction word, a mnemonic): disassembly of the game is never published
   symbols         a deleted or changed line in symbols/ (the symbol maps are append-only), or a map that no longer
                   loads: a line that is not `NAME = 0xADDRESS;` or a name bound to two addresses (tools/lbpmatch.py
-                  load_symbols), or an address name (FUN_/DAT_/LAB_/PTR_/jtbl_xxxxxxxx) bound to another address
+                  load_symbols), or an address name (FUN_/DAT_/LAB_/PTR_/LIT_/jtbl_xxxxxxxx) bound to another
+                  address
   header          a source in src/ or wip/ whose first line is not an LBPMATCH header with module, start, end and
                   symbol, or that repeats the header further down, or whose header tools/lbpmatch.py parse_header
                   refuses (a `lang=`, `extra=` or `module=` value that is not plain, which could otherwise reach the
@@ -37,7 +38,13 @@ adds or changes:
                   notes CONTRIBUTING.md lists right after the header (tools/lbplint.py provenance_note: one-line
                   annotations may come first). A near miss in wip/ needs the header only (CONTRIBUTING.md, "Near
                   misses"), as hst-decomp's tools/hstprcheck.py
-  gate            a source the fake-match gate refuses (tools/lbpgate.py: asm that emits instructions, data
+  note            a source the branch adds, or whose note it changes, that says "Hand-written" or "corrected by hand"
+                  although the note itself names a lane or an AI tool, or the commit that wrote those words has an
+                  Assisted-by line (CONTRIBUTING.md: the words mean a person did it). A Contributed-by line in that
+                  commit names the contributor whose own source an agent applied
+  gate            a unit file (include/lbp/units/) that is not in order, or a function of one that has a second
+                  definition anywhere in the tree (tools/lbpgate.py unit_tree_findings);
+                  a source the fake-match gate refuses (tools/lbpgate.py: asm that emits instructions, data
                   directives, code-emitting pragmas, extra= under src/)
 
 It needs no game, compiler or configuration, so it runs in CI on every pull request and before you open one. It is a
@@ -88,8 +95,8 @@ HEADER = re.compile(rf"^/\* {MATCH} (?=.*\bmodule=\S)(?=.*\bstart=0x[0-9a-fA-F]+
                     r"(?=.*\bsymbol=\S).*\*/\s*$")
 
 
-SYMBOL_LINE = re.compile(r"(\S+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;?")
-ADDRESS_NAME = re.compile(r"(?:FUN|DAT|LAB|PTR|jtbl)_([0-9a-fA-F]{8})")
+SYMBOL_LINE = re.compile(r"([^\s=;]+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;?")
+ADDRESS_NAME = re.compile(r"(?:FUN|DAT|LAB|PTR|LIT|jtbl)_([0-9a-fA-F]{8})")
 
 
 def symbol_problems(text: str) -> list[str]:
@@ -244,6 +251,24 @@ def header_problem(file: Path) -> str | None:
     return None
 
 
+def note_problem(repo: Path, base: str, text: str, path: str, added: list[str]) -> str | None:
+    """Why the note of a source must not say that a person wrote or corrected it, or None (module docstring)."""
+    note = lbplint.provenance_note(text)[1]
+    if not lbplint.says_a_person(note) or not any(lbplint.says_a_person(line) for line in added):
+        return None
+    if lbplint.names_an_agent(note):
+        return 'the note says a person wrote it and names an agent; write "by an AI agent" (CONTRIBUTING.md, "Line 2: the note")'
+    for words, _ in lbplint.PERSON_WORDS:
+        if words not in note:
+            continue
+        for commit in git(repo, "log", "--no-renames", "--format=%H", "-S", words, f"{base}..HEAD", "--", path).split():
+            trailers = lambda key: git(repo, "show", "-s", f"--format=%(trailers:key={key},valueonly)", commit).strip()
+            if trailers("Assisted-by") and not trailers("Contributed-by"):
+                return (f'"{words}" means a person did it, but the commit has an Assisted-by line; write "by an AI agent", or '
+                        "name the contributor who wrote it in a Contributed-by line")
+    return None
+
+
 def check(repo: Path, base: str) -> list[str]:
     refusals: list[str] = []
     binaries = binary_paths(repo, base)
@@ -332,9 +357,13 @@ def check(repo: Path, base: str) -> list[str]:
                 refusals.append(f"header   {path}: {problem}")
             elif path.startswith("src/") and lbplint.provenance_note(text)[0] is None:
                 refusals.append(f"header   {path}: no provenance note CONTRIBUTING.md lists right after the header")
+            elif (problem := note_problem(repo, base, text, path, added)) is not None:
+                refusals.append(f"note     {path}: {problem}")
             found = lbpgate.refusals(lbpgate.check_file(file, repo))
             if found:
                 refusals.append(f"gate     {path}: " + "; ".join(str(f) for f in found)[:200])
+    # the unit files against the whole tree: a source the pull request leaves alone may define the same function
+    refusals += [f"gate     {name}: {f}" for name, f in lbpgate.unit_tree_findings(repo)]
     return refusals
 
 

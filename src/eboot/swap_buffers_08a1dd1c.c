@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a1dd1c end=0x08a1dd70 symbol=FUN_08a1dd1c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp6b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Vec { int *b; int *e; int *c; } Vec;
 typedef struct O { char pad[6]; unsigned char cur; char pad2; Vec v[2]; } O;
 extern int *FUN_08a1dbf0(Vec *v, int *b, int *e);

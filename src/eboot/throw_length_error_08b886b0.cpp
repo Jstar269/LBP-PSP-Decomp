@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b886b0 end=0x08b887b0 symbol=FUN_08b886b0 lang=c++ cc=gcc404x-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22gb, GPT-6.3 Astra), after src/eboot/throw_logic_error_08b883b0.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22gb, GPT-6.3 Astra), after src/eboot/throw_logic_error_08b883b0.cpp; exact match verified; names and types await human review. */
 #include "lbp/rd4d_cowstr.h"
 
 namespace std {

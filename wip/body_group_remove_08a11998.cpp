@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a11998 end=0x08a119f0 symbol=FUN_08a11998 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); NEAR MISS, not exact: see the trailing comments. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); NEAR MISS, not exact: see the trailing comments. */
 struct Body_08a11998 {
   char unk_00[0x5c];
   int group;

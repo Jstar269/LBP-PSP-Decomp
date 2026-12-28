@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a7e774 end=0x08a7e82c symbol=FUN_08a7e774 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-sackboy-jump, Claude Code); exact match verified; names and types await human review. */
 struct Tracker {
   char pad_000[0x6c4];
   int clear_6c4;            /* +0x6c4 */

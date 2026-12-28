@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0892145c end=0x08921564 symbol=FUN_0892145c lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_088c2444_088c2444.cpp; redraft by lbp22ta, Codex GPT-6, from supplied diff, unverified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_088c2444_088c2444.cpp; redraft by lbp22ta, Codex GPT-6, from supplied diff, unverified; names and types await human review. */
 #include "lbp/task_types.h"
 extern "C" void FUN_089f1a64(int);
 extern "C" void FUN_089f19c0(int);

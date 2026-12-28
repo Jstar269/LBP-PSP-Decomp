@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894c8cc end=0x0894c940 symbol=FUN_0894c8cc lang=c99 */
 /* Clone of src/eboot/fam_0894c42c.c (lbpclone.py tag c15): addresses substituted; exact match verified; names and types await human review. */
-/* Ghidra pseudocode (lbpgen.py tag g10) corrected by hand (lane lbp1a, Codex GPT-6): reverse conditional source order; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g10) corrected by an AI agent (lane lbp1a, Codex GPT-6): reverse conditional source order; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08850e38 end=0x08850eec symbol=FUN_08850e38 lang=c99 */
 /* Clone of src/eboot/tree_copy_08811b8c.c (lbpclone.py tag c18): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Node { int color; struct Node *parent; struct Node *left; struct Node *right; };
 struct Tree { int pad; struct Node header; int count; };
 extern void *FUN_08b9eb88(void *, int, int);

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088bcc10 end=0x088bcce4 symbol=FUN_088bcc10 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp18a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp18a, Codex GPT-6); exact match verified; names and types await human review. */
 #include "lbp/rd2a_list.h"
 #include "lbp/rd2a_object.h"
 struct ListHeader { struct ListNode *next; void *prev; int count; };

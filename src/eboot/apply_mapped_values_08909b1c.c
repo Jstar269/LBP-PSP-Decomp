@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08909b1c end=0x08909bc4 symbol=FUN_08909b1c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane astra1212-oc, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-oc, Codex GPT-6); exact match verified; names and types await human review. */
 
 struct RowSet_08909b1c {
     char unk_00[0x10];

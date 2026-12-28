@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089dfdd4 end=0x089dfec0 symbol=FUN_089dfdd4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Link { int a, b, c; };
 struct S {
   int pad0[6];

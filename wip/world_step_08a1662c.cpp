@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a1662c end=0x08a16730 symbol=FUN_08a1662c lang=c++ cc=gcc404xs-O2 rodata=0x08bc3650 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-app-frame, Claude Code); exact match verified; names and types await human review. */
 #include "lbp/phys_world.h"
 
 struct PhysSystem {

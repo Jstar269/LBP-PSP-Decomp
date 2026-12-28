@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a015d0 end=0x08a01660 symbol=FUN_08a015d0 lang=c99 cc=gcc404xs-O2 asm=vfpu */
-/* Hand-written reconstruction from the disassembly (lane lbp15c, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp15c, Codex GPT-6); names and types await human review. */
 /* Original inline VFPU asm: vector load/store blocks copy temporary vectors around ordinary scalar code. */
 typedef struct { float v[4]; } Vec;
 extern float FUN_089fed84(void *,void *,Vec *,Vec *,Vec *,int *);

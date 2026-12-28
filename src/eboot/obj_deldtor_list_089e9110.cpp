@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e9110 end=0x089e91b0 symbol=FUN_089e9110 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Item { virtual void v0(); virtual void v1(); };
 struct Node { Node *next; Node *prev; Item *item; };
 void operator delete(void *) throw();

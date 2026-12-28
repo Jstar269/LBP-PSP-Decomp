@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08919500 end=0x0891953c symbol=FUN_08919500 lang=c99 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-timers-misc, Claude Code); exact match verified; names and types await human review. */
 #include "lbp/rd2a_list.h"
 
 struct Entry {

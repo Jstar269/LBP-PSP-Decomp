@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b6ca8 end=0x088b6dac symbol=FUN_088b6ca8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
 struct Lock { int x; };
 struct Job;
 struct JobVt { int pad[2]; void (*del)(struct Job *); };

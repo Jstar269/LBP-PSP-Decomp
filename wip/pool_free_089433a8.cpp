@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089433a8 end=0x08943488 symbol=FUN_089433a8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Obj { virtual void destroy(); char body[108]; };
 struct Pool { Obj *base; Obj **freelist; int cap; int nfree; int live; };
 extern "C" Pool DAT_08bedec0;

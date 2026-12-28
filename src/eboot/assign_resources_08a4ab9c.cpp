@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4ab9c end=0x08a4ad7c symbol=FUN_08a4ab9c lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22gb, GPT-6.3 Astra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22gb, GPT-6.3 Astra); exact match verified; names and types await human review. */
 #include "lbp/resource_slot.h"
 
 /* Model the manager like the heap singletons. Its load is conditional across releases. */

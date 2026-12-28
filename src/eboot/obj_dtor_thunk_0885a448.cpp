@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0885a448 end=0x0885a4ac symbol=_ZThn12_N12Obj_0885a454D1Ev lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the complete-object destructor (D1) of Obj_0885a454; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the complete-object destructor (D1) of Obj_0885a454; exact match verified; names and types await human review. */
 /* Obj_0885a454 derives from Base_088794c4 (base-object destructor 0x088794c4, two vptrs at +0 and +12, 200 bytes) and holds a pointer to a polymorphic object deleted by its destructor; vtable 0x08baf488 with 11 primary slots. */
 struct PA_088794c4 {
     virtual ~PA_088794c4();

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b9b4b8 end=0x08b9b544 symbol=FUN_08b9b4b8 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/lane13a_08b8d018.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/lane13a_08b8d018.c; exact match verified; names and types await human review. */
 struct Bases_08b9b4b8 { unsigned unk_00, text, data; };
 extern void FUN_08b9ca68(void) __attribute__((noreturn));
 

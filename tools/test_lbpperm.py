@@ -211,6 +211,54 @@ class RangeTests(unittest.TestCase):
         self.assertEqual(text.split("\n")[lo:hi], ["    return a;"])
 
 
+class UnitTests(unittest.TestCase):
+    """A near miss whose function stands in a unit file (include/lbp/units/)."""
+    UNIT = ("struct A { int x, y; };\n/* 0x08800010 */\nint FUN_08800010(A *a)\n{\n    a->x = 1;\n    a->y = 2;\n    return 0;\n}\n\n"
+            "/* 0x08800020 MATCH-PENDING: order */\nint FUN_08800020(A *a)\n{\n    a->x = 3;\n    a->y = 4;\n    return 0;\n}\n\n"
+            "/* 0x08800030 */\ntemplate void Tree<A>::erase(Node *);\n")
+    NEAR = ("/* LBPMATCH module=EBOOT.BIN start=0x{0:08x} end=0x{1:08x} symbol=FUN_{0:08x} lang=c++ */\n/* Hand-written reconstruction. */\n"
+            '#include "lbp/units/a.h"\n')
+
+    def opened(self, start: int) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "include/lbp/units").mkdir(parents=True)
+            (root / "include/lbp/units/a.h").write_text(self.UNIT, encoding="utf-8", newline="\n")
+            return P.open_unit(self.NEAR.format(start, start + 16), root)
+
+    def test_only_the_function_of_the_near_miss_changes(self) -> None:
+        text = self.opened(0x08800020)
+        self.assertEqual(text.count("FUN_08800010(A *a)"), 1)
+        lo, hi = P.body_range(text, "FUN_08800020")
+        self.assertEqual(text.split("\n")[lo:hi], ["    a->x = 3;", "    a->y = 4;", "    return 0;"])
+        rng, seen = random.Random(1), set()
+        for _ in range(200):
+            new = P.mutate(text, rng, "FUN_08800020")
+            if new is not None:
+                head, tail = text.split("    a->x = 3;")[0], text.split("/* 0x08800030 */")[1]
+                self.assertTrue(new.startswith(head) and new.endswith("/* 0x08800030 */" + tail), new)
+                seen.add(new)
+        self.assertTrue(any("    a->y = 4;\n    a->x = 3;\n" in t for t in seen))
+
+    def test_a_template_instantiation_or_an_unnamed_function_is_not_searched(self) -> None:
+        for start in (0x08800030, 0x08800040):
+            self.assertIsNone(P.mutate(self.opened(start), random.Random(1), "_ZN4TreeI1AE5eraseEP4Node"))
+
+    def test_an_exact_variant_is_proposed_as_the_whole_unit_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "v.cpp"
+            path.write_text(self.opened(0x08800020).replace("a->x = 3;\n    a->y = 4;", "a->y = 4;\n    a->x = 3;"), encoding="utf-8")
+            out = P.write_proposal("t", Path(tmp) / "exact", path, "wip/near_08800020.cpp")
+            self.assertEqual(out.name, "near_08800020.a.h")
+            text = out.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("struct A {") and "LBPMATCH" not in text)
+        self.assertIn("a->y = 4;\n    a->x = 3;", text)
+
+    def test_a_source_without_a_unit_file_stays_as_it_is(self) -> None:
+        text = '/* LBPMATCH x */\n#include "lbp/a.h"\nint f;\n'
+        self.assertEqual(P.open_unit(text), text)
+
+
 class ProfileTests(unittest.TestCase):
     LOCKED = ["gcc171-O2", "gcc404xs-O2", "gcc404xs-Os", "snc127-O2"]
 

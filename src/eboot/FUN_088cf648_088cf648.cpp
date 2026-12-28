@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cf648 end=0x088cf6e4 symbol=FUN_088cf648 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
 struct Slot {
     int pad[10];

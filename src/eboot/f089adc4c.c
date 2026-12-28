@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089adc4c end=0x089adcb8 symbol=FUN_089adc4c lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction (external matching lane); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent (external matching lane lbp2b, DeepSeek through Freebuff, finished in lane fb-near1, Claude); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08aa74bc end=0x08aa7520 symbol=_ZThn12_N12Obj_08aa74c8D0Ev lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the deleting destructor (D0) of Obj_08aa74c8; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the deleting destructor (D0) of Obj_08aa74c8; exact match verified; names and types await human review. */
 /* Obj_08aa74c8 derives from Base_08aa74a0 (base-object destructor 0x08aa74a0, two vptrs at +0 and +12) and frees an array at +32 with delete[] in its inline destructor; vtable 0x08bcb258 with 17 primary slots. */
 struct PA_08aa74a0 {
     virtual ~PA_08aa74a0();

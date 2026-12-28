@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088974d8 end=0x08897588 symbol=FUN_088974d8 lang=c99 */
 /* Clone of src/eboot/lane13a_0887ac18.c (lbpclone.py tag c20): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp13a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp13a, Codex GPT-6); exact match verified; names and types await human review. */
 typedef struct Ring { unsigned first, last, size; char active; char pad[3]; } Ring;
 typedef struct Obj { int unused; void (*callback)(void *, void *); void *arg; Ring *ring; char list[16]; } Obj;
 extern void *FUN_08b898a0(void *);

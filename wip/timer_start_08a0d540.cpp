@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a0d540 end=0x08a0d5a4 symbol=FUN_08a0d540 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); NEAR MISS, not exact: see the trailing comments. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); NEAR MISS, not exact: see the trailing comments. */
 struct World_08a0d540 {
   char unk_0000[0x206c];
   float clock;

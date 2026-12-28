@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a2427c end=0x08a24370 symbol=FUN_08a2427c lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-flip-ge, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-flip-ge, Claude Sonnet); exact match verified; names and types await human review. */
 typedef unsigned int uint;
 struct Obj {
   char unk_00[8];

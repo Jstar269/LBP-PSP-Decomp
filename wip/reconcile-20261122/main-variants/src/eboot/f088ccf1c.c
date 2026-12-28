@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ccf1c end=0x088ccfb0 symbol=FUN_088ccf1c lang=c99 */
-/* Hand-written reconstruction from disassembly (lane lbp17d, Codex GPT-6.1): clears the context flag and releases the context when the dispatch state permits; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from disassembly (lane lbp17d, Codex GPT-6.1): clears the context flag and releases the context when the dispatch state permits; exact match verified; names and types await human review. */
 extern void FUN_089ecaa8(void);
 extern int *FUN_089ea97c(void);
 extern void FUN_0883bd5c(int *, int);

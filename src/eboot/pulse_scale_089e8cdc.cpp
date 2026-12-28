@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e8cdc end=0x089e8e04 symbol=FUN_089e8cdc lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/update_scale_089af394_run.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/update_scale_089af394_run.cpp; exact match verified; names and types await human review. */
 struct Transform_089e8cdc;
 struct Bounds_089e8cdc {
     short x;

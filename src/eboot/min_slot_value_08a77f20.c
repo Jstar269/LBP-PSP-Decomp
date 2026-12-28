@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a77f20 end=0x08a77f7c symbol=FUN_08a77f20 lang=c99 cc=gcc404xs-O2 rodata=0x08babcbc */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-sackboy-jump, Claude Code); exact match verified; names and types await human review. */
 struct Slot {
   int in_use;               /* +0: nonzero when the slot is occupied */
   float value;              /* +4 */

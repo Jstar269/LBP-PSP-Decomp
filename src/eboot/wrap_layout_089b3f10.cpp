@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089b3f10 end=0x089b4034 symbol=FUN_089b3f10 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/init_stream_08aba7b8.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/init_stream_08aba7b8.c; exact match verified; names and types await human review. */
 #include "lbp/screen_layout.h"
 #include "lbp/rd2a_list.h"
 

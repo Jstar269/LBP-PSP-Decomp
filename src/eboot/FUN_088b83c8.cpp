@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b83c8 end=0x088b849c symbol=FUN_088b83c8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp9a, Claude Sonnet 5.5); exact match verified (the lock is declared as an object, not an array, and the reset stores follow the scheduler order); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9a, Claude Sonnet 5.5); exact match verified (the lock is declared as an object, not an array, and the reset stores follow the scheduler order); names and types await human review. */
 struct Obj {
   virtual void v0();
   virtual void v1();

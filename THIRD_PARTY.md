@@ -23,6 +23,24 @@ zlib 1.2.3's own code (<https://zlib.net/>, `zlib-1.2.3.tar.gz`, MD5 `debc627587
 the changes Sony's build shows reconstructed and marked in each file's note. They keep zlib's notice:
 Copyright (C) 1995-2005 Jean-loup Gailly and Mark Adler, under the zlib licence (`LICENSES/Zlib.txt`).
 
+### TinyXML
+
+The game links TinyXML (<https://sourceforge.net/projects/tinyxml/>), a small XML parser. What shows it: its error
+texts are in the executable, and the functions from 0x08842ef4 on fit its classes (method tables, order of the
+functions, fields). The exact release is not known. The class `TiXmlPrinter` is there, which 2.4.3 does not have, and
+it escapes text, which 2.5.3 and 2.6.0 do and 2.5.1 and 2.5.2 do not.
+
+The TinyXML block in `REUSE.toml` lists 78 sources in `src/` whose notes record work from the game's disassembly or
+pseudocode, or a clone of another source here; two near misses in `wip/`, marked as unreviewed lane results; and the
+header `include/lbp/xml_printer.h`. None of them is an original file of TinyXML, and most names and types in them are
+the project's. They are under the zlib licence. 22 more files (14 sources, seven near misses and
+`include/lbp/request_tree_owners.h`) hold the game's own code with TinyXML's document destructor compiled into it; they
+keep their licence and are under the zlib licence as well. `LICENSES/Zlib.txt` holds TinyXML's notice: "Original code
+(2.0 and earlier )copyright (c) 2000-2006 Lee Thomason (www.grinninglizard.com)", and for its string class "Original
+file by Yves Berquin." Its readme names Lee Thomason, Yves Berquin and Andrew Ellerton as authors. Four of the sources
+are clones of two of the project's own destructors and are under CC0-1.0 and the zlib licence. The files published
+before 2026-12-27 were given as CC0-1.0, without the notice.
+
 ### GNU libstdc++ / libsupc++ (GCC 4.0)
 
 The game links GCC 4.0's C++ runtime library. The sources classified `libstdc++` in `ORIGINS.json` reconstruct

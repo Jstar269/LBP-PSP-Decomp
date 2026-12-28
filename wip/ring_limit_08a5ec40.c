@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a5ec40 end=0x08a5ec8c symbol=FUN_08a5ec40 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Ring08a5ec40 { int begin; int end; int limit; };
 struct Owner08a5ec40 { char unk_000[0x188]; char sub_188[0x48]; void *f1d0; void *f1d4; };
 extern struct Ring08a5ec40 *DAT_08bdc188;

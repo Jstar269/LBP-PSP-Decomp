@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894b27c end=0x0894b31c symbol=FUN_0894b27c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 struct Ev { void *vt; int kind; int arg; };
 struct Vec {

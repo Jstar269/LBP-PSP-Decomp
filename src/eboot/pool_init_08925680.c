@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08925680 end=0x0892573c symbol=FUN_08925680 lang=c99 */
 /* Clone of src/eboot/pool_init_0892556c.c (lbpclone.py tag c18): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the size n * 36 is written as (n << 7) + (n << 2); the count is re-read after the allocation call. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the size n * 36 is written as (n << 7) + (n << 2); the count is re-read after the allocation call. */
 struct Slot { char pad[128]; };
 struct Pool { struct Slot *slots; struct Slot **freelist; int count; int used; int pad; unsigned char flag; };
 extern void *FUN_08adb810(int, int, int, int);

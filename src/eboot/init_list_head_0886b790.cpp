@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886b790 end=0x0886b7ac symbol=FUN_0886b790 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): stores 7, links the list head at +8 to itself and clears a word; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): stores 7, links the list head at +8 to itself and clears a word; exact match verified; names and types await human review. */
 struct Node_0886b790 {
     Node_0886b790 *prev;
     Node_0886b790 *next;

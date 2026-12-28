@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b8160 end=0x088b83c8 symbol=_ZN6RbTreeI14Value_088b8160E5eraseEP6RbNode lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22fa, GPT-6.3 Astra, and Claude Opus 5.6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fa, GPT-6.3 Astra, and Claude Opus 5.6); exact match verified; names and types await human review. */
 #include "lbp/rbnode.h"
 #include "lbp/locked_message_ref.h"
 

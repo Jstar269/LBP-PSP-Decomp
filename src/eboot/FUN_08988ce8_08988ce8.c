@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08988ce8 end=0x08988e00 symbol=FUN_08988ce8 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly and Ghidra pseudocode (lane lbp2b, DeepSeek); declaration order found by lbpnearperm.py tag np85c; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly and Ghidra pseudocode (lane lbp2b, DeepSeek); declaration order found by lbpnearperm.py tag np85c; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

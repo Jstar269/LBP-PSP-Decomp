@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a5fcc0 end=0x08a5fcdc symbol=FUN_08a5fcc0 lang=c99 cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, claude-sonnet-5-5); exact match verified; names and types await human review. */
 extern char PTR_FUN_08bc6bfc[];
 extern char PTR_FUN_08bc6aa8[];
 extern void FUN_08a364b0(void **);

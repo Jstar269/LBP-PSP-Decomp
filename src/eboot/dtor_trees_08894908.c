@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08894908 end=0x088949dc symbol=FUN_08894908 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp11c, Claude Sonnet 5.5); matching idiom: the tree address is kept in a local pointer; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11c, Claude Sonnet 5.5); matching idiom: the tree address is kept in a local pointer; exact match verified; names and types await human review. */
 struct Node {
   char pad[8];
   struct Node *next;

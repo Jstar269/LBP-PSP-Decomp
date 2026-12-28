@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894b790 end=0x0894b888 symbol=FUN_0894b790 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Stream {
     int pad0;
     unsigned char *buf;

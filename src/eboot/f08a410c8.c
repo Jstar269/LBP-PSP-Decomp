@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a410c8 end=0x08a41164 symbol=FUN_08a410c8 lang=c99  cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp13a, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp13a, Codex GPT-6); names and types await human review. */
 extern char DAT_08bc4e08; extern void FUN_088050b8(void *), FUN_08a35074(void *);
 typedef struct X { void (**vt)(void *); char pad[76]; int field; } X;
 void FUN_08a410c8(void **p) {

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cfd90 end=0x088cfe1c symbol=FUN_088cfd90 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_088cff04_088cff04.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_088cff04_088cff04.cpp; exact match verified; names and types await human review. */
 #include "lbp/rd4b_ptrlist.h"
 struct Slot_088cfd90 { unsigned unk_00[2]; void *item; unsigned unk_0c[7]; };
 struct Manager_088cfd90 {

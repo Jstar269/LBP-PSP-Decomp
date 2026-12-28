@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08843e64 end=0x08843f04 symbol=FUN_08843e64 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp16b, GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp16b, GPT-6); exact match verified; names and types await human review. */
 struct Buf { unsigned int len; unsigned int cap; char data[1]; };
 struct Str { struct Buf *buf; };
 typedef void (*Callback)(void *, int, int, struct Str *);

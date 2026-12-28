@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08891f8c end=0x0889207c symbol=FUN_08891f8c lang=c99 */
 /* Clone of src/eboot/queue_pop_0884a9cc.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Ref { void **vtable; int count; } Ref;
 typedef struct Queue {
   int pad0;

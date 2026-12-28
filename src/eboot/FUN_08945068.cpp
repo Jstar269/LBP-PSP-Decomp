@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08945068 end=0x089450cc symbol=FUN_08945068 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern "C" void FUN_08944bf0(void *self);
 extern "C" void FUN_0894a258(void *p);
 extern void *DAT_08bb73c8[], *DAT_08bb73dc[];

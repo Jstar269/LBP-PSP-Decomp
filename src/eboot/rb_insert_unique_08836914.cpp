@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08836914 end=0x088369fc symbol=_Z12FUN_08836914P4TreeRKs lang=c++ */
 /* Clone of src/eboot/rb_insert_unique_0880d314.cpp (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Node { int color; Node *parent; Node *left; Node *right; short key; };
 struct Tree { int compare; Node header; unsigned count; };
 struct Pair { Node *first; bool second; Pair(Node *a, bool b) : first(a), second(b) {} };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088a29a4 end=0x088a2b34 symbol=FUN_088a29a4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp21o, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21o, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Prop;
 struct PropVtbl { void (*slot[4])(struct Prop *); void (*changed)(struct Prop *); };
 struct Prop { struct PropVtbl *vtbl; int pad04[4]; int *values; };

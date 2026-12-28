@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887da9c end=0x0887dacc symbol=FUN_0887da9c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp4b, Claude Sonnet 5.5): struct field stores, store order chosen to match scheduling; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4b, Claude Sonnet 5.5): struct field stores, store order chosen to match scheduling; exact match verified; names and types await human review. */
 struct T { int w[0x51]; int a; int b; unsigned char c; };
 void FUN_0887da9c(struct T *p, int b, int c, int d, int e)
 {

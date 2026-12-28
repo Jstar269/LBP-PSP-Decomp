@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cfc38 end=0x088cfcec symbol=FUN_088cfc38 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/FUN_088cfb84_088cfb84.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/FUN_088cfb84_088cfb84.cpp; exact match verified; names and types await human review. */
 struct Slot_088cfc38 {
     int unk_00;
     int unk_04;

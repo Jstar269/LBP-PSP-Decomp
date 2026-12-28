@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cc368 end=0x088cc464 symbol=FUN_088cc368 lang=c99 rodata=0x08bb42a0 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
 struct Obj {
     int pad[5];

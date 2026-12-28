@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088a09c8 end=0x088a0ac4 symbol=FUN_088a09c8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
 struct Vec {
     void *begin;

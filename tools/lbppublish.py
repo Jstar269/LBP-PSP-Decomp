@@ -9,6 +9,9 @@ Copies every file git tracks (`git ls-files`) into --out, byte for byte, except 
   * sources (src/, wip/) whose origin class is in EXCLUDED_CLASSES (tools/lbporigin.py, computed fresh: Sony SDK
     libraries, Sony crt0, Sony system modules, cross-project copies of hst-decomp Sony SDK functions, code not
     attributed yet). Matched newlib, zlib, libgcc and GNU libstdc++ sources are open-source and stay;
+  * unit files (include/lbp/units/, tools/lbpgate.py) with one part that may not be published, together with all their
+    sources: a source of the unit that is left out for one of these reasons, or a function the file names (one that is
+    not exact yet too) whose address region has an excluded class. A unit file no source includes is left out as well;
   * headers (include/) that only sources left out for one of these reasons include, directly or through other
     headers: they describe that code only. A header with one published user stays, and so does an unused one;
   * DISC_DERIVED files: tables made from the retail executable (the system module's function boundary list, the
@@ -19,6 +22,8 @@ Copies every file git tracks (`git ls-files`) into --out, byte for byte, except 
     FUN_<address>; owner decision 2026-11-01, reversing the 2026-10-28 rule that kept it private);
   * PRIVATE_PATHS: maintainer-only files (state and hand-over notes with machine paths, the external-lane tooling
     and its notes, files that state this tree's private rules);
+  * the compiler builds that HELD_BUILDS lists, because nobody has reviewed them yet: their files, the list itself and
+    their part of BUILD_SCRIPT. --audit refuses a tree where any file still names one;
   * files git tracks although .gitignore ignores them (added by force);
   * symbolic links: a copy would publish the bytes of the link's target (a PRIVATE_PATHS or DISC_DERIVED file, or
     anything outside the tree) under the link's public name.
@@ -79,6 +84,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lbpgate
 import lbporigin
 import lbpreport
 import lbpreuse
@@ -101,9 +107,14 @@ UNIT_MAPS = ("data/translation-units.json",)
 DISC_DERIVED = ("data/functions-pspnet_ap_dialog_dummy.prx.txt", "data/cceval-sample.json", "data/target-manifest.json", "data/toolchain-manifest.json",
                 "data/accepted-ledger.jsonl", "data/accepted-journal.jsonl")
 SYMBOL_MAPS = ("symbols/",)
-PRIVATE_PATHS = ("docs/HANDOFF.md", "docs/LANE-BRIEF.md", "docs/LANE-NOTES.md", "docs/LANE-60FPS.md", "AGENTS.md",
+PRIVATE_PATHS = ("docs/HANDOFF.md", "docs/LANE-BRIEF.md", "docs/LANE-WORKTREE.md", "docs/LANE-NOTES.md",
+                 "docs/LANE-60FPS.md", "AGENTS.md",
                  "tools/lbplane.py", "tools/test_lbplane.py",
-                 "docs/public/")
+                 "docs/public/", "wip/units/", "wip/vfpu/", "toolchain/gcc4/held-builds.txt")
+# The compiler builds not published yet, one per line: the build, then its files beside the list. The list is private, so
+# this file names none of them; a tree without the list (the public one) holds nothing back.
+HELD_BUILDS = "toolchain/gcc4/held-builds.txt"
+BUILD_SCRIPT = "toolchain/gcc4/build.sh"
 # public versions of files whose private version states this tree's private rules: source -> published path
 PUBLIC_FILES = {"docs/public/README.md": "README.md", "docs/public/AGENTS.md": "AGENTS.md"}
 # ---------------------------------------------------------------------------------------------------------------
@@ -139,6 +150,7 @@ KEY_TEXT = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY|(?i:\b(?:api[_-]?key|secre
                       r"\b[0-9a-fA-F]{32}\b(?![0-9a-fA-F])")
 DIGEST_CONTEXT = re.compile(r"(?i)sha-?256|sha-?1|md5|digest|hash|nid|0x[0-9a-f]{8}")
 INCLUDE = re.compile(r'#\s*include\s*["<]([^">\n]+)[">]')   # matches inside a comment too
+HELD_UNIT = "unit file with a part that is not published, or a source of one"
 HELD_HEADER = "header that only held-back sources include"
 GHIDRA_TEXT = re.compile(r"typedef unsigned char undefined;|WARNING: |undefined4\b")
 DISASM_LINE = re.compile(r"^\s*(?:[0-9a-f]{8}\s+){1,2}(?:addiu|lui|lw|sw|jal|jr|ins|ext|beqz|bnez|move)\b", re.M)
@@ -156,11 +168,37 @@ def matches(path: str, patterns: tuple[str, ...]) -> bool:
     return any(path == q or q.endswith("/") and path.startswith(q) for q in patterns)
 
 
+def held_builds(root: Path) -> dict[str, list[str]]:
+    """{build: its files} of HELD_BUILDS; {} without the list."""
+    path = root / HELD_BUILDS
+    lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    rows = [line.split() for line in lines if line.strip() and not line.startswith("#")]
+    folder = HELD_BUILDS.rsplit("/", 1)[0]
+    return {row[0]: [f"{folder}/{name}" for name in row[1:]] for row in rows}
+
+
+def public_build_script(text: str, builds: dict[str, list[str]]) -> str:
+    """BUILD_SCRIPT without the held builds: their `case` arm, their name in the lists of builds and the remark that `all`
+    leaves them out. Refuses a script that still names one."""
+    for build, files in builds.items():
+        b = re.escape(build)
+        text = re.sub(rf"^[ \t]+{b}\) (?:(?!;;).)*;;[^\n]*\n", "", text, flags=re.M | re.S)
+        text = re.sub(rf" \(without {b},(?:[^()\n]|\n#)*\)", "", text)
+        text = re.sub(rf"[ |]{b}(?=[ |,)])", "", text)
+        left = [name for name in (build, *(f.rsplit("/", 1)[-1] for f in files)) if name in text]
+        if left:
+            raise SystemExit(f"{BUILD_SCRIPT} still names {', '.join(left)}, held back by {HELD_BUILDS}")
+    return text
+
+
 def plan(tracked: list[str], ignored: set[str], classes: dict[str, str], with_symbols: bool = PUBLISH_SYMBOL_MAP,
          root: Path = ROOT) -> tuple[list[str], dict[str, list[str]]]:
     """(kept paths, {reason: excluded paths})."""
     keep: list[str] = []
     excluded: dict[str, list[str]] = defaultdict(list)
+    unreviewed = {f for files in held_builds(root).values() for f in files}
+    if HELD_BUILDS in tracked and (gone := sorted(unreviewed - set(tracked))):
+        raise SystemExit(f"{HELD_BUILDS} names files that are not in the tree: {', '.join(gone)}")
     for path in tracked:
         if path in ignored:
             excluded["gitignored (tracked by force)"].append(path)
@@ -168,6 +206,8 @@ def plan(tracked: list[str], ignored: set[str], classes: dict[str, str], with_sy
             excluded["symbolic link (its target is never copied)"].append(path)
         elif matches(path, PRIVATE_PATHS):
             excluded["maintainer-only path (PRIVATE_PATHS)"].append(path)
+        elif path in unreviewed:
+            excluded["compiler build not reviewed yet (HELD_BUILDS)"].append(path)
         elif matches(path, DISC_DERIVED):
             excluded["disc-derived table (DISC_DERIVED)"].append(path)
         elif not with_symbols and matches(path, SYMBOL_MAPS):
@@ -181,11 +221,40 @@ def plan(tracked: list[str], ignored: set[str], classes: dict[str, str], with_sy
             excluded["missing in the work tree"].append(path)
         else:
             keep.append(path)
+    held = held_units(keep, [p for paths in excluded.values() for p in paths], root)
+    if held:
+        excluded[HELD_UNIT] = [p for p in keep if p in held]
+        keep = [p for p in keep if p not in held]
     held = held_headers(keep, [p for paths in excluded.values() for p in paths], root)
     if held:
         excluded[HELD_HEADER] = [p for p in keep if p in held]
         keep = [p for p in keep if p not in held]
     return keep, excluded
+
+
+def held_units(keep: list[str], left_out: list[str], root: Path) -> set[str]:
+    """The kept unit files that have a part which stays private, or no source at all, and every kept source of theirs.
+    A function a unit file names is judged by its address region, a source by why it was left out."""
+    units = [p for p in keep if matches(p, (lbpgate.UNIT_DIR + "/",))]
+    if not units:
+        return set()
+    users: dict[str, set[str]] = defaultdict(set)
+    for path in (*keep, *left_out):
+        if path.endswith(lbporigin.SOURCE_SUFFIXES) and (root / path).is_file() and not (root / path).is_symlink():
+            for name in INCLUDE.findall((root / path).read_text(encoding="utf-8", errors="replace")):
+                for base in (posixpath.dirname(path), "include"):
+                    users[posixpath.normpath(posixpath.join(base, name))].add(path)
+    regions = lbporigin.load_regions(root / "data" / "origin-regions.json")
+    published, held = set(keep), set()
+    for unit in units:
+        sources = users[unit]
+        modules = {m.group(1) for p in sources
+                   if (m := re.search(r"\bmodule=(\S+)", (root / p).read_text(encoding="utf-8", errors="replace")))}
+        marks = lbpgate.unit_marks((root / unit).read_text(encoding="utf-8", errors="replace"))
+        if not sources or not sources <= published or any(
+                lbporigin.region_class(regions, module, a) in EXCLUDED_CLASSES for module in modules for a, _p, _l in marks):
+            held |= {unit} | (sources & published)
+    return held
 
 
 def held_headers(keep: list[str], left_out: list[str], root: Path) -> set[str]:
@@ -214,7 +283,8 @@ def held_headers(keep: list[str], left_out: list[str], root: Path) -> set[str]:
             todo = {h for p in todo for h in uses[p]} - seen
         return seen
 
-    held = reach(p for p in left_out if p.endswith(lbporigin.SOURCE_SUFFIXES))
+    held = reach(p for p in left_out
+                 if p.endswith(lbporigin.SOURCE_SUFFIXES) or matches(p, (lbpgate.UNIT_DIR + "/",)))
     others = headers - held
     return held - reach([*others, *(p for p in keep if p not in headers)])
 
@@ -514,6 +584,9 @@ def build(out: Path, list_all: bool) -> int:
     classes, warnings = lbporigin.classify(ROOT)
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)
+    if found := lbpgate.unit_tree_findings(ROOT):
+        raise SystemExit("not publishing, the unit files (tools/lbpgate.py) are not in order: "
+                         + "; ".join(f"{name}: {f}" for name, f in found[:5]))
     keep, excluded = plan(tracked, ignored, classes)
     out.mkdir(parents=True, exist_ok=True)
     copied = 0
@@ -523,6 +596,9 @@ def build(out: Path, list_all: bool) -> int:
         if path in FUNCTION_LISTS:
             dest.write_text(public_function_list((ROOT / path).read_text(encoding="utf-8"), path), encoding="utf-8",
                             newline="\n")
+        elif path == BUILD_SCRIPT:
+            dest.write_text(public_build_script((ROOT / path).read_text(encoding="utf-8"), held_builds(ROOT)),
+                            encoding="utf-8", newline="\n")
         else:
             shutil.copyfile(ROOT / path, dest)
         copied += dest.stat().st_size
@@ -593,11 +669,14 @@ def audit(tree: Path) -> int:
     refusals: list[str] = []
     notes: dict[str, list[str]] = defaultdict(list)
     files = sorted(p for p in tree.rglob("*") if p.is_file() and ".git" not in p.relative_to(tree).parts)
+    held = [name for build, own in held_builds(ROOT).items() for name in (build, *(f.rsplit("/", 1)[-1] for f in own))]
     for p in files:
         rel = p.relative_to(tree).as_posix()
         if (matches(rel, PRIVATE_PATHS) or matches(rel, DISC_DERIVED)) and rel not in PUBLIC_FILES.values():
             refusals.append(f"{rel}: excluded by the policy")
         text = p.read_text(encoding="utf-8", errors="replace")
+        if name := next((n for n in held if n in rel or n in text), None):
+            refusals.append(f"{rel}: names {name}, held back by {HELD_BUILDS}")
         for n, line in enumerate(text.splitlines() if rel not in AUDIT_SELF else [], 1):
             if PRIVATE_TEXT.search(line) or PERSONAL_TEXT.search(line):
                 refusals.append(f"{rel}:{n}: private path or user name: {line.strip()[:120]}")

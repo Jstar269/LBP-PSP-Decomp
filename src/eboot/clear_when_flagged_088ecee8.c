@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ecee8 end=0x088ecf6c symbol=FUN_088ecee8 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp3c, Claude Sonnet 5.5): replaced the shift test with a bit-field struct read into a local, and the short compare with ushort 0xffff; matching idiom: bit field read into a local before the test; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp3c, Claude Sonnet 5.5): replaced the shift test with a bit-field struct read into a local, and the short compare with ushort 0xffff; matching idiom: bit field read into a local before the test; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

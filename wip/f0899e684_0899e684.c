@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0899e684 end=0x0899e6bc symbol=FUN_0899e684 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp15a, Codex GPT-6): float fields and offset; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp15a, Codex GPT-6): float fields and offset; exact match verified; names and types await human review. */
 extern char *DAT_08be85fc;
 extern void FUN_0896c9e8(void *);
 void FUN_0899e684(char *p) {

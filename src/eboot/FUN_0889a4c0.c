@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0889a4c0 end=0x0889a578 symbol=FUN_0889a4c0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; names and types await human review. */
 struct Inner {
     int first;
     int second;

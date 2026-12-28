@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894291c end=0x08942930 symbol=FUN_0894291c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): points the buffer pointer at the inline storage at +20 and sets the capacity 120; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): points the buffer pointer at the inline storage at +20 and sets the capacity 120; exact match verified; names and types await human review. */
 struct Buf_0894291c {
     char unk_0[8];
     char *data;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089edb64 end=0x089edc38 symbol=FUN_089edb64 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. libstdc++ std::_Rb_tree::_M_insert (GCC 4.0) in an -O2 unit; the heap pointer is the local static of an inline accessor (see the -Os instances). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. libstdc++ std::_Rb_tree::_M_insert (GCC 4.0) in an -O2 unit; the heap pointer is the local static of an inline accessor (see the -Os instances). */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 struct Value { unsigned key; unsigned val; };
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };

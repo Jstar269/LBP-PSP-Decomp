@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08826fd0 end=0x08827078 symbol=FUN_08826fd0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Heap { char pad[32]; char lock[1]; } Heap;
 typedef struct Holder { void *ptr; int *count; } Holder;
 extern Heap *DAT_08be84ac;

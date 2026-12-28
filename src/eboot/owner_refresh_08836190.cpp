@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08836190 end=0x08836334 symbol=FUN_08836190 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp19o, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp19o, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Node_08836190;
 struct Owner_08836190;
 struct Query_08836190 {

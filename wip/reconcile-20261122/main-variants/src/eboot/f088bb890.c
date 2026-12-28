@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088bb890 end=0x088bb930 symbol=FUN_088bb890 lang=c99 */
-/* Hand-written reconstruction from disassembly (lane lbp17d, Codex GPT-6.1): preserves the allocation pointer through the registration call; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from disassembly (lane lbp17d, Codex GPT-6.1): preserves the allocation pointer through the registration call; exact match verified; names and types await human review. */
 extern void *FUN_08a9e838(int);
 extern void FUN_08a4b630(void *);
 extern void FUN_08a4b78c(void *, int, unsigned int, int *);

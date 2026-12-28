@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08869f68 end=0x0886a054 symbol=FUN_08869f68 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/tree_clear_08853830.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/tree_clear_08853830.c; exact match verified; names and types await human review. */
 #include "lbp/sys_heap.h"
 
 typedef struct Ref_08869f68 {

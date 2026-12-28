@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a46f0c end=0x08a46f6c symbol=FUN_08a46f0c lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
 struct DtTarget;
 extern "C" void FUN_08a46994(DtTarget *target, float dt);
 /* The parts of std::vector<DtTarget *> this function uses, as GCC 4.0's libstdc++ has them: an iterator is made from a

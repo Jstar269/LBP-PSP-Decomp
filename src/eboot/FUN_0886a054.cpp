@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886a054 end=0x0886a184 symbol=FUN_0886a054 lang=c++ */
 /* Clone of src/eboot/FUN_0885391c.cpp (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9a, Claude Sonnet 5.5); exact match verified (the lock is declared as an object, not an array); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9a, Claude Sonnet 5.5); exact match verified (the lock is declared as an object, not an array); names and types await human review. */
 struct Obj {
   virtual void v0();
   virtual void v1();

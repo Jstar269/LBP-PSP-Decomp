@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a89788 end=0x08a8985c symbol=FUN_08a89788 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pd, Gemini 4 Neon), after src/eboot/write_fields_08a8b224.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pd, Gemini 4 Neon), after src/eboot/write_fields_08a8b224.c; exact match verified; names and types await human review. */
 typedef struct Cursor_08a89788 {
     char pad0[4];
     char *ptr;

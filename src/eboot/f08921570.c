@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08921570 end=0x0892160c symbol=FUN_08921570 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp18c, GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp18c, GPT-6); exact match verified; names and types await human review. */
 
 typedef struct Object {
     char *vtable;

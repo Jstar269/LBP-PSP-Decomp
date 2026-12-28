@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894e158 end=0x0894e330 symbol=FUN_0894e158 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/para_poster_08883694.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/para_poster_08883694.cpp; exact match verified; names and types await human review. */
 #include "lbp/locked_message_ref.h"
 
 struct Cursor_0894e158 {

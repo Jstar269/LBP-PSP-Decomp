@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0889a3bc end=0x0889a450 symbol=FUN_0889a3bc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; names and types await human review. */
 struct Obj { unsigned char bytes[20]; };
 extern struct Obj *DAT_08bee22c;
 extern void **DAT_08bee228;

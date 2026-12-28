@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08911e0c end=0x08911ec8 symbol=FUN_08911e0c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp18b, GPT-6); exact match verified; matching idiom: volatile reset stores preserve the observed teardown field order; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp18b, GPT-6); exact match verified; matching idiom: volatile reset stores preserve the observed teardown field order; names and types await human review. */
 typedef unsigned int uint;
 extern int FUN_08a50fbc(void);
 extern int *FUN_08a52bb8(int, uint *);

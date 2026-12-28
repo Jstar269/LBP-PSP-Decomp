@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08aa70f4 end=0x08aa716c symbol=FUN_08aa70f4 lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/ctor_pair_08aa6fdc.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
 extern "C" void *DAT_08bab530[];
 extern "C" void *DAT_08bcb37c[];
 extern "C" void *DAT_08bcb330[];

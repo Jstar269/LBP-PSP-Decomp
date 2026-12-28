@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08889b3c end=0x08889cd4 symbol=FUN_08889b3c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp21o, Claude Opus 5.5); matching idiom: goto to the open_device block written after the return (retail places it at the end of the function); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21o, Claude Opus 5.5); matching idiom: goto to the open_device block written after the return (retail places it at the end of the function); exact match verified; names and types await human review. */
 struct Obj {
     int f0;
     int f4;

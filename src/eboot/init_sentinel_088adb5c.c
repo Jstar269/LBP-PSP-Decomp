@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088adb5c end=0x088adb88 symbol=FUN_088adb5c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane fb-near1, Claude); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane fb-near1, Claude); names and types await human review. */
 typedef struct Node {
   struct Node *next;
   struct Node *prev;

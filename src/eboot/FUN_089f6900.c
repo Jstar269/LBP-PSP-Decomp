@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089f6900 end=0x089f6988 symbol=FUN_089f6900 lang=c99 rodata=0x08bb2218 */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Obj { char pad0[0xc]; int total; char pad1[4]; unsigned char flag; char pad2[3]; float rate; char pad3[8]; int f24; void *f28; };
 extern void FUN_0897c25c(void *);
 extern void FUN_0897f480(void *);

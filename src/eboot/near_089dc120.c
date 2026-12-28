@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089dc120 end=0x089dc178 symbol=FUN_089dc120 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp3a, Claude Sonnet 5.5): the cleared field is reset by a separate non-inlined call (tail call to 0x089e06a8, which stores zero at +0x10); retail does not inline it; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp3a, Claude Sonnet 5.5): the cleared field is reset by a separate non-inlined call (tail call to 0x089e06a8, which stores zero at +0x10); retail does not inline it; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

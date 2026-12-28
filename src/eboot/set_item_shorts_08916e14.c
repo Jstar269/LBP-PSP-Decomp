@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08916e14 end=0x08916e64 symbol=FUN_08916e14 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Item { char pad0[4]; short a; char pad1[8]; short b; char pad2[40]; };
 struct Owner { char pad[16]; int count; };
 struct Entry { struct Owner *owner; int pad4; struct Item *items; int pad12; };

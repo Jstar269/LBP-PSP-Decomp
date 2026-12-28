@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08957144 end=0x089571f4 symbol=FUN_08957144 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); near miss, NOT exact; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); near miss, NOT exact; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 struct Obj { int f0; int rc; };
 struct Ref {

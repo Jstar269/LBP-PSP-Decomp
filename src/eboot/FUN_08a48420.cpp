@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a48420 end=0x08a48490 symbol=FUN_08a48420 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern "C" void FUN_08a6b124(void *o, int a, int b, int c, int d);
 extern void *DAT_08bc55c0[];
 struct Tree { int x; int a4, a8; int *c12; int *c16; int d20; };

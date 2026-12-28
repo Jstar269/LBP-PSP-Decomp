@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08972b70 end=0x08972c4c symbol=FUN_08972b70 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Obj {
   int (**vtable)(struct Obj *);
   int pad0;

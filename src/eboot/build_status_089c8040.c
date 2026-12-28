@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c8040 end=0x089c8154 symbol=FUN_089c8040 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/show_status_088ede88.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/show_status_088ede88.c; exact match verified; names and types await human review. */
 #include "lbp/page_status_text.h"
 extern const char DAT_08bc0fd0[];
 extern void FUN_08974408(void **, int, int *);

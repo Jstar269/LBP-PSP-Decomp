@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0898ce98 end=0x0898cfb4 symbol=FUN_0898ce98 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp8d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Q { int pad[10]; int **arr; short idx; };
 struct O { int pad[5]; Q *q; int pad2[2]; int state; };
 extern int DAT_08bedb54;

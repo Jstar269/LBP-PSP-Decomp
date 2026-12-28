@@ -55,6 +55,41 @@ class PrCheckTests(unittest.TestCase):
         self.commit("match")
         self.assertEqual(self.refusals(), [])
 
+    def test_a_note_says_who_wrote_the_source(self) -> None:
+        def new(note: str, name: str) -> None:
+            self.write(f"src/eboot/{name}.c", HEADER.replace("0001", "0002") + f"/* {note}; exact match verified. */\nint x;\n")
+        by_hand = "Ghidra pseudocode (lbpgen.py tag a) corrected by hand: a loop"
+        self.write("src/eboot/person.c", GOOD.replace("0001", "0003"))
+        new(by_hand, "fixed")
+        self.commit("a contributor's own sources")
+        new("Reconstruction by an AI agent from the disassembly (Tool, model)", "agent")
+        self.write("src/eboot/FUN_00010000.c", GOOD + "\n")          # an older source, whose note stays
+        self.commit("agent\n\nAssisted-by: Tool (model)")
+        self.write("src/eboot/applied.c", GOOD.replace("0001", "0004"))
+        self.commit("a contributor's source, applied by an agent\n\nContributed-by: A Person\nAssisted-by: Tool (model)")
+        self.write("src/eboot/person.c", GOOD.replace("0001", "0003") + "\n")
+        self.commit("an agent changes code, not the note\n\nAssisted-by: Tool (model)")
+        self.assertEqual([r for r in self.refusals() if r.startswith("note")], [])
+        self.write("src/eboot/claim.c", GOOD.replace("0001", "0005"))
+        new(by_hand, "claim2")
+        new("Hand-written reconstruction from the disassembly", "agent")      # it was true before
+        self.commit("wrong\n\nAssisted-by: Tool (model)")
+        new("Hand-written reconstruction from the disassembly (lane x1, Claude)", "lane")
+        self.commit("wrong, and no trailer")
+        got = [r for r in self.refusals() if r.startswith("note")]
+        self.assertEqual([r.split()[1] for r in got], [f"src/eboot/{n}.c:" for n in ("agent", "claim", "claim2", "lane")])
+        self.assertIn("Assisted-by", got[0])
+        self.assertIn("names an agent", got[3])
+
+    def test_a_unit_file_may_not_define_a_function_an_untouched_source_defines(self) -> None:
+        unit = "/* 0x00010000 */\nint FUN_00010000(void) { return 0; }\n"
+        self.write("include/lbp/units/a.h", unit)
+        self.commit("unit file, the old source still there")
+        self.assertTrue(any("src/eboot/FUN_00010000.c" in r and "second-definition" in r for r in self.refusals()), self.refusals())
+        self.write("src/eboot/FUN_00010000.c", HEADER + NOTE + '#include "lbp/units/a.h"\n')
+        self.commit("the function moved")
+        self.assertEqual(self.refusals(), [])
+
     def test_binaries_and_never_versioned_places(self) -> None:
         self.write("inputs/EBOOT.BIN", b"\x7fELF\0\0")
         self.write("docs/notes.txt", b"text\0more")
@@ -260,9 +295,10 @@ class PrCheckTests(unittest.TestCase):
     def test_appended_symbol_lines_must_keep_the_map_loadable(self) -> None:
         # lbpmatch.load_symbols refuses the whole map over one malformed line or a name bound twice, so such an
         # appended line breaks every match of the module; an address name (FUN_/DAT_...) bound elsewhere silently
-        # sends its calls to another address
+        # sends its calls to another address, and one of a literal (LIT_...) turns a wrong literal into a match
         for line in ("b = 0x0001001;;\n", "b 0x00010010\n", "a = 0x00010004;   # a second address\n",
-                     "FUN_00010010 = 0x00010020;\n"):
+                     "FUN_00010010 = 0x00010020;\n", "LIT_00010010 = 0x00010020;\n",
+                     "a=0x1;LIT_00010010=0x00010020;\n"):
             with self.subTest(line=line):
                 self.git("checkout", "-q", "-B", "topic", "base")
                 self.write("symbols/EBOOT.BIN.txt", "a = 0x00010000;\n" + line)

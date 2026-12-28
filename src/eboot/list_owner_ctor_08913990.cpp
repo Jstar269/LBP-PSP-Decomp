@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08913990 end=0x089139b4 symbol=_ZN12Obj_08913990C1Ev lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp19o, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp19o, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct ListNode_08913990 {
   ListNode_08913990 *next;
   ListNode_08913990 *prev;

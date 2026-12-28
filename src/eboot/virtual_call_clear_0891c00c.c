@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0891c00c end=0x0891c040 symbol=FUN_0891c00c lang=c99 cc=gcc410-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Obj;
 typedef struct VT { void *slot[5]; void (*f14)(struct Obj *self); } VT;
 typedef struct Obj { VT *vt; } Obj;

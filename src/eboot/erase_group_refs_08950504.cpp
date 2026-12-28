@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08950504 end=0x0895082c symbol=FUN_08950504 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/map_erase_08805b6c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/map_erase_08805b6c.cpp; exact match verified; names and types await human review. */
 #include "lbp/rd1c_rbtree.h"
 #include "lbp/item_group_layout.h"
 struct Node_08950504 : RbNode {

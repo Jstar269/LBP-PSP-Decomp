@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0899d484 end=0x0899d558 symbol=FUN_0899d484 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/pool_new_0883a3c8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/pool_new_0883a3c8.cpp; exact match verified; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 struct Mutex_0899d484 { int a; };
 extern Mutex_0899d484 DAT_08bef8f4;

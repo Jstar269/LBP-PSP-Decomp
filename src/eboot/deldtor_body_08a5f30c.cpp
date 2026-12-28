@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a5f30c end=0x08a5f3dc symbol=FUN_08a5f30c lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/dtor_body_08a5f18c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/dtor_body_08a5f18c.cpp; exact match verified; names and types await human review. */
 struct Rc_08a5f30c { virtual ~Rc_08a5f30c(); int refs; };
 struct A_08a5f30c { char x; };
 struct B_08a5f30c { char x; };

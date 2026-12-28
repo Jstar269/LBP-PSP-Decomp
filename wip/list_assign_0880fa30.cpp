@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880fa30 end=0x0880fb20 symbol=FUN_0880fa30 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 struct Node { Node *next; Node *prev; int v; };
 extern "C" void *DAT_08be84a0;

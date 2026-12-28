@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08906124 end=0x089061bc symbol=FUN_08906124 lang=c99  cc=gcc404xs-Os */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp2c, DeepSeek through Freebuff): the tail loop walks a separate pointer from the base (the translation incremented the parameter itself, which put the counter in v0 and the base in s0), and its store is the 101st word of the base; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp2c, DeepSeek through Freebuff): the tail loop walks a separate pointer from the base (the translation incremented the parameter itself, which put the counter in v0 and the base in s0), and its store is the 101st word of the base; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

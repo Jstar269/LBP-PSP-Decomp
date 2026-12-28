@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0883c870 end=0x0883c95c symbol=FUN_0883c870 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unaligned word stores from __builtin_memcpy of by-value parameters (swl/swr). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unaligned word stores from __builtin_memcpy of by-value parameters (swl/swr). */
 typedef struct Cursor {
   char pad0[4];
   char *ptr;

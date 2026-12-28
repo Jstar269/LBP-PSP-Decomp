@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a7835c end=0x08a783ec symbol=FUN_08a7835c lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane pilot-lbp12-haiku, Claude Haiku); exact match verified; names and types await human review. */
 struct Obj08a7835c {
     char unk_000[0x380];
     char sub_380[0x0c];

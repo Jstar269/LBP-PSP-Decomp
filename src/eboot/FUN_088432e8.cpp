@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088432e8 end=0x08843338 symbol=FUN_088432e8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct N {
   virtual void v0(); virtual void release();
   int pad[9];

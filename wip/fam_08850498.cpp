@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08850498 end=0x088505e0 symbol=FUN_08850498 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp1a, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp1a, Codex GPT-6); names and types await human review. */
 struct Key { int unused; char *ptr; unsigned int tag; };
 struct Node { int unused[2]; Node *left,*right; Key key; };
 struct Tree { int unused; Node *header,*root,*first; };

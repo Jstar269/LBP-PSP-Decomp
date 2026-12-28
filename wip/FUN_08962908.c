@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08962908 end=0x089629e8 symbol=FUN_08962908 lang=c99 rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct In { char pad0[12]; short s[4]; void *obj; };
 struct Self { int pad; struct In *in; float f8; };
 extern const float DAT_08bb880c;

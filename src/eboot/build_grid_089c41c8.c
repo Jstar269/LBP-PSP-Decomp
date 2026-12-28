@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c41c8 end=0x089c4370 symbol=FUN_089c41c8 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/build_widget_0897c264.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/build_widget_0897c264.c; exact match verified; names and types await human review. */
 struct UiRes_089c41c8 {
     int unk_00;
     void *style_04;

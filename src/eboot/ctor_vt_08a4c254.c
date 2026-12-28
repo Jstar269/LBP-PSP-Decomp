@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4c254 end=0x08a4c2d8 symbol=FUN_08a4c254 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp11a, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: __builtin_memcpy into a char[20] member for the unaligned copy. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11a, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: __builtin_memcpy into a char[20] member for the unaligned copy. */
 extern char DAT_08bc5cf0[];
 extern char DAT_08bc5cd0[];
 

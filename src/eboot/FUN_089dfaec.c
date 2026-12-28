@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089dfaec end=0x089dfc04 symbol=FUN_089dfaec lang=c99 rodata=0x08bab59c */
 /* Clone of src/eboot/FUN_089df9d4.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the sub-object address is spelled (char *)o + 24 where it is stored, which stops the compiler sharing one register with the first use. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the sub-object address is spelled (char *)o + 24 where it is stored, which stops the compiler sharing one register with the first use. */
 struct Slot {
   float a;
   float b;

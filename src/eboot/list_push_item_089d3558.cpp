@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d3558 end=0x089d35c8 symbol=FUN_089d3558 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp6b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Rc { short a, b, c; unsigned short count; };
 struct Item {
   int a; Rc *b;

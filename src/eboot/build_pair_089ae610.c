@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ae610 end=0x089ae730 symbol=FUN_089ae610 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/build_widget_0897c264.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/build_widget_0897c264.c; exact match verified; names and types await human review. */
 struct LayoutParent;
 struct Widget_089ae610;
 extern void *FUN_08a9e838(unsigned);

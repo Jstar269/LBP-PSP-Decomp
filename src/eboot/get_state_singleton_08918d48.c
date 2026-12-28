@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08918d48 end=0x08918dd0 symbol=FUN_08918d48 lang=c99 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-timers-misc, Claude Code); exact match verified; names and types await human review. */
 struct State { void *buffer; int field4; int field8; unsigned char active; unsigned char pad[3]; };
 extern struct State *DAT_08bef4f4;
 extern void *FUN_08a9e838(unsigned int);

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089271b4 end=0x08927304 symbol=FUN_089271b4 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-30hz-readers, Sonnet 5.5); near miss, not verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-30hz-readers, Sonnet 5.5); near miss, not verified; names and types await human review. */
 struct Slot { int key; int value; unsigned int stamp; };
 struct Lock { char pad[1]; };
 struct Owner { char pad[0xcc]; Lock lock; };

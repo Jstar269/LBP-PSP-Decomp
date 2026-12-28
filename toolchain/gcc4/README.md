@@ -96,6 +96,10 @@ rebuild, whose binaries equal the recorded ones); `build.sh` checks them before 
   not know it) and runs `$HOME/hst-gcc/psp-gcc-1.3.1/psp/bin/as`. `build.sh` installs the wrapper as
   `$LBP_GCC4_ROOT/sony-as` when that is missing. The configured assembler path is compiled into the driver, which
   calls it for every `-c`, so it must stay at that path.
+  A kit copied to another computer or folder has no `psp/bin/as` of its own, and the compiled-in path does not exist
+  there. The driver then runs the computer's own assembler, which stops with ``unrecognized option `-G0'``. Link the
+  wrapper into each kit: `mkdir -p <kit>/psp/bin && ln -s <folder>/sony-as <kit>/psp/bin/as` (seen with
+  `psp-gcc-4.0.2x` and `psp-gcc-4.0.4x`, 2026-12-25).
 - **pspdev binutils (not shipped).** `PSPDEV_BIN` must name the `bin/` directory of a pspdev toolchain with `psp-ld`,
   `psp-as`, `psp-objdump`, `psp-objcopy`. The recorded builds used pspdev release `v20261001`
   (<https://github.com/pspdev/pspdev/releases/tag/v20261001>, asset `pspdev-ubuntu-latest-x86_64.tar.gz`,

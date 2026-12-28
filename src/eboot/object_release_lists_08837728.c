@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08837728 end=0x08837808 symbol=FUN_08837728 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Node12 { struct Node12 *next; int a; int b; };
 struct Node48 { int pad0; int pad4; struct Node48 *next; int key; char rest[32]; };
 struct Inner { int pad0; int pad1; struct Node48 *head; };

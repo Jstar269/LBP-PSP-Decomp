@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a3cfc4 end=0x08a3d06c symbol=FUN_08a3cfc4 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tc, GPT-6.3 Astra), after src/eboot/FUN_08a5f598.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tc, GPT-6.3 Astra), after src/eboot/FUN_08a5f598.cpp; exact match verified; names and types await human review. */
 struct Clone_08a3cfc4 {
     void **vtable;
     char base[584];

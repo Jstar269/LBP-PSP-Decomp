@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d5108 end=0x088d5214 symbol=FUN_088d5108 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10b, Sonnet 5.5); NEAR, not verified. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10b, Sonnet 5.5); NEAR, not verified. */
 struct W { int w[59]; };
 struct B { char b[236]; };
 struct Obj { char pad[224]; char blk[236]; };

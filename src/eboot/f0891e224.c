@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0891e224 end=0x0891e2ec symbol=FUN_0891e224 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp18c, GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp18c, GPT-6); exact match verified; names and types await human review. */
 
 typedef struct TreeNode {
     void **vtable;

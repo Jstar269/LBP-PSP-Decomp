@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ef140 end=0x088ef420 symbol=FUN_088ef140 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp1a, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp1a, Codex GPT-6); names and types await human review. */
 struct Ref { virtual void a(); virtual void b(); virtual void destroy(); int count; };
 struct Node { int a,b; Node *next,*child; int c; Ref *ref; };
 struct Alloc { char pad[32]; char lock[4]; };

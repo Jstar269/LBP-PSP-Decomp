@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08963424 end=0x089634f4 symbol=FUN_08963424 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct VT { int pad[73]; int (*f124)(void *); };
 struct Game { const struct VT *vt; char pad[848]; unsigned char f852; };
 struct Arg { int pad; unsigned flags; };

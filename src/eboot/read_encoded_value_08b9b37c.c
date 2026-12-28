@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b9b37c end=0x08b9b4b8 symbol=FUN_08b9b37c lang=c99 cc=gcc404xs-O2 rodata=0x08bda548 */
 /* Clone of src/eboot/read_encoded_value_08b8d144.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 /* GCC unwind-pe.h read_encoded_value_with_base: DWARF pointer encoding decoder. */
 typedef unsigned int Ptr;
 union unaligned {

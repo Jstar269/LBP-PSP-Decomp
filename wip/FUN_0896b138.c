@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896b138 end=0x0896b21c symbol=FUN_0896b138 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Rect { short x; short y; short w; short h; };
 struct Off { unsigned short x; unsigned short y; };
 struct Node;

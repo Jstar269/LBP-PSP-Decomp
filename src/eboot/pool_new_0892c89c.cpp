@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0892c89c end=0x0892c970 symbol=FUN_0892c89c lang=c++ */
 /* Clone of src/eboot/pool_new_08855b64.cpp (lbpclone.py tag c18): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp11c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 struct Mutex { int a; };
 extern Mutex DAT_08bef8f4;

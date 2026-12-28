@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089117e4 end=0x089118bc symbol=FUN_089117e4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp18b, GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp18b, GPT-6); exact match verified; names and types await human review. */
 typedef unsigned int uint;
 struct Output { uint ready; uint value; };
 extern char *DAT_08bf7304;

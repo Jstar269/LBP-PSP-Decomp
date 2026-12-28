@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08964488 end=0x08964514 symbol=FUN_08964488 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/flag_dispatch_08962884.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/flag_dispatch_08962884.c; exact match verified; names and types await human review. */
 struct GlobalObj_08964488 {
     char unk_00[132];
     void *field_84;

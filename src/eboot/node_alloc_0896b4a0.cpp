@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896b4a0 end=0x0896b50c symbol=FUN_0896b4a0 lang=c++ */
 /* Clone of src/eboot/node_alloc_088b6b3c.cpp (lbpclone.py tag b2): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (decomp-opus lane 2026-11-04, Claude Opus 5.5), store order refined by lbpperm.py tag o1 (value before vtable); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (decomp-opus lane 2026-11-04, Claude Opus 5.5), store order refined by lbpperm.py tag o1 (value before vtable); exact match verified; names and types await human review. */
 struct Node {
   void *const *vtable;
   short size;  /* +0x4 */

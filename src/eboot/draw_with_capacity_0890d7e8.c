@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0890d7e8 end=0x0890d894 symbol=FUN_0890d7e8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane astra1212-oc, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-oc, Codex GPT-6); exact match verified; names and types await human review. */
 
 #include "lbp/rd4a_gecmd.h"
 

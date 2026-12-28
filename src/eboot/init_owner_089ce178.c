@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ce178 end=0x089ce210 symbol=FUN_089ce178 lang=c99 rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane astra1212-c). Exact match verified. Names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-c, Codex). Exact match verified. Names and types await human review. */
 struct Resource;
 struct ResourceBounds {
     short first, second, third, fourth;

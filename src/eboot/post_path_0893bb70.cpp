@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0893bb70 end=0x0893bcc8 symbol=FUN_0893bb70 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/copy_result_08864b30.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/copy_result_08864b30.cpp; exact match verified; names and types await human review. */
 #include "lbp/profile_save_task.h"
 struct Owner_0893bb70 {
     char unk_00[644];

@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b89088 end=0x08b89130 symbol=FUN_08b89088 lang=c++ cc=gcc404x-O2 */
 /* Clone of src/eboot/exception_delete_08b88cb8.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, GPT-6.3 Astra), exact match verified, names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, GPT-6.3 Astra), exact match verified, names and types await human review. */
 #include "lbp/rd4d_cowstr.h"
 
 struct Allocator_08b89088 {};

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896c398 end=0x0896c438 symbol=FUN_0896c398 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Item;
 struct IVT { int pad[7]; void (*f1c)(struct Item *, float); };
 struct Item { const struct IVT *vt; unsigned flags; };

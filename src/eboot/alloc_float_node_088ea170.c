@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ea170 end=0x088ea1f0 symbol=FUN_088ea170 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/FUN_088d1634.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/FUN_088d1634.c; exact match verified; names and types await human review. */
 struct Node_088ea170 {
     void **vtable;
     short size;

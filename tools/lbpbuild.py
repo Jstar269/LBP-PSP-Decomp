@@ -850,9 +850,19 @@ def unproved_sources(module: str, proofs: list[dict]) -> dict:
     return {"count": count, "sharing_a_proved_range": shadowed}
 
 
-def public_classes() -> dict[str, str]:
+def public_sources(root: Path = ROOT, classes: dict[str, str] | None = None) -> set[str]:
+    """The sources tools/lbppublish.py would publish, by its own plan(): a source of a unit file that is held back stays
+    out of the public link too, whatever its own class. In an unpacked archive (no Git) nothing counts as ignored."""
     import lbporigin
-    return lbporigin.classify(ROOT)[0]
+    import lbppublish
+    classes = lbporigin.classify(root)[0] if classes is None else classes
+    try:
+        ignored = set(lbppublish.git_lines("ls-files", "-c", "-i", "--exclude-standard"))
+    except (OSError, subprocess.CalledProcessError):
+        ignored = set()
+    units = [p.relative_to(root).as_posix() for p in (root / lbppublish.lbpgate.UNIT_DIR).rglob("*") if p.is_file()]
+    sources = {lbporigin.rel(p, root) for p in lbporigin.sources(root)}
+    return sources & set(lbppublish.plan(sorted(sources | set(units)), ignored, classes, root=root)[0])
 
 
 def module_entry(module: str) -> dict:
@@ -921,12 +931,10 @@ def build(args: argparse.Namespace) -> int:
     unproved = unproved_sources(module, proofs)
     symmap = P.symbol_map(module)
     modes = ("private", "public") if args.mode == "both" else (args.mode,)
-    classes = public_classes() if "public" in modes else {}
-    import lbppublish
+    published = public_sources() if "public" in modes else set()
     status = 0
     for mode in modes:
-        chosen = analyses if mode == "private" else \
-            [a for a in analyses if classes.get(a.path) not in lbppublish.EXCLUDED_CLASSES and a.path in classes]
+        chosen = analyses if mode == "private" else [a for a in analyses if a.path in published]
         held = [a.path for a in analyses if a not in chosen]
         rep = link_mode(mode, module, base / mode, retail, chosen, excluded, held, template, func_starts, symmap, led,
                         retail_sha, rows)

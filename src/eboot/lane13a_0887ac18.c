@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887ac18 end=0x0887acc8 symbol=FUN_0887ac18 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp13a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp13a, Codex GPT-6); exact match verified; names and types await human review. */
 typedef struct Ring { unsigned first, last, size; char active; char pad[3]; } Ring;
 typedef struct Obj { int unused; void (*callback)(void *, void *); void *arg; Ring *ring; char list[16]; } Obj;
 extern void *FUN_08b898a0(void *);

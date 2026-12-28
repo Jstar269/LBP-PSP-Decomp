@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d41c8 end=0x088d4238 symbol=FUN_088d41c8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp11b, Claude Sonnet 5.5); exact match verified; names and types await human review. Packed-struct copy of 20 bytes (lwl/lwr + sw); the source pointer is declared int in the context, so the key stores force its reload. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11b, Claude Sonnet 5.5); exact match verified; names and types await human review. Packed-struct copy of 20 bytes (lwl/lwr + sw); the source pointer is declared int in the context, so the key stores force its reload. */
 typedef struct W5 { int w[5]; } __attribute__((packed)) W5;
 typedef struct Src { W5 k; char pad14[58 - 20]; unsigned short s58; } Src;
 typedef struct Ctx { char pad[452]; int src; } Ctx;

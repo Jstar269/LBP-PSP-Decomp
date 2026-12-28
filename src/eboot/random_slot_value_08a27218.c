@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a27218 end=0x08a2734c symbol=FUN_08a27218 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-physics-small, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Entry_08a27218 { char bytes[176]; };
 extern unsigned int DAT_08bdc48c;
 extern const float DAT_08bb3098;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886d8ec end=0x0886d99c symbol=FUN_0886d8ec lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane api-haiku-20261121, claude-haiku-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-haiku-20261121, claude-haiku-5-5); exact match verified; names and types await human review. */
 extern int DAT_08bef8f4;
 
 void FUN_08873454(int p);

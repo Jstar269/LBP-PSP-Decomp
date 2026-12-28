@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b58b8 end=0x088b5904 symbol=FUN_088b58b8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
 typedef unsigned int uint;
 typedef struct NodeBase NodeBase;
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };

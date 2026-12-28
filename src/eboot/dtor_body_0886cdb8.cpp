@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886cdb8 end=0x0886ce6c symbol=FUN_0886cdb8 lang=c++ */
 /* Clone of src/eboot/dtor_body_0886cd04.cpp (lbpclone.py tag c18): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Obj {
   virtual void v0();
   virtual void v1();

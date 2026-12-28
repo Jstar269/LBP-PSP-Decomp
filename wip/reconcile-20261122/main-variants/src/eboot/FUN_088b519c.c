@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b519c end=0x088b5264 symbol=FUN_088b519c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; names and types await human review. */
 struct Object1 { void *vtable; };
 struct Object2 { void *vtable; };
 struct Holder { void *ptr; int *count; };

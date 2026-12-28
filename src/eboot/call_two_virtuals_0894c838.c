@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894c838 end=0x0894c898 symbol=FUN_0894c838 lang=c99 */
 /* Clone of src/eboot/call_two_virtuals_0894c398.c (lbpclone.py tag c16): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Iface { int (**vtbl)(struct Iface *); } Iface;
 typedef struct Obj { char pad[0xa8]; Iface *src; int cached; } Obj;
 int FUN_0894c838(Obj *o)

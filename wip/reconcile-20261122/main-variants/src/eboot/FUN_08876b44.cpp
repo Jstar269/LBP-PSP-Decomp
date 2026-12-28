@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08876b44 end=0x08876bd8 symbol=FUN_08876b44 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp17a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17a, Codex GPT-6); exact match verified; names and types await human review. */
 struct Ref {
   virtual void method0();
   virtual void release();

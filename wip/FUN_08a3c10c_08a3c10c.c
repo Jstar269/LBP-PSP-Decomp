@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a3c10c end=0x08a3c1c8 symbol=FUN_08a3c10c lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag gen) corrected by hand (lane lbp3b, Claude Sonnet 5.5): see trailing notes; NOT exact. */
+/* Ghidra pseudocode (lbpgen.py tag gen) corrected by an AI agent (lane lbp3b, Claude Sonnet 5.5): see trailing notes; NOT exact. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

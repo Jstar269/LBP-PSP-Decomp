@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08873b18 end=0x08873c04 symbol=FUN_08873b18 lang=c99 */
 /* Clone of src/eboot/dtor_release2_08873a2c.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Ref { void **vtable; int count; } Ref;
 typedef struct Obj {
   const void *vt;

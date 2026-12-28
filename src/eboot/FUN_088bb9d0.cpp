@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088bb9d0 end=0x088bba30 symbol=FUN_088bb9d0 lang=c++  */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Cfg { int pad0; int pad[6]; int mode; /* +28 */ int pad2[136]; int extra; /* +576 */ };
 struct Base { int pad[3]; Cfg cfg; };
 struct Holder { Base *base; };

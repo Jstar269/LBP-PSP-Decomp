@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896e114 end=0x0896e1e8 symbol=FUN_0896e114 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Rec { char pad0[12]; int state; short pad1; short s18; short pad2; short s22; };
 struct Self {
   int pad0;

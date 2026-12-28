@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089786f4 end=0x089787dc symbol=FUN_089786f4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp7a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp7a, Codex GPT-6); exact match verified; names and types await human review. */
 typedef struct Ref { void (**vtable)(struct Ref *); int count; } Ref;
 typedef struct Small { int a; short b; unsigned short count; } Small;
 typedef struct Item { char pad[48]; int field; } Item;

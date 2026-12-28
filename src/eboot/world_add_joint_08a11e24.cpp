@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a11e24 end=0x08a11ec8 symbol=FUN_08a11e24 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp19o, Claude Opus 5.5): a std::vector-style push_back with an iterator class whose end() is built from a reference to the finish pointer; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp19o, Claude Opus 5.5): a std::vector-style push_back with an iterator class whose end() is built from a reference to the finish pointer; exact match verified; names and types await human review. */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 
 struct Joint_08a11e24 {

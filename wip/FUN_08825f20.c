@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08825f20 end=0x0882600c symbol=FUN_08825f20 lang=c99 cc=gcc171-Os rodata=0x08bab5c8 */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef unsigned int uint;
 typedef struct { float x, low, high, step; } State;
 int FUN_08825f20(State *param_1,float *param_2,uint param_3)

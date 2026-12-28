@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896f964 end=0x0896fa34 symbol=FUN_0896f964 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Kind { char pad[12]; int kind; };
 struct Item { char pad[16]; struct Kind *k; };
 struct Stack { struct Item **base; short idx; };

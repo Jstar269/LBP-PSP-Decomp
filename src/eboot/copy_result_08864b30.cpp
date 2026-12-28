@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08864b30 end=0x08864c3c symbol=FUN_08864b30 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_0887fcf0_0887fcf0.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_0887fcf0_0887fcf0.cpp; exact match verified; names and types await human review. */
 #include "lbp/request_handle.h"
 
 struct Result_08864b30 : PostedRef { char unk_08[40]; PostedRef *value; };

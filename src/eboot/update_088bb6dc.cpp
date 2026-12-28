@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088bb6dc end=0x088bb890 symbol=FUN_088bb6dc lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp21h, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp21h, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Owned { virtual ~Owned(); };
 struct Status { unsigned char pad[80]; bool flag_50; };
 struct Item;

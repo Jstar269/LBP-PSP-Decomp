@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088741f0 end=0x088742a4 symbol=FUN_088741f0 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-sonnet-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-sonnet-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Pool {
   char pad[32];
   char lock[1];

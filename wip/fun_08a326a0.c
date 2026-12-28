@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a326a0 end=0x08a3286c symbol=FUN_08a326a0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp13d, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp13d, Codex GPT-6); names and types await human review. */
 extern void FUN_08a34774(void *,void *,int), FUN_08a56ec8(void *,void *,void *), FUN_08954e6c(void *,void *,int,int), FUN_0895541c(void *); extern int FUN_08954cc4(void *);
 typedef struct Stream { char pad[4]; char *cur; char pad2[12]; int size; char pad3[24]; void *flag; } Stream;
 static inline void put(Stream *s,int value) { if(!FUN_08954cc4(s->flag)) __builtin_memcpy(s->cur,&value,4); s->cur+=4; s->size+=4; }

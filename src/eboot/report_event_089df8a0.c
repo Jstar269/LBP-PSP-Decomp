@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089df8a0 end=0x089df9b4 symbol=FUN_089df8a0 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_08974660.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_08974660.c; exact match verified; names and types await human review. */
 #include "lbp/events_types.h"
 struct Target_089df8a0;
 struct Source_089df8a0;

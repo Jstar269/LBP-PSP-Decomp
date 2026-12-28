@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089f73b8 end=0x089f73ec symbol=FUN_089f73b8 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/shape_ctor_08a0adf8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/shape_ctor_08a0adf8.cpp; exact match verified; names and types await human review. */
 struct Obj_089f73b8 {
     void *const *vtable;
     int pad[(0x24 - 4) / 4];

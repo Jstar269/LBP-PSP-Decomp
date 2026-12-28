@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0893ddec end=0x0893df70 symbol=FUN_0893ddec lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. Looks a resource up by an 8-byte key in the manager (DAT_08be84a8) and, if absent, creates it, through an intrusive reference-counted pointer (count at +8 under the mutex at +20, release FUN_088050b8): the lookup result is converted from the base pointer (three AddRefs, two temporaries released). */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. Looks a resource up by an 8-byte key in the manager (DAT_08be84a8) and, if absent, creates it, through an intrusive reference-counted pointer (count at +8 under the mutex at +20, release FUN_088050b8): the lookup result is converted from the base pointer (three AddRefs, two temporaries released). */
 struct Key { unsigned a, b; };
 extern "C" void FUN_08ad3088(void *m);
 extern "C" void FUN_08ad2810(void *m);

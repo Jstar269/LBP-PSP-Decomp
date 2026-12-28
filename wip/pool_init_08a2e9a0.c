@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a2e9a0 end=0x08a2ea74 symbol=FUN_08a2e9a0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Pool {
     char *mem;
     char **free_list;

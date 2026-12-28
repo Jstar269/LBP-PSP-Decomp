@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d9c68 end=0x089d9ce0 symbol=FUN_089d9c68 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp2b, DeepSeek through Freebuff): the short at +0xe is read with lh (signed) in retail, so both comparisons use a signed short instead of the translation's unsigned one; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp2b, DeepSeek through Freebuff): the short at +0xe is read with lh (signed) in retail, so both comparisons use a signed short instead of the translation's unsigned one; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

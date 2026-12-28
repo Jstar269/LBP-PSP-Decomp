@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886a424 end=0x0886a4f8 symbol=FUN_0886a424 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); near match; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); near match; names and types await human review. */
 
 struct Mutex { int a; };
 extern Mutex DAT_08bef8f4;

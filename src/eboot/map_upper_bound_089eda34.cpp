@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089eda34 end=0x089eda78 symbol=FUN_089eda34 lang=c++ cc=gcc404xs-O2 */
 /* Clone of src/eboot/map_upper_bound_08a51a78.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/map_lower_bound_089ed8c8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/map_lower_bound_089ed8c8.cpp; exact match verified; names and types await human review. */
 struct Node_089eda34 {
     int pad0;
     int pad1;

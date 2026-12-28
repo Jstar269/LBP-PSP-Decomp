@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088eaf2c end=0x088eb018 symbol=FUN_088eaf2c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp1a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp1a, Codex GPT-6); exact match verified; names and types await human review. */
 typedef struct Ref { void **vtable; int count; } Ref;
 typedef struct Node { int pad[2]; struct Node *left,*right; int value; Ref *ref; } Node;
 typedef struct Tree { int pad; Node *header,*root,*first,*last; int count; } Tree;

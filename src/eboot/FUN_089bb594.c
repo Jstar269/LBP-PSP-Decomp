@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089bb594 end=0x089bb62c symbol=FUN_089bb594 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag gen) corrected by hand (lane lbp3d, Claude Sonnet 5.5): typed with structs (guard object with two index/array pairs) and merged the duplicated branches into one condition; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag gen) corrected by an AI agent (lane lbp3d, Claude Sonnet 5.5): typed with structs (guard object with two index/array pairs) and merged the duplicated branches into one condition; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ec60c end=0x089ec758 symbol=FUN_089ec60c lang=c++ cc=gcc404xs-O2 rodata=0x08bb3660 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-app-frame, Claude Code); exact match verified; names and types await human review. */
 #include "lbp/app_frame.h"
 
 struct Sim;

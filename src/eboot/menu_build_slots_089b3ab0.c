@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089b3ab0 end=0x089b3bec symbol=FUN_089b3ab0 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp4a, Claude Sonnet 5.5): typed the array at +0x90 as {int **data; short first, count;} and wrote the empty counting loop as a for loop (retail keeps it); exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp4a, Claude Sonnet 5.5): typed the array at +0x90 as {int **data; short first, count;} and wrote the empty counting loop as a for loop (retail keeps it); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a10e44 end=0x08a10f1c symbol=_ZN14World_08a10e445ClearEv lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Body_08a0febc {
   ~Body_08a0febc();
 };

@@ -30,20 +30,46 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpgate
 import lbpmatch as M
 
-# The note kinds the campaign importer accepts (campaign reports/import_hst_sources_v14.py KIND_PATTERNS; keep
-# them identical): a note the importer cannot classify keeps the source out of the ledger. hst-decomp's template kind
-# (hsttmpl.py) is left out: this project has no template tool, and CONTRIBUTING.md lists exactly these kinds.
+# The note kinds CONTRIBUTING.md lists. A "template" note is one of the static initialisers a script wrote from a matched
+# one; it is not hst-decomp's kind of that name (hsttmpl.py), a tool this project does not have.
 NOTE_KINDS = (("clone", re.compile(r"Clone of src/\S+ \(lbpclone\.py tag [\w./-]+\)")),
               ("xclone", re.compile(r"Clone of hst-decomp src/\S+ \(lbpxclone\.py tag [\w./-]+\)")),
-              ("corrected", re.compile(r"Ghidra pseudocode \(lbpgen\.py tag [^)]+\) corrected by hand")),
+              ("corrected", re.compile(r"Ghidra pseudocode \(lbpgen\.py tag [^)]+\) corrected by (?:hand|an AI agent)\b")),
               ("generated", re.compile(r"Mechanical translation of Ghidra pseudocode \(lbpgen\.py tag [\w./-]+\)")),
               ("m2c", re.compile(r"Mechanical translation of the disassembly \(m2c [0-9a-f]{7,40}, lbpm2c\.py tag [\w./-]+\)")),
               ("library", re.compile(r"Library source: newlib |^\s*zlib \d+\.\d+\.\d+ \(zlib\.net, ")),
-              ("hand", re.compile(r"Hand-written reconstruction\b")))
+              ("template", re.compile(r"Template instance of src/\S+ \(")),
+              ("hand", re.compile(r"Hand-written reconstruction\b")),
+              ("agent", re.compile(r"(?:Reconstruction by an AI agent|AI-assisted reconstruction)\b")))
+# What a note says about a person, and the same about an agent.
+PERSON_WORDS = (("Hand-written reconstruction", "Reconstruction by an AI agent"), ("corrected by hand", "corrected by an AI agent"))
+AGENT_NAMED = re.compile(r"\blane\b|\b(?:Claude|Sonnet|Opus|Haiku|Codex|GPT|Gemini|Antigravity|DeepSeek|OpenCode)\b", re.I)
 # One-line comments that may sit between the header and the note (pointers such as a docs/ reference), as in
 # hst-decomp (hstlint.provenance_note).
 ANNOTATIONS_BEFORE_NOTE = 2
 LEADING_COMMENT = re.compile(r"[ \t]*\n?[ \t]*/\*(.*?)\*/", re.S)
+
+
+def says_a_person(note: str) -> bool:
+    """Does the note say that a person wrote or corrected the source? CONTRIBUTING.md: those words are for a person's own
+    work, never for an agent's."""
+    return any(person in note for person, _ in PERSON_WORDS)
+
+
+def names_an_agent(note: str) -> bool:
+    """Does the note that says a person did it name a lane or a tool in its first brackets after those words?"""
+    for person, _ in PERSON_WORDS:
+        m = re.search(re.escape(person) + r"[^;:(]*\(([^;]*?)\)", note)
+        if m and AGENT_NAMED.search(m[1]):
+            return True
+    return False
+
+
+def agent_words(note: str) -> str:
+    """The note with an agent in the place of the person."""
+    for person, agent in PERSON_WORDS:
+        note = note.replace(person, agent)
+    return note
 
 
 def provenance_note(text: str) -> tuple[str | None, str]:
@@ -60,7 +86,7 @@ def provenance_note(text: str) -> tuple[str | None, str]:
         if not m:
             break
         seen.append(m.group(0).strip())
-        kind = next((k for k, rx in NOTE_KINDS if rx.search(m.group(1))), None)
+        kind = next((k for k, rx in NOTE_KINDS if rx.match(m.group(1).lstrip())), None)
         if kind:
             return kind, m.group(0).strip()
         if "\n" in m.group(1):                  # an annotation is one line; a longer comment is not one

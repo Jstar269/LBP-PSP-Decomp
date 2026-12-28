@@ -48,8 +48,19 @@ source that carries the notice). `tools/lbpreuse.py` reads the notices in each s
 |---|---|---|---|---|---|---|
 | `src/eboot/_Balloc_08ba8c50.c` | direct | 1.14.0 | `newlib/libc/stdlib/mprec.c` | `_Balloc` | Gay-AT-T, OAR, Birgmeier | `7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23` |
 | `src/eboot/__errno_08aca124.c` | direct | 1.14.0 | `newlib/libc/errno/errno.c` | `__errno` | Red-Hat, Birgmeier | `7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23` |
+| `src/eboot/__ieee754_acosf_08b85298.c` | direct | 1.12.0 | `newlib/libm/math/ef_acos.c` | `__ieee754_acosf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__ieee754_asinf_08b855ec.c` | direct | 1.12.0 | `newlib/libm/math/ef_asin.c` | `__ieee754_asinf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__ieee754_atan2f_08b85930.c` | direct | 1.12.0 | `newlib/libm/math/ef_atan2.c` | `__ieee754_atan2f` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__ieee754_expf_08b85c1c.c` | direct | 1.12.0 | `newlib/libm/math/ef_exp.c` | `__ieee754_expf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/__ieee754_fmodf_08b85e80.c` | direct | 1.12.0 | `newlib/libm/math/ef_fmod.c` | `__ieee754_fmodf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__ieee754_logf_08b86068.c` | direct | 1.12.0 | `newlib/libm/math/ef_log.c` | `__ieee754_logf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__ieee754_powf_08b86324.c` | direct | 1.12.0 | `newlib/libm/math/ef_pow.c` | `__ieee754_powf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__ieee754_rem_pio2f_08b86acc.c` | direct | 1.12.0 | `newlib/libm/math/ef_rem_pio2.c` | `__ieee754_rem_pio2f` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/__ieee754_sqrtf_08b86e5c.c` | direct | 1.12.0 | `newlib/libm/math/ef_sqrt.c` | `__ieee754_sqrtf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__kernel_cosf_08b86f94.c` | direct | 1.12.0 | `newlib/libm/math/kf_cos.c` | `__kernel_cosf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__kernel_rem_pio2f_08b870e4.c` | direct | 1.12.0 | `newlib/libm/math/kf_rem_pio2.c` | `__kernel_rem_pio2f` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__kernel_sinf_08b87928.c` | direct | 1.12.0 | `newlib/libm/math/kf_sin.c` | `__kernel_sinf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/__kernel_tanf_08b87a00.c` | direct | 1.12.0 | `newlib/libm/math/kf_tan.c` | `__kernel_tanf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/__mcmp_08ba85b8.c` | direct | 1.14.0 | `newlib/libc/stdlib/mprec.c` | `__mcmp` | Gay-AT-T, OAR, Birgmeier | `7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23` |
 | `src/eboot/__mdiff_08ba861c.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `__mdiff` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/__sccl_08ba4a3c.c` | direct | 1.12.0 | `newlib/libc/stdio/vfscanf.c` | `__sccl` | UCB-Advertising-Notice, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
@@ -65,22 +76,28 @@ source that carries the notice). `tools/lbpreuse.py` reads the notices in each s
 | `src/eboot/__swsetup_08ba635c.c` | direct | 1.12.0 | `newlib/libc/stdio/wsetup.c` | `__swsetup` | UCB-Advertising-Notice, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_b2d_08ba8848.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `_b2d` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_calloc_r_08ba95b0.c` | direct | 1.12.0 | `newlib/libc/stdlib/mallocr.c` | `_calloc_r` | UCB-Advertising-Notice, Red-Hat, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/_close_r_08ba64a4.c` | direct | 1.12.0 | `newlib/libc/reent/closer.c` | `_close_r` | OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/_dtoa_r_08ba6758.c` | direct | 1.12.0 | `newlib/libc/stdlib/dtoa.c` | `_dtoa_r` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_free_r_08b9d1b4.c` | direct | 1.12.0 | `newlib/libc/stdlib/mallocr.c` | `_free_r` | UCB-Advertising-Notice, Red-Hat, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_fstat_r_08b9d4c4.c` | direct | 1.12.0 | `newlib/libc/reent/fstatr.c` | `_fstat_r` | OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_init_signal_r_08ba0670.c` | direct | 1.14.0 | `newlib/libc/signal/signal.c` | `_init_signal_r` | Red-Hat, OAR, Birgmeier | `7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23` |
 | `src/eboot/_kill_r_08ba07ec.c` | direct | 1.12.0 | `newlib/libc/reent/signalr.c` | `_kill_r` | OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_lseek_r_08ba7d10.c` | direct | 1.12.0 | `newlib/libc/reent/lseekr.c` | `_lseek_r` | OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_lshift_08ba8460.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `_lshift` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/_malloc_r_08b9de30.c` | direct | 1.12.0 | `newlib/libc/stdlib/mallocr.c` | `_malloc_r` | UCB-Advertising-Notice, Red-Hat, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_malloc_trim_r_08b9d090.c` | direct | 1.12.0 | `newlib/libc/stdlib/mallocr.c` | `_malloc_trim_r` | UCB-Advertising-Notice, Red-Hat, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_mbrtowc_r_08ba7d88.c` | direct | 1.14.0 | `newlib/libc/stdlib/mbrtowc.c` | `_mbrtowc_r` | UCB-Advertising-Notice, Red-Hat, OAR, Birgmeier | `7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23` |
 | `src/eboot/_mktm_r_08b9ef28.c` | direct | 1.12.0 | `newlib/libc/time/mktm_r.c` | `_mktm_r` | Red-Hat, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_multadd_08ba7e48.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `_multadd` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_multiply_08ba8100.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `_multiply` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/_pow5mult_08ba8320.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `_pow5mult` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_raise_r_08ba06d4.c` | direct | 1.12.0 | `newlib/libc/signal/signal.c` | `_raise_r` | Red-Hat, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_ratio_08ba8b8c.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `_ratio` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/_read_r_08ba8d34.c` | direct | 1.12.0 | `newlib/libc/reent/readr.c` | `_read_r` | OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_realloc_r_08b9fc20.c` | direct | 1.12.0 | `newlib/libc/stdlib/mallocr.c` | `_realloc_r` | UCB-Advertising-Notice, Red-Hat, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_s2b_08ba7f58.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `_s2b` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_sbrk_r_08ba0600.c` | direct | 1.12.0 | `newlib/libc/reent/sbrkr.c` | `_sbrk_r` | OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/_strtod_r_08ba130c.c` | direct | 1.12.0 | `newlib/libc/stdlib/strtod.c` | `_strtod_r` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_strtol_r_08ba25bc.c` | direct | 1.12.0 | `newlib/libc/stdlib/strtol.c` | `_strtol_r` | UCB-BSD-4-Clause, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_strtoul_r_08ba910c.c` | direct | 1.12.0 | `newlib/libc/stdlib/strtoul.c` | `_strtoul_r` | UCB-BSD-4-Clause, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/_ulp_08ba87c8.c` | direct | 1.12.0 | `newlib/libc/stdlib/mprec.c` | `_ulp` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
@@ -107,10 +124,13 @@ source that carries the notice). `tools/lbpreuse.py` reads the notices in each s
 | `src/eboot/memchr_08b9e624.c` | direct | 1.14.0 | `newlib/libc/string/memchr.c` | `memchr` | Red-Hat, Birgmeier | `7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23` |
 | `src/eboot/memcmp_08b9e714.c` | direct | 1.14.0 | `newlib/libc/string/memcmp.c` | `memcmp` | Red-Hat, Birgmeier | `7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23` |
 | `src/eboot/memset_08b9eb88.c` | direct | 1.12.0 | `newlib/libc/machine/mips/memset.c` | `memset` | Red-Hat, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/powf_08b84c50.c` | direct | 1.12.0 | `newlib/libm/math/wf_pow.c` | `powf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/printf_08b9fb0c.c` | direct | 1.12.0 | `newlib/libc/stdio/printf.c` | `printf` | UCB-Advertising-Notice, Red-Hat, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/putc_unlocked_08b9ce78.c` | direct | 1.14.0 | `newlib/libc/stdio/putc_u.c` | `putc_unlocked` | UCB-Advertising-Notice, OAR, Birgmeier | `7db55671132c2943dbbdadfaa954915c23dbc329168575a42bb940ef4bf50a23` |
+| `src/eboot/quorem_08ba6514.c` | direct | 1.12.0 | `newlib/libc/stdlib/dtoa.c` | `quorem` | Gay-AT-T, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/rand_08b9fb64.c` | direct | 1.12.0 | `newlib/libc/stdlib/rand.c` | `rand` | Red-Hat, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/rint_08b87ca0.c` | direct | 1.12.0 | `newlib/libm/common/s_rint.c` | `rint` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
+| `src/eboot/scalbnf_08b87ef0.c` | direct | 1.12.0 | `newlib/libm/common/sf_scalbn.c` | `scalbnf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/sinf_08b842a8.c` | direct | 1.12.0 | `newlib/libm/math/sf_sin.c` | `sinf` | Sun-fdlibm, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/snprintf_08ba0868.c` | direct | 1.12.0 | `newlib/libc/stdio/snprintf.c` | `snprintf` | UCB-Advertising-Notice, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |
 | `src/eboot/sprintf_08ba08f4.c` | direct | 1.12.0 | `newlib/libc/stdio/sprintf.c` | `sprintf` | UCB-Advertising-Notice, OAR, Birgmeier | `93ed7c1df0f04656b119745671b08b43befdc0a420b5752ea99ff0057f0238ea` |

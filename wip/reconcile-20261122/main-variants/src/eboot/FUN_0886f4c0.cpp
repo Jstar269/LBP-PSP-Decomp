@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886f4c0 end=0x0886f568 symbol=FUN_0886f4c0 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp17a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17a, Codex GPT-6); exact match verified; names and types await human review. */
 struct NewObject {
   virtual void method0();
   virtual void method1();

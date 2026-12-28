@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089adc10 end=0x089adc4c symbol=FUN_089adc10 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Src;
 struct SrcVt { void *slot[3]; float (*eval)(struct Src *, float); };
 struct Src { const struct SrcVt *vt; };

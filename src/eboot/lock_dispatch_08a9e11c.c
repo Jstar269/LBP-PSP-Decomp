@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9e11c end=0x08a9e1a8 symbol=FUN_08a9e11c lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vd, Gemini 4 Neon), after src/eboot/FUN_0895945c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vd, Gemini 4 Neon), after src/eboot/FUN_0895945c.c; exact match verified; names and types await human review. */
 struct Iface_08a9e11c;
 struct IfaceVtbl_08a9e11c {
     void *pad_00[9];

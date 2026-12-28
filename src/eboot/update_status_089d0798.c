@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d0798 end=0x089d0880 symbol=FUN_089d0798 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/build_status_089c8040.c.; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/build_status_089c8040.c.; exact match verified; names and types await human review. */
 #include "lbp/page_status_text.h"
 struct Status_089d0798 {
     char unk_00[16];

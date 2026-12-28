@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088a1ad4 end=0x088a1bb4 symbol=FUN_088a1ad4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Reg Reg;
 typedef struct Pk { int v; } __attribute__((packed)) Pk;
 typedef struct Obj {

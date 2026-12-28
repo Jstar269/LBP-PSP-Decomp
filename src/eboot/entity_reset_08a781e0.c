@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a781e0 end=0x08a782a0 symbol=FUN_08a781e0 lang=c99 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-sackboy-jump, Claude Code); exact match verified; names and types await human review. */
 struct Handle;
 struct Source { int pad_00; int id; };   /* id at +4 */
 struct Part { char data[0x40]; };

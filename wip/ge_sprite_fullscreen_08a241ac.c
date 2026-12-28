@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a241ac end=0x08a2427c symbol=FUN_08a241ac lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-flip-ge, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-flip-ge, Claude Sonnet); exact match verified; names and types await human review. */
 typedef unsigned int uint;
 typedef unsigned short ushort;
 struct GeBlock {

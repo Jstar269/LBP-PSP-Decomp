@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0895d380 end=0x0895d3a4 symbol=FUN_0895d380 lang=c99 cc=gcc402x-O1 */
-/* Hand-written reconstruction (external matching lane lbp5a); exact match verified under cc=gcc402x-O1 after a compiler-profile sweep (lane lbp20s, Claude Opus 5.5); names and types await human review. */
+/* Reconstruction by an AI agent (external matching lane lbp5a, Codex GPT-6); exact match verified under cc=gcc402x-O1 after a compiler-profile sweep (lane lbp20s, Claude Opus 5.5); names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

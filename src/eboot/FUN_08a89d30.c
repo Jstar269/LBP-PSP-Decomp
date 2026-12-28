@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a89d30 end=0x08a89de0 symbol=FUN_08a89d30 lang=c99 cc=gcc404xs-O2 */
 /* Clone of src/eboot/FUN_08a89c80.c (lbpclone.py tag c19): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. This unit is gcc404xs-O2 (conditional blocks laid out of line). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. This unit is gcc404xs-O2 (conditional blocks laid out of line). */
 struct Obj {
   void *vt;
   char pad4[0x98];

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b6094 end=0x088b6128 symbol=FUN_088b6094 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
 struct ItemList {
   unsigned char pad_00[0xe8];
   int count;

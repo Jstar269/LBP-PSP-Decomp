@@ -9,6 +9,40 @@ struct FileCallbackResult {
     unsigned unk_38;
     unsigned short flags;
 };
+/* The 20-byte digest object of the pool at 0x08be8418. */
+struct PathDigest {
+    virtual void v0();
+    virtual void v1();
+    virtual void destroy();
+    int refs;
+    int digest[6];
+
+    PathDigest();
+};
+
+/* A text copied into a memory stream (constructor FUN_088736d8). */
+struct TextStream {
+    virtual void v0();
+    virtual void destroy();
+    int refs;
+    int unk_08[15];
+
+    TextStream(unsigned length, const char *text);
+};
+
+struct PathVector {
+    float v[4];
+
+    void set(float x, float y, float z, float w)
+    {
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
+        v[3] = w;
+    }
+    void set(const PathVector &from) { set(from.v[0], from.v[1], from.v[2], from.v[3]); }
+};
+
 struct PathTaskOwner {
     virtual void v0();
     virtual void destroy();
@@ -16,7 +50,12 @@ struct PathTaskOwner {
     virtual void v3();
     virtual void fail();
     int refs, pending;
-    char data[84];
+    char data[36];
+    int unk_30, unk_34, unk_38, unk_3c;
+    PathDigest *digest;
+    char unk_44[8];
+    TextStream *text;
+    PathVector unk_50;
     int index;
 };
 struct FileCallbackOwner {

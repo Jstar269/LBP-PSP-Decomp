@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a6ca94 end=0x08a6cb38 symbol=FUN_08a6ca94 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/copy_block_08a9a114.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/copy_block_08a9a114.cpp; exact match verified; names and types await human review. */
 #include "lbp/controller_layout.h"
 extern "C" {
     void FUN_08a6aed4(Controller *, const Controller *);

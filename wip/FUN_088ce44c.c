@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ce44c end=0x088ce524 symbol=FUN_088ce44c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10b, Sonnet 5.5); NEAR, not verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10b, Sonnet 5.5); NEAR, not verified; names and types await human review. */
 struct Blk { int w[5]; };
 struct PBlk { char b[20]; };
 struct T { struct Blk blk; char pad0[34]; short s54, s56, s58; unsigned char c60, c61; char pad1[2]; int w64, w68, w72, w76; };

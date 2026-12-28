@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08844050 end=0x088440d8 symbol=FUN_08844050 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Child {
   void (**vtable)(struct Child *);
   char pad[0x24];

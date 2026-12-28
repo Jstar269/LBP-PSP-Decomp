@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08936db4 end=0x08936e20 symbol=FUN_08936db4 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/FUN_089343d8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/FUN_089343d8.cpp; exact match verified; names and types await human review. */
 extern "C" {
     void FUN_08930d74(void *p);
     void *FUN_08b898a0(void *n);

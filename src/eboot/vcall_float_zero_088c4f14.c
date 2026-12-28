@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088c4f14 end=0x088c4f98 symbol=FUN_088c4f14 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp4a; exact under psp-gcc-4.0.4w, the 4.0.4x kit adopted 2026-11-04); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4a; exact under psp-gcc-4.0.4w, the 4.0.4x kit adopted 2026-11-04, Claude Code, Opus 5.5); exact match verified; names and types await human review. */
 struct Obj;
 struct VT { int pad[41]; void (*fn)(struct Obj *, float); };
 struct Obj { struct VT *vt; };

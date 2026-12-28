@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08869688 end=0x088697d0 symbol=FUN_08869688 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_088695a8_088695a8.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_088695a8_088695a8.c; exact match verified; names and types await human review. */
 #include "lbp/counted_tree_cleanup.h"
 
 extern int FUN_08882440(int), FUN_08882458(int);

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08911ab0 end=0x08911afc symbol=FUN_08911ab0 lang=c99 rodata=0x08bac1b4 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp4d, Claude Sonnet 5.5): struct field access, float 2.0f field store, global read into a local before the stores; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp4d, Claude Sonnet 5.5): struct field access, float 2.0f field store, global read into a local before the stores; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

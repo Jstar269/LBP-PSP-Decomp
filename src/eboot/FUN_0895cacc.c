@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0895cacc end=0x0895cba8 symbol=FUN_0895cacc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Arr { int pad; char *base; };
 extern void *DAT_08bf03b8;
 extern int FUN_0896f3c0(void *o);

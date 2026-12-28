@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880639c end=0x08806440 symbol=FUN_0880639c lang=c99 */
 /* Clone of src/eboot/FUN_08805ac8.c (lbpclone.py tag c19): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct View {
   const char *p;
   int len;

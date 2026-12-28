@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08964ac4 end=0x08964b88 symbol=FUN_08964ac4 lang=c99 rodata=0x08babd28 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Link { struct Link *next; };
 struct Sub { char pad[564]; struct Link head; };
 struct G { int a; int pad; int b; int pad2; int pad3; struct Sub *sub; };

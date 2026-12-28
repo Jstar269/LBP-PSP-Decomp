@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08aa38d4 end=0x08aa3950 symbol=FUN_08aa38d4 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wd, Gemini 4 Neon), after src/eboot/flag_and_vcall_0891c124.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wd, Gemini 4 Neon), after src/eboot/flag_and_vcall_0891c124.c; exact match verified; names and types await human review. */
 struct Pair_08aa38d4 {
     int first;
     int second;

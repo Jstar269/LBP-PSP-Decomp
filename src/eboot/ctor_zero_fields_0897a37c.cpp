@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0897a37c end=0x0897a3a4 symbol=FUN_0897a37c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): sets the vtable pointer, clears five words and a byte; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): sets the vtable pointer, clears five words and a byte; exact match verified; names and types await human review. */
 extern char DAT_08bbd940[];
 struct Obj_0897a37c {
     void *vptr;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08869b5c end=0x08869c88 symbol=FUN_08869b5c lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ua, GPT-6.3 Astra), after src/eboot/tree_release_088532c0.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ua, GPT-6.3 Astra), after src/eboot/tree_release_088532c0.c; exact match verified; names and types await human review. */
 #include "lbp/counted_tree_cleanup.h"
 typedef struct Link_08869b5c { struct Link_08869b5c *next, *prev; } Link_08869b5c;
 typedef struct Entry_08869b5c { Link_08869b5c link; CountedSlot *value; } Entry_08869b5c;

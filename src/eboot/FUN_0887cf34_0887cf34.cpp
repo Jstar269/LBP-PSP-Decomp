@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887cf34 end=0x0887d014 symbol=FUN_0887cf34 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); matching idiom: volatile on Sub::state; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); matching idiom: volatile on Sub::state; exact match verified; names and types await human review. */
 
 extern "C" void FUN_08878dc8(void *);
 extern "C" int FUN_0887c14c(void *, void *, int);

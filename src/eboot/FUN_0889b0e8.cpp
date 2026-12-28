@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0889b0e8 end=0x0889b1ac symbol=FUN_0889b0e8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; matching idiom: assign the Vec view in the loop condition to preserve the per-iteration address calculation; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17c, Codex GPT-6); exact match verified; matching idiom: assign the Vec view in the loop condition to preserve the per-iteration address calculation; names and types await human review. */
 struct Vec { void **start; void **end; void **limit; };
 struct Buffer { void **start; void **end; };
 struct State { int prefix[3]; Vec items; Buffer pending; };

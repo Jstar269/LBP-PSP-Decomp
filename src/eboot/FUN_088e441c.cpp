@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e441c end=0x088e447c symbol=FUN_088e441c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Pair { int a, b; };
 extern int DAT_08bb440c;
 extern "C" int FUN_088e3e74(void *a, int b, int c, int d);

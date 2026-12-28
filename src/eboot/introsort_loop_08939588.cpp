@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08939588 end=0x0893988c symbol=FUN_08939588 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/post_message_089487a8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wb, Gemini 4 Neon), after src/eboot/post_message_089487a8.cpp; exact match verified; names and types await human review. */
 #include "lbp/message_sort_types.h"
 
 extern "C" {

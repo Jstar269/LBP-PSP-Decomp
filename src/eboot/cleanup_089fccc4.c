@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089fccc4 end=0x089fcd1c symbol=FUN_089fccc4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/cleanup_089914dc.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/cleanup_089914dc.c; exact match verified; names and types await human review. */
 extern char DAT_08bc2de8;
 extern void FUN_08a9e0c4(void *);
 extern void FUN_089fa9e0(void *);

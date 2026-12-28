@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08914770 end=0x08914814 symbol=FUN_08914770 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp18b, GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp18b, GPT-6); exact match verified; names and types await human review. */
 struct Owner { char pad0[0x30]; int *list; char pad1[0x1c]; unsigned char active; char pad2[3]; void *value; };
 extern int FUN_08baa89c(void);
 extern void FUN_08baa8d4(int);

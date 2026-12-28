@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d1f70 end=0x089d2008 symbol=FUN_089d1f70 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane astra1212-c). Exact match verified. Names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-c, Codex). Exact match verified. Names and types await human review. */
 #include "lbp/rd3b_list.h"
 
 struct Entry {

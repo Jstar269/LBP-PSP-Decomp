@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887af44 end=0x0887b02c symbol=_Z12FUN_0887af44P4TreeRK4Name lang=c++ */
 /* Clone of src/eboot/rb_insert_unique_0887a47c.cpp (lbpclone.py tag c16): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. A std::map/std::set insert_unique instance (libstdc++ 4.0 _Rb_tree::insert_unique) keyed by a C string ordered with strcmp (FUN_08ba0d98): FUN_08b898a8 is _Rb_tree_decrement, FUN_0887ae40 the instance's _M_insert. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. A std::map/std::set insert_unique instance (libstdc++ 4.0 _Rb_tree::insert_unique) keyed by a C string ordered with strcmp (FUN_08ba0d98): FUN_08b898a8 is _Rb_tree_decrement, FUN_0887ae40 the instance's _M_insert. */
 struct Name { char s[1]; };
 struct Node { int color; Node *parent; Node *left; Node *right; Name key; };
 struct Tree { int compare; Node header; unsigned count; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08934128 end=0x08934288 symbol=FUN_08934128 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, Gemini 4 Neon), after src/eboot/release_lists_0886b7ac.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, Gemini 4 Neon), after src/eboot/release_lists_0886b7ac.c; exact match verified; names and types await human review. */
 #include "lbp/pending_completion.h"
 
 struct Entry_08934128 : CompletionQueue {

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b352c end=0x088b35a8 symbol=FUN_088b352c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern "C" void FUN_08804f3c(void *h);
 extern "C" void FUN_08804f34() __attribute__((weak));
 struct IFace { int pad[2]; unsigned char b8; char pad2[8]; unsigned char b17; };

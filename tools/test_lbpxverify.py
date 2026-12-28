@@ -108,9 +108,10 @@ class IndependenceTests(unittest.TestCase):
         good = "/* LBPMATCH module=M start=0x10 end=0x20 symbol=f lang=c99 rodata=0x100 */"
         self.assertEqual(X.parse_header(good)["placed"], {"rodata": 0x100})
         for bad in ("int x;", good.replace("lang", "colour"), good.replace("end=0x20", "end=0x10"),
-                    good.replace(" */", " start=0x10 */"), good.replace("symbol=f", "")):
+                    good.replace(" */", " start=0x10 */"), good.replace(" */", " lits=own */"), good.replace("symbol=f", "")):
             with self.assertRaises(X.Refusal, msg=bad):
                 X.parse_header(bad)
+        self.assertEqual(X.parse_header(good.replace(" */", " lits=pool */"))["placed"], {"rodata": 0x100})
         two = X.parse_header(good.replace(" */", " helpers=g@0x30-0x40 */"))
         self.assertEqual(two["functions"], [("f", 0x10, 0x20), ("g", 0x30, 0x40)])
         with self.assertRaises(X.Refusal):

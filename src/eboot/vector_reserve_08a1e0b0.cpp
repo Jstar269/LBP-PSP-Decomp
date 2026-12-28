@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a1e0b0 end=0x08a1e240 symbol=_ZN12ObjectVectorI15RefPtr_08a1e0b015Copier_08a1e0b0E7reserveEj lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/vector_reserve_08a4568c.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/vector_reserve_08a4568c.cpp; exact match verified; names and types await human review. */
 #include "lbp/std_vector.h"
 
 extern "C" {

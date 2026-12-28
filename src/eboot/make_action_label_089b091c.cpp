@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089b091c end=0x089b0a30 symbol=FUN_089b091c lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/layout_label_089c3728.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/layout_label_089c3728.cpp; exact match verified; names and types await human review. */
 extern "C" {
 #include "lbp/caption_slots.h"
 #include "lbp/events_types.h"

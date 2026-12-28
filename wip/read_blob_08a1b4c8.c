@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a1b4c8 end=0x08a1b57c symbol=FUN_08a1b4c8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Blob { void *buf; int pad4; unsigned int len; } Blob;
 typedef struct Reader { int pad0; char *base; char *cur; int pad0c; int off; } Reader;
 extern void FUN_08a9df6c(void *p);

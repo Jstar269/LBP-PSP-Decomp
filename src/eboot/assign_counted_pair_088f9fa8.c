@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f9fa8 end=0x088fa108 symbol=FUN_088f9fa8 lang=c99 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-timers-misc, Claude Code); exact match verified; names and types await human review. */
 struct Counted;
 
 struct CountedVtbl {

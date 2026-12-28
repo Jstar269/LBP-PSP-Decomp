@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088506ac end=0x08850780 symbol=FUN_088506ac lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Str {
   char pad[12];
   char data[20];

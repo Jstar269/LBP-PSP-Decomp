@@ -600,7 +600,7 @@ class LbpSpecificTests(unittest.TestCase):
 
     def test_comparison_code_names_the_lbp_tools(self) -> None:
         self.assertEqual(set(P.COMPARISON_CODE), {"tools/lbpmatch.py", "tools/lbpgate.py", "tools/lbpconfig.py",
-                                                  "tools/lbpproof.py", "tools/lbppromote.py"})
+                                                  "tools/lbpproof.py", "tools/lbppromote.py", "tools/lbplits.py"})
 
     def test_toolchain_diff_names_added_profiles_and_the_primary(self) -> None:
         old = {"profiles": {"gcc404xs-Os": {"flags": "-Os"}}, "primary": "gcc404xs-Os"}

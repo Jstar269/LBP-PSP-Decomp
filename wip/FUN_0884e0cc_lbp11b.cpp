@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884e0cc end=0x0884e22c symbol=FUN_0884e0cc lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp11b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct W5 { int w[5]; } __attribute__((packed));
 struct Obj {
   virtual void v0();

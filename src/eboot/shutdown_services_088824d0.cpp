@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088824d0 end=0x0888255c symbol=FUN_088824d0 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/FUN_08882470.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/FUN_08882470.cpp; exact match verified; names and types await human review. */
 extern unsigned char DAT_08bee058;
 extern void *DAT_08bee008;
 extern "C" void FUN_08892968(void *);

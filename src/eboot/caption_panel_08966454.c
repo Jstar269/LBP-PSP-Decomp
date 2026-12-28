@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08966454 end=0x08966598 symbol=FUN_08966454 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/caption_menu_089b081c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/caption_menu_089b081c.c; exact match verified; names and types await human review. */
 #include "lbp/caption_slots.h"
 extern const unsigned short *FUN_08970dbc(struct CaptionResources *, int);
 extern void FUN_089d222c(struct ScreenLabel *, int);

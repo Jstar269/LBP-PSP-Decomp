@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08911afc end=0x08911ba0 symbol=FUN_08911afc lang=c99 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-sackboy-jump, Claude Code); exact match verified; names and types await human review. */
 struct Config {
   char pad_00[4];
   unsigned char enabled;

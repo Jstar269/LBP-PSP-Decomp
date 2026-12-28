@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a51a78 end=0x08a51abc symbol=FUN_08a51a78 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/map_lower_bound_089ed8c8.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/map_lower_bound_089ed8c8.cpp; exact match verified; names and types await human review. */
 struct Node_08a51a78 {
     int pad0;
     int pad1;

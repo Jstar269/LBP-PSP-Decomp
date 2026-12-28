@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0897f590 end=0x0897f684 symbol=FUN_0897f590 lang=c99 rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 /* The 1.8f stored to self+128 is read through DAT_08bb393c (its literal sits in another rodata block than the 1.0f). */
 struct Ref { int a; int b; };
 struct Tmp { int a; int b; struct Ref r; };

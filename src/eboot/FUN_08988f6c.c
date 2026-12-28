@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08988f6c end=0x0898904c symbol=FUN_08988f6c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Rc { int pad0[2]; int count; int pad1[2]; int lock[1]; };
 struct M { struct Rc *a; struct Rc *b; int c; int d; };
 struct Node {

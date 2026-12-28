@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0885013c end=0x0885025c symbol=_ZThn8_N12Obj_08850148D0Ev lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the deleting destructor (D0) of Obj_08850148; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the deleting destructor (D0) of Obj_08850148; exact match verified; names and types await human review. */
 /* Obj_08850148 derives from PA_08baedc0 (vtable 0x08baedb8) and PB_08baedd8 (vtable 0x08baedd0), both with inline destructors over the root class 0x0894a260; list members (pool-allocated nodes freed under the pool lock) at +20 (node 16 bytes), +28 (node 28 bytes); vtable 0x08baed90 with 3 primary slots. */
 struct Pool {
     char pad[32];

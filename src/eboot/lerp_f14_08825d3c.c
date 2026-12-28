@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08825d3c end=0x08825d6c symbol=FUN_08825d3c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp6d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct O { char pad[0x14]; float *f; };
 float FUN_08825d3c(float x, struct O *o)
 {

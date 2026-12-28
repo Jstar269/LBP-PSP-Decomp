@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08913cf8 end=0x08913d58 symbol=FUN_08913cf8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-decomp-b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern "C" bool FUN_08918920(int h);
 extern "C" void FUN_08918928(int h);
 struct Obj { int pad[12]; int handle; int state; };

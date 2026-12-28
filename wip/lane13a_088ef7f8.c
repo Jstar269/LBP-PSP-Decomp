@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ef7f8 end=0x088ef8a0 symbol=FUN_088ef7f8 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp13a, Codex GPT-6): named global and iterator locals; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp13a, Codex GPT-6): named global and iterator locals; names and types await human review. */
 extern char DAT_08beedc4;
 extern void *FUN_088e6e1c(void *, void *), *FUN_088e7d14(void *, void *), *FUN_08b89838(void *);
 extern void FUN_088ef50c(void *, void *, void *), FUN_08a9df6c(void *);

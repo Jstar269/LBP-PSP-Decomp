@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbporigin as O  # noqa: E402
@@ -152,6 +153,40 @@ class PublishTests(unittest.TestCase):
             keep2, _ = P.plan(tracked, set(), classes, root=root)   # the policy default publishes the symbol map
             self.assertIn("symbols/EBOOT.BIN.txt", keep2)
 
+    SCRIPT = ("#   sh build.sh BUILD...   BUILD = 1.0a 1.0b 1.0c, or all (without 1.0b,\n#        which is not adopted yet: B.md)\n"
+              "die() { echo; }\n  case $b in 1.0a|1.0b|1.0c) ;;\n    *) die \"want 1.0a 1.0b 1.0c or all\" ;; esac\n"
+              "    1.0a) VER=1.0 ;;\n    1.0b) spec 1.0a; SCHED=b.md\n      DIFFS=\"$DIFFS b-1.0.diff\" ;;\n    1.0c) VER=1.0 ;;\n")
+
+    def test_a_compiler_build_that_is_not_reviewed_stays_home(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            kit = P.HELD_BUILDS.rsplit("/", 1)[0]
+            tracked = [P.HELD_BUILDS, P.BUILD_SCRIPT, f"{kit}/B.md", f"{kit}/patches/b-1.0.diff", f"{kit}/patches/a-1.0.diff"]
+            for t in tracked:
+                (root / t).parent.mkdir(parents=True, exist_ok=True)
+                (root / t).write_text("x", encoding="utf-8")
+            (root / P.HELD_BUILDS).write_text("# why\n1.0b B.md patches/b-1.0.diff\n", encoding="utf-8")
+            keep, excluded = P.plan(tracked, set(), {}, root=root)
+            self.assertEqual(keep, [P.BUILD_SCRIPT, f"{kit}/patches/a-1.0.diff"])
+            self.assertEqual(excluded["compiler build not reviewed yet (HELD_BUILDS)"], [f"{kit}/B.md", f"{kit}/patches/b-1.0.diff"])
+            got = P.public_build_script(self.SCRIPT, P.held_builds(root))
+            self.assertEqual(got, "#   sh build.sh BUILD...   BUILD = 1.0a 1.0c, or all\n"
+                                  "die() { echo; }\n  case $b in 1.0a|1.0c) ;;\n    *) die \"want 1.0a 1.0c or all\" ;; esac\n"
+                                  "    1.0a) VER=1.0 ;;\n    1.0c) VER=1.0 ;;\n")
+            with self.assertRaisesRegex(SystemExit, "still names 1.0b"):
+                P.public_build_script(self.SCRIPT + "x=1.0b\n", P.held_builds(root))
+            tree = root / "public"
+            (tree / "docs").mkdir(parents=True)
+            (tree / "docs/a.md").write_text("see b-1.0.diff\n", encoding="utf-8")
+            out = io.StringIO()
+            with mock.patch.object(P, "ROOT", root), contextlib.redirect_stdout(out):
+                P.audit(tree)
+            self.assertIn("REFUSED docs/a.md: names b-1.0.diff", out.getvalue())
+            with self.assertRaisesRegex(SystemExit, "not in the tree"):
+                P.plan(tracked[:-2], set(), {}, root=root)
+            (root / P.HELD_BUILDS).unlink()                    # the public tree has no list
+            self.assertEqual(P.plan(tracked[1:], set(), {}, root=root)[0], tracked[1:])
+
     def held(self, files: dict[str, str], classes: dict[str, str], ignored: set[str] = frozenset(),
              gone: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
         """(held-back headers, kept headers) of a tree with these files, without `include/lbp/` and `.h`."""
@@ -198,6 +233,53 @@ class PublishTests(unittest.TestCase):
         held, _kept = self.held({**files, "src/eboot/g.c": '#include "lbp/b.h"\n'},
                                 {"src/eboot/s.cpp": "sony-sdk", "src/eboot/g.c": "game"})
         self.assertEqual(held, [])
+
+    def test_a_unit_file_with_one_part_that_stays_private_is_held_back_whole(self) -> None:
+        unit = "include/lbp/units/u.h"
+        line = '/* LBPMATCH module=EBOOT.BIN start=0x{:08x} end=0x{:08x} symbol=f */\n#include "lbp/units/u.h"\n'
+        regions = {"module": "EBOOT.BIN", "regions": [{"start": "0x08800000", "end": "0x08810000", "class": "game"},
+                                                      {"start": "0x08810000", "end": "0x08820000", "class": "sony-sdk"}]}
+
+        def run(unit_text: str = "/* 0x08800010 */\n/* 0x08800020 */\n", users: tuple[str, ...] = ("a", "b"),
+                cls_b: str = "game", ignored: frozenset = frozenset()) -> tuple[list[str], list[str]]:
+            files = {unit: '#include "lbp/helper.h"\n' + unit_text, "include/lbp/helper.h": "", "src/eboot/other.cpp": "int x;\n"}
+            files |= {f"src/eboot/{n}.cpp": line.format(0x08800010 + 16 * k, 0x08800020 + 16 * k) for k, n in enumerate(users)}
+            classes = {f: "game" for f in files if f.startswith("src/")} | ({"src/eboot/b.cpp": cls_b} if "b" in users else {})
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                for name, text in {**files, "data/origin-regions.json": json.dumps(regions)}.items():
+                    (root / name).parent.mkdir(parents=True, exist_ok=True)
+                    (root / name).write_text(text, encoding="utf-8")
+                keep, excluded = P.plan(list(files), set(ignored), classes, root=root)
+            return sorted(keep), sorted(excluded.get(P.HELD_UNIT, []))
+
+        everything = sorted([unit, "include/lbp/helper.h", "src/eboot/a.cpp", "src/eboot/b.cpp", "src/eboot/other.cpp"])
+        self.assertEqual(run(), (everything, []))
+        self.assertEqual(run("/* 0x08800010 */\n/* 0x08800020 */\n/* 0x08800030 MATCH-PENDING: x */\n"), (everything, []))
+        rest = ["src/eboot/other.cpp"]                          # the header only the unit file uses goes with it
+        self.assertEqual(run(cls_b="sony-sdk"), (rest, [unit, "src/eboot/a.cpp"]))
+        self.assertEqual(run(ignored=frozenset({"src/eboot/b.cpp"})), (rest, [unit, "src/eboot/a.cpp"]))
+        pending = "/* 0x08800010 */\n/* 0x08800020 */\n/* 0x08810030 MATCH-PENDING: x */\n"      # library code, not exact yet
+        self.assertEqual(run(pending), (rest, [unit, "src/eboot/a.cpp", "src/eboot/b.cpp"]))
+        self.assertEqual(run(users=()), (rest, [unit]))         # nothing says what it is
+
+    def test_every_source_file_of_this_tree_has_a_header(self) -> None:
+        """lbporigin.classify(), which the publisher needs, stops at a .c or .cpp under src/ or wip/ without one."""
+        self.assertEqual([p.as_posix() for p in P.lbporigin.sources()
+                          if P.lbpgate.header_fields(p.read_text(encoding="utf-8", errors="replace")) is None], [])
+
+    def test_nothing_is_published_while_a_function_is_defined_twice(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = Path(tmp).resolve()
+            for name, text in (("include/lbp/units/a.h", "/* 0x08800010 */\nint FUN_08800010(void) { return 0; }\n"),
+                               ("src/eboot/x.c", "/* LBPMATCH module=EBOOT.BIN start=0x08800010 end=0x08800018 symbol=FUN_08800010 */\n")):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            with mock.patch.object(P, "ROOT", root), mock.patch.object(P, "git_lines", return_value=[]), \
+                    mock.patch.object(P.lbporigin, "classify", return_value=({}, [])):
+                with self.assertRaisesRegex(SystemExit, "second-definition"):
+                    P.build(Path(out) / "tree", False)
+            self.assertEqual(list(Path(out).iterdir()), [])
 
     def test_public_figures_leave_sony_code_out_of_the_denominator(self) -> None:
         inv = {"EBOOT.BIN": {0x1100: 0x1200, 0x1200: 0x1300, 0x6000: 0x6040, 0x6100: 0x6140, 0x7000: 0x7020}}

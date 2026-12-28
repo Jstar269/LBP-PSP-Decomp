@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ce2a8 end=0x088ce44c symbol=FUN_088ce2a8 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g11) corrected by hand (lane lbp13d, Codex GPT-6): unaligned copies; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g11) corrected by an AI agent (lane lbp13d, Codex GPT-6): unaligned copies; names and types await human review. */
 extern void FUN_088ce110(void *);
 typedef struct Node { struct Node *next; int pad; char data[20]; } Node;
 void FUN_088ce2a8(char *self, const char *src, char *ctx) {

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d2ed8 end=0x088d2fcc symbol=FUN_088d2ed8 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp2b, DeepSeek through Freebuff): retail zeroes DAT_08beeca8, DAT_08beecaa, DAT_08beecb0 and DAT_08beecb2 with sb, but the translation declared them undefined4/undefined2, so give each the byte type its store width shows (the other externs already match: ca4 is a real int); exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp2b, DeepSeek through Freebuff): retail zeroes DAT_08beeca8, DAT_08beecaa, DAT_08beecb0 and DAT_08beecb2 with sb, but the translation declared them undefined4/undefined2, so give each the byte type its store width shows (the other externs already match: ca4 is a real int); exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

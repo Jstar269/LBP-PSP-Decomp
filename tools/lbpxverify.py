@@ -19,7 +19,8 @@ symbol only at the header start; the linked code of the span (the whole function
 longer than the span) must equal the retail bytes, read from the decrypted module through its own program headers
 after its SHA-256 and size are checked against data/modules.json. A `helpers=` source has every function checked at
 its own address, its section padded with the linker's zero fill as the matcher does. Placed .rodata/.data/.sdata
-(header keys) are compared too, and placed .bss/.sbss must sit at their header address. `.gnu.linkonce` data
+(header keys) are compared too, and placed .bss/.sbss must sit at their header address. The literals of a `lits=pool`
+source are not compared themselves: a wrong one gives another address in the compared code. `.gnu.linkonce` data
 objects are not compared by this verifier (the figures count code only). A source with `extra=` is refused. Status:
 MATCH, DIFFER, REFUSED (not eligible, or an artifact is missing or stale) or ERROR; exit 1 unless all MATCH.
 
@@ -62,7 +63,7 @@ SHT_PROGBITS, SHT_SYMTAB, SHT_NOBITS = 1, 2, 8
 SHF_ALLOC, SHF_EXECINSTR = 2, 4
 PT_LOAD, PF_X = 1, 1
 HEADER_KEYS = {"module", "start", "end", "symbol", "lang", "cc", "asm", "rodata", "data", "sdata", "bss", "sbss",
-               "helpers", "extra"}
+               "helpers", "lits", "extra"}
 PLACED = ("rodata", "data", "sdata")
 NOBITS = ("bss", "sbss")
 HELPER = re.compile(r"([A-Za-z_]\w*)@0x([0-9A-Fa-f]{1,8})-0x([0-9A-Fa-f]{1,8})")
@@ -182,6 +183,8 @@ def parse_header(text: str, label: str = "source") -> dict:
     unknown = sorted(set(fields) - HEADER_KEYS)
     if unknown:
         raise Refusal(f"{label}: unknown header key(s) {', '.join(unknown)}")
+    if fields.get("lits", "pool") != "pool":
+        raise Refusal(f"{label}: lits={fields['lits']!r}, and the only mode is lits=pool")
     for key in ("module", "start", "end", "symbol"):
         if not fields.get(key):
             raise Refusal(f"{label}: the header has no {key}")

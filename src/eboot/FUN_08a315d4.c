@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a315d4 end=0x08a3174c symbol=FUN_08a315d4 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp11b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Elem { char b[36]; } Elem;
 typedef struct Reader { int pad0; char *base; char *cur; int pad0c; int off; } Reader;
 typedef struct Obj { unsigned int count; Elem *items; int a; int b; int c; int d; } Obj;

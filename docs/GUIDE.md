@@ -100,17 +100,25 @@ tree whose badge, ladder block or milestone record disagrees with its figures.
 `gcc404xs-Os`, the primary profile: GCC 4.0.4 with the pspdev Allegrex patch and this project's measured changes; the
 others are `gcc404xs-O0`...`-O3`, the other GCC 4.x builds of `toolchain/gcc4/` (`gcc410-*`, `gcc402x-*`, `gcc402t-*`, `gcc402h-*`, `gcc404x-*`, `gcc404xi-Os`, and the unpatched `gcc402-*`, `gcc432-*`), the decomp.me psp-gcc kits (`gcc131-*`, `gcc171-*`, with `x` after the version for Allegrex `ext`/`ins`), SNC (below) and Metrowerks `mwcc219`, mwccpsp 3.0.1 build 219 `-c -O4,p -sdatathreshold 0`);
 `asm=vfpu` allows VFPU-only inline asm under the project rule in AGENTS.md (with an `Original inline VFPU asm:` reason line); `cc=snc127-O<n>` selects SN Systems SNC (pspsnc 1.2.7503, run natively);
+`lits=pool` (GCC profiles) lets a source write its float, double and string literals as they are: the retail linker kept
+one copy of each distinct literal, so two literals of one function lie at unrelated addresses, and the matcher finds each
+place by its content in `symbols/<module>.literals.txt` (`tools/lbplits.py`; `lbplits.py show 0.5 "text"` prints a place).
+It needs no address and replaces a `rodata=` that only placed literals; tables, `const` objects and `switch` tables still
+need `rodata=`, and the two go together. `lbpdis.py --notes` lists a function with its float constants, strings and callees
+beside the code, and `lbpdiff.py --align` lines the two listings up, so one instruction too many does not mark the rest;
 `rodata=`, `data=`, `sdata=`, `bss=`, `sbss=` place the object's sections; `helpers=` places same-file static
 helpers. Which profile LBP's game code needs is recorded in [TOOLCHAIN.md](TOOLCHAIN.md).
 
-**Note (line 2)**, one of hst-decomp's kinds except its template kind (`lbplint.py` checks them), plus two for this
-project (cross-project clone and m2c):
+**Note (line 2)**, one of these kinds (`lbplint.py` checks them; CONTRIBUTING.md, "Line 2: the note"). AI agents and tools
+wrote nearly everything here, and the notes say so:
 
 | Kind | Starts with |
 | --- | --- |
-| hand-written | `Hand-written reconstruction from the disassembly;` |
-| generated / corrected | `Mechanical translation of Ghidra pseudocode (lbpgen.py tag X)` / `Ghidra pseudocode (lbpgen.py tag X) corrected by hand: ...` |
-| clone | `Clone of src/... (lbpclone.py tag X)` |
+| hand-written | `Hand-written reconstruction from the disassembly;`: a person wrote it, without an AI tool |
+| agent | `Reconstruction by an AI agent from the disassembly (<tool or lane>);`: the brackets name the tool, or say "tool not recorded". `AI-assisted reconstruction ...`: a person and an AI tool wrote it together |
+| generated / corrected | `Mechanical translation of Ghidra pseudocode (lbpgen.py tag X)` / `Ghidra pseudocode (lbpgen.py tag X) corrected by an AI agent: ...` (`by hand` when a person made the corrections) |
+| clone | `Clone of src/... (lbpclone.py tag X)`; the note of the original may follow on the next line |
+| template | `Template instance of src/... (...), written by ...`: a static initialiser that a script wrote from a matched one |
 | cross-project clone | `Clone of hst-decomp src/... (lbpxclone.py tag X)`: an HST exact source with LBP's addresses |
 | m2c | `Mechanical translation of the disassembly (m2c <commit>, lbpm2c.py tag X)` |
 | library | `Library source: newlib <release> <dir>/<file>.c function <name>, ...`; zlib sources start with `zlib <release> (zlib.net, ...` |
@@ -203,6 +211,7 @@ New here:
 | `lbppublish.py` | The would-be public tree (`--out`): tracked files minus Sony SDK / startup / unattributed sources (`lbporigin.py` classes from `data/origin-regions.json` and notes), disc-derived tables, the symbol map and maintainer files; `--audit` checks a tree (including that its objdiff report agrees with its figures); writes `data/public-figures.json` (bytes and function counts of the whole executable, Sony SDK code included, the headline; of the public scope, for the milestones; and the data bytes as objdiff counts them), `data/public-functions.txt` (the public scope's functions behind them) and, from those, `docs/objdiff-report.json` and the README's badges (`docs/progress-badge.svg`, `docs/license-badge.svg`, `docs/platform-badge.svg`; `--audit` refuses one that differs from the README's table or the licence map). Never touches a remote. |
 | `lbpbadge.py` | Draws those badges as SVG files of our own, the same way hst-decomp does. Imports nothing from the project and loads nothing from the network. |
 | `lbpreport.py` | The objdiff progress report for bytematch.dev and recomp.fyi: `build_report` (used by `lbppublish.py`), and `--tree <public tree> [--check]` to write or compare a tree's report. One unit per recovered translation unit (`EBOOT.BIN/tu-<index>@<first address>`, from `data/translation-units.json`), then one per published source outside them, one `EBOOT.BIN/not-yet-recovered/FUN_<address>` per remaining function of the public scope, and one `EBOOT.BIN/not-published` unit for the rest of the executable's code (Sony SDK code, Sony's startup code and code not attributed yet, counted in the total, never matched, no functions listed): names, addresses, sizes and source paths the tree already publishes, never game bytes. |
+| `lbpwork.py` | One command per step of a matching round: `list` (open functions that may be published, best value first), `ctx` (compiler, similar sources, callee prototypes), `show` (compact listing), `try` (lbpmatch.py and the aligned difference), `var` (all combinations of `{{a\|~\|b}}`), `port` (a draft from a similar exact source), `ship` (install, EXACT, gate, clones, commit). |
 | `lbpqueue.py` | Batches for matching agents (`try/agent-queue/<name>-NN.json`): `--kind families` (one representative per unmatched clone family), `near` (lbpgen candidates within 35% of the words, wip leads), `singles`, `library`; flags `ins_zero_low`/`vfpu`; skips what earlier batches and lanes reserved or attempted. |
 | `lbpcheck.py` | Behavioural check of a near miss: runs the retail function and the candidate `lbpmatch.py` linked from the same random (and, with `--captured`, captured) states in `lbpinterp.py` and reports `SAME_RESULTS` ("behaves like the original on N states", never counted as matched), `SAME_TO_CALL` (the same up to a call it names), `DIFFERENT` with the first differing register or address, or `NOT_CHECKED` with the reason. See [Behavioural check of a near miss](#behavioural-check-of-a-near-miss). |
 | `lbplane.py` | Maintainers only (not in the public tree): external agent lanes (`rewrite-harvest <lane>` takes a readability lane's rewrites of existing sources through the matcher and the gate, then refreshes their clones): `make <lane> <batch>` (isolated copy under `ext_root`, own build/), `harvest <lane>` (gate, main-tree re-verification, install EXACT only, re-proof with the committed symbols, then the promotion gate; wip/notes), `status`. Lane agents follow `docs/LANE-BRIEF.md`; their findings arrive in `docs/LANE-NOTES.md`. |

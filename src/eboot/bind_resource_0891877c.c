@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0891877c end=0x08918898 symbol=FUN_0891877c lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_089726ec.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_089726ec.c; exact match verified; names and types await human review. */
 #include "lbp/bound_resource.h"
 struct Binding_0891877c { int value; char name[80]; struct BoundResource *resource; };
 struct Name_0891877c { const char *text; unsigned hash; };

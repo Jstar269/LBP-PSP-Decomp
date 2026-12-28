@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896f694 end=0x0896f7a0 symbol=FUN_0896f694 lang=c++ */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-app-frame, Claude Code); exact match verified; names and types await human review. */
 struct UpdateItem {
   virtual void v0();
   virtual void v1();

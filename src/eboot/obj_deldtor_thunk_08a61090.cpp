@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a61090 end=0x08a6113c symbol=_ZThn588_N12Obj_08a6109cD0Ev lang=c++ cc=gcc404xsg-O2 */
-/* Hand-written reconstruction from the disassembly: the this-adjusting thunk and the deleting destructor (D0) of Obj_08a6109c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Antigravity, Gemini 4 Neon): the this-adjusting thunk and the deleting destructor (D0) of Obj_08a6109c; exact match verified; names and types await human review. */
 #include "lbp/two_vptr_bases.h"
 
 struct Mgr_08bf7304 {

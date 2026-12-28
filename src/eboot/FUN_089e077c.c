@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e077c end=0x089e081c symbol=FUN_089e077c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unaligned 8-byte struct return copied from a member of a packed struct (lwl/lwr). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unaligned 8-byte struct return copied from a member of a packed struct (lwl/lwr). */
 typedef struct Rect { unsigned short x, y, w, h; } Rect;
 typedef struct Item { char pad[12]; Rect rect; } __attribute__((packed)) Item;
 

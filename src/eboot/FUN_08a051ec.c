@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a051ec end=0x08a05258 symbol=FUN_08a051ec lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the end() sentinel is spelled (char *)t + 4 in the final test, so the compiler does not thread the empty-tree path into the return. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the end() sentinel is spelled (char *)t + 4 in the final test, so the compiler does not thread the empty-tree path into the return. */
 struct Node {
   int pad0;
   int pad1;

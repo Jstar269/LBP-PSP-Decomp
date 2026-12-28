@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089df9d4 end=0x089dfaec symbol=FUN_089df9d4 lang=c99 rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the sub-object address is spelled (char *)o + 24 where it is stored, which stops the compiler sharing one register with the first use. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the sub-object address is spelled (char *)o + 24 where it is stored, which stops the compiler sharing one register with the first use. */
 struct Slot {
   float a;
   float b;

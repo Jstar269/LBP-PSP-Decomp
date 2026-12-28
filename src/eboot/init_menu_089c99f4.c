@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c99f4 end=0x089c9b2c symbol=FUN_089c99f4 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/FUN_0898cc8c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/FUN_0898cc8c.c; exact match verified; names and types await human review. */
 struct Self_089c99f4 {
     const void *vt;
     int pad[3];

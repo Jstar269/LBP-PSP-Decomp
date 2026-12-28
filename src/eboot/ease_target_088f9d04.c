@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f9d04 end=0x088f9d34 symbol=FUN_088f9d04 lang=c99 rodata=0x08baf9fc */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Claude Code, claude-opus-5-5); exact match verified; names and types await human review. */
 
 typedef struct EaseChild {
     char unk0[0x4];

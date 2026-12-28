@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896a560 end=0x0896a644 symbol=FUN_0896a560 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern char DAT_08bb88b0[];
 extern void FUN_0896b21c(void *);
 struct Link { unsigned w0, flags; struct Obj *owner; };

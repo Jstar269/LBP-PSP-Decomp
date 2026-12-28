@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887f45c end=0x0887f4fc symbol=FUN_0887f45c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17b, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17b, Codex GPT-6); exact match verified; names and types await human review. */
 
 typedef struct Object Object;
 typedef void (*Callback)(void *, void *);

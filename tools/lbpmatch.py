@@ -7,6 +7,8 @@ Each source file starts with a header comment:
     /* LBPMATCH module=EBOOT.BIN start=0x001a4bc8 end=0x001a4c1c symbol=FUN_001a4bc8 lang=c99 */
 Optional keys: rodata=0xADDR (place .rodata), extra="..." (experimental extra compiler flags;
 a source that needs extra flags is reported as such, never as a profile match),
+lits=pool (GCC only: the source's float, double and string literals are the module's one merged copy of each,
+symbols/<module>.literals.txt; tools/lbplits.py),
 helpers=NAME@0xSTART-0xEND[,NAME@0xSTART-0xEND...] (same-file helpers at their OWN retail addresses, below).
 
 GCC C++ thunks (2026-11-21): a header symbol in a `.gnu.linkonce.t.*` section (an inline destructor's D1/D0 with the
@@ -56,6 +58,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpconfig as CFG  # noqa: E402
 import lbpgate  # noqa: E402
+import lbplits  # noqa: E402
 
 # Machine-specific locations (campaign root, PSPDEV binutils, compiler kits) come from lbp-config.json
 # (see tools/lbpconfig.py). They are looked up when first used, so `--help` and the local tools work
@@ -321,6 +324,8 @@ def parse_header(path: Path) -> dict:
         raise ValueError(f"{path}: lang={fields['lang']!r} is not one of {', '.join(LANGS)}")
     if "extra" in fields:
         extra_flags(fields["extra"], path)
+    if fields.get("lits", "pool") != "pool":
+        raise ValueError(f"{path}: lits={fields['lits']!r} (the only mode is lits=pool)")
     if "helpers" in fields:
         fields["helpers"] = parse_helpers(fields["helpers"], fields, path)
     return fields
@@ -380,7 +385,7 @@ def load_symbols(module: str) -> dict[str, int]:
 
 def default_address(name: str) -> int | None:
     """FUN_/DAT_/LAB_ names carry their address; everything else must be in the symbol map."""
-    m = re.fullmatch(r"(?:FUN|DAT|LAB|PTR|jtbl)_([0-9a-fA-F]{8})", name)
+    m = re.fullmatch(r"(?:FUN|DAT|LAB|PTR|LIT|jtbl)_([0-9a-fA-F]{8})", name)
     return int(m.group(1), 16) if m else None
 
 
@@ -808,6 +813,8 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
         if cc in GCC_PROFILE_NAMES:
             g = gcc_profiles()[cc]
             gflags = args.flags if args.flags is not None else g["flags"]
+            if "lits" in h:
+                gflags += " -fmerge-constants"   # literals in their own mergeable sections: the code is the same
             lang = "-x c++" if h["lang"] == "c++" else "-x c"
             bprefix = f"-B {g['B']} " if g["B"] else ""
             # a copy in a native temporary directory, ./include linked to the batch's native include/ (gcc_job)
@@ -839,6 +846,8 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
         jobfile.unlink(missing_ok=True)
     # 2. link each object at its retail address with only the symbols it needs
     symcache: dict[str, dict[str, int]] = {}
+    pools: dict[str, dict] = {}   # module -> its literal pool (lits=pool)
+    modules: dict = {}
     link = []
     results = {}
     expected_sections: dict = {}
@@ -853,6 +862,18 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
             results[p] = ("COMPILE_CRASHED" if COMPILER_CRASH.search(log) else "COMPILE_FAILED", log)
             continue
         obj = obj_path.read_bytes()
+        if "lits" in h:
+            if h.get("cc", PRIMARY_PROFILE) not in GCC_PROFILE_NAMES:
+                results[p] = ("BAD_LITERALS", "lits=pool is for the GCC profiles")
+                continue
+            try:
+                if h["module"] not in pools:
+                    pools[h["module"]] = lbplits.module_pool(h["module"], *module_bytes(modules, h["module"]), ROOT)
+                obj = lbplits.pool_object(obj, pools[h["module"]])
+            except (OSError, lbplits.LiteralError) as e:
+                results[p] = ("BAD_LITERALS", str(e))
+                continue
+            obj_path.write_bytes(obj)
         syms = symcache.setdefault(h["module"], load_symbols(h["module"]))
         undefined = sorted({n for n, v, s, i, sh in elf_symbols(obj) if sh == 0 and n})
         # Names and sections reached only by OTHER functions of the object (a library file compiled whole)

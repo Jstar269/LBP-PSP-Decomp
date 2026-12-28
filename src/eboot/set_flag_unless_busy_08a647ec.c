@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a647ec end=0x08a6482c symbol=FUN_08a647ec lang=c99 cc=gcc404xs-O2 */
-/* Ghidra pseudocode (lbpgen.py tag g8) corrected by hand (lane lbp4c, Claude Sonnet 5.5): rewritten with a struct for the global object and early returns, header cc=gcc404xs-O2; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g8) corrected by an AI agent (lane lbp4c, Claude Sonnet 5.5): rewritten with a struct for the global object and early returns, header cc=gcc404xs-O2; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

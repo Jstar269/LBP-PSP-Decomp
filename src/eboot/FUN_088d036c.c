@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d036c end=0x088d0438 symbol=FUN_088d036c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Obj { char pad[0xd0]; unsigned int low : 6; unsigned int bit6 : 1; unsigned int rest : 25; };
 struct Src { char pad[0x1fc]; unsigned int flags; };
 extern struct Obj *DAT_08beee0c;

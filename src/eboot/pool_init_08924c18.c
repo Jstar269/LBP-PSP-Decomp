@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08924c18 end=0x08924d04 symbol=FUN_08924c18 lang=c99 */
 /* Clone of src/eboot/pool_init_088855c4.c (lbpclone.py tag c17): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Pool {
   char *block;
   char **slots;

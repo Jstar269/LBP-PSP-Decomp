@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894c0c4 end=0x0894c154 symbol=FUN_0894c0c4 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Ev { void *vt; int kind; struct Q *sub; int type() const { return kind; } };
 struct Vec {
     Ev **start; Ev **finish; Ev **eos;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a2d9b8 end=0x08a2da88 symbol=FUN_08a2d9b8 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp19o, Claude Opus 5.5): scoped-lock inline members; matching idiom: the ready flag is `volatile` (retail keeps lbu + andi 0xff for each read under the lock); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp19o, Claude Opus 5.5): scoped-lock inline members; matching idiom: the ready flag is `volatile` (retail keeps lbu + andi 0xff for each read under the lock); exact match verified; names and types await human review. */
 struct Mutex_08a2d9b8 { int m; };
 extern "C" void FUN_08ad3088(Mutex_08a2d9b8 *m);
 extern "C" void FUN_08ad2810(Mutex_08a2d9b8 *m);

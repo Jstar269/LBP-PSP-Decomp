@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886ff80 end=0x08870058 symbol=FUN_0886ff80 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17h, GPT-6.1 Terra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17h, GPT-6.1 Terra); exact match verified; names and types await human review. */
 typedef struct Self Self;
 typedef struct Source Source;
 typedef struct Context { void **vtable; } Context;

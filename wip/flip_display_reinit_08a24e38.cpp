@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a24e38 end=0x08a24ef0 symbol=FUN_08a24e38 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp-flip-ge, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-flip-ge, Claude Sonnet); exact match verified; names and types await human review. */
 struct Buf { int fmt; int f4; int addr; };
 extern "C" int sceGeEdramGetAddr(void);
 extern "C" void FUN_08af3458(int, void *, int);

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08885dbc end=0x08885ee0 symbol=_Z12FUN_08885dbcP4TreeRK3Key lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. A std::map/std::set insert_unique instance (libstdc++ 4.0 _Rb_tree::insert_unique) with a two-field key ordered by a signed then an unsigned field: FUN_08b898a8 is _Rb_tree_decrement, FUN_08885cb0 the instance's _M_insert. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8a, Claude Sonnet 5.5); exact match verified; names and types await human review. A std::map/std::set insert_unique instance (libstdc++ 4.0 _Rb_tree::insert_unique) with a two-field key ordered by a signed then an unsigned field: FUN_08b898a8 is _Rb_tree_decrement, FUN_08885cb0 the instance's _M_insert. */
 struct Key { int a; unsigned b; };
 struct Node { int color; Node *parent; Node *left; Node *right; Key key; };
 struct Tree { int compare; Node header; unsigned count; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e41e0 end=0x089e4284 symbol=FUN_089e41e0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Sub { int pad[8]; struct Obj *owner; };
 struct Obj {
   char pad0[640];

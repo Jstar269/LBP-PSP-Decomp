@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a663dc end=0x08a6651c symbol=FUN_08a663dc lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/FUN_089666e0.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ud, Gemini 4 Neon), after src/eboot/FUN_089666e0.c; exact match verified; names and types await human review. */
 struct RefObj_08a663dc {
     int pad0;
     int pad1;

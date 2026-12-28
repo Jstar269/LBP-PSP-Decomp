@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a209d0 end=0x08a20ac8 symbol=FUN_08a209d0 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the always-true test of a function address is kept by declaring that function weak (retail compares the constant against zero at run time). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the always-true test of a function address is kept by declaring that function weak (retail compares the constant against zero at run time). */
 typedef struct Obj { void **vtable; } Obj;
 typedef struct Root { char pad[156]; Obj sub; } Root;
 typedef struct Pair { Obj *ptr; int *count; } Pair;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f66dc end=0x088f6778 symbol=FUN_088f66dc lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g10) corrected by hand (lane lbp8f, Codex GPT-6): restore the receiver argument; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g10) corrected by an AI agent (lane lbp8f, Codex GPT-6): restore the receiver argument; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

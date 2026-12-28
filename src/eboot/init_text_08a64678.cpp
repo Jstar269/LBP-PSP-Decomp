@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a64678 end=0x08a64704 symbol=FUN_08a64678 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/FUN_08873328.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/FUN_08873328.cpp; exact match verified; names and types await human review. */
 #include "lbp/owned_string.h"
 struct Source_08a64678 { char pad[116]; int id; char *text; };
 struct Owner_08a64678 { void *vt; char pad[584]; int id; int text[6]; };

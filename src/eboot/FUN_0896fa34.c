@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896fa34 end=0x0896fb20 symbol=FUN_0896fa34 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 /* matching idiom: `struct Obj ***pe = &v->end` read through a local pointer (retail keeps the address of the end field in s6 for the second loop bound). */
 struct Obj { char pad[6]; unsigned short rc; };
 struct Vec { struct Obj **begin; struct Obj **end; };

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e8f70 end=0x089e8fdc symbol=FUN_089e8f70 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/items_update_0897bdc0.cpp.; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wc, GPT-6.3 Astra), after src/eboot/items_update_0897bdc0.cpp.; exact match verified; names and types await human review. */
 #include "lbp/rd3b_list.h"
 struct Item_089e8f70 {
     virtual void slot0();

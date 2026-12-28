@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08948950 end=0x08948af8 symbol=FUN_08948950 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22fa, GPT-6.3 Astra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fa, GPT-6.3 Astra); exact match verified; names and types await human review. */
 #include "lbp/posted_message.h"
 
 extern "C" bool FUN_08948950(PostedManager *owner, PostedRef **source)

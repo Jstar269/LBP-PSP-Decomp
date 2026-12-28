@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a5edd0 end=0x08a5f020 symbol=_Z41__static_initialization_and_destruction_0ii lang=c++ cc=gcc404xs-O2 bss=0x08bf6f90 rodata=0x08bab598 */
-/* Clone of src/eboot/static_init_089f8e28.cpp (lbpclone.py tag c7): addresses substituted, and the header's bss= rebased by hand to this copy's lowest global (lbpclone.py keeps the exemplar's); exact match verified; names and types await human review. */
+/* Clone of src/eboot/static_init_089f8e28.cpp (lbpclone.py tag c7): addresses substituted, and the header's bss= rebased by an AI agent to this copy's lowest global (lbpclone.py keeps the exemplar's); exact match verified; names and types await human review. */
 extern "C" void FUN_08adb8a4(void *p);
 struct Block { void *p; int f4; int f8; int fc; int f10; char f14; };
 extern unsigned long long DAT_08be83f0, DAT_08be83e8, DAT_08be83e0;

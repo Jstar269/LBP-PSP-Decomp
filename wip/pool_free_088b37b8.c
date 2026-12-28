@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b37b8 end=0x088b3898 symbol=FUN_088b37b8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Obj { void (**vt)(struct Obj *); } Obj;
 typedef struct Pool {
   char *base;

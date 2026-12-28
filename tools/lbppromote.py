@@ -130,6 +130,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import lbpgate  # noqa: E402
+import lbplits  # noqa: E402
 import lbpmatch as M  # noqa: E402
 import lbpproof as P  # noqa: E402
 from lbpproof import ProofError, hx, unhx  # noqa: E402
@@ -300,6 +301,7 @@ class Run:
         self.readings = readings or []
         self.wsl_retries: dict[str, list[dict]] = {}    # source -> the repeats that covered it (proof key wsl_retries)
         self.crash_retries: dict[str, list[dict]] = {}  # source -> the compiler crash that was retried (proof key)
+        self.pools: dict[str, dict] = {}                # module -> its literal pool (lits=pool)
         self.match_root: dict[str, Path] = {}           # source -> the build root of the matcher call that counts
         # the dropped attempts: (step, sources, a check that nothing more came of the attempt)
         self.dropped: list[tuple[str, list[Candidate], Callable[[], bool]]] = []
@@ -544,8 +546,9 @@ class Run:
         # the i386 Sony kits cannot stat files on /mnt/c: compile a copy in a native temporary directory, with
         # ./include linked to the batch's one native copy of include/ (profile_record's include_option;
         # tools/lbpmatch.py gcc_job and gcc_batch, which say why)
+        merge = " -fmerge-constants" if "lits" in c.header else ""     # as tools/lbpmatch.py compiles lits=pool
         return M.gcc_job(c.path, d / "compile.log", d / "obj.o",
-                         f"{{ echo started > {status}; {home}/{prof['driver']} {bopt}-c {prof['flags']} {lang} -I include "
+                         f"{{ echo started > {status}; {home}/{prof['driver']} {bopt}-c {prof['flags']}{merge} {lang} -I include "
                          f"-o obj.o {q(c.path.name)}; echo $? > {status}; }}", "lbpproof")
 
     def own_batch_with_repeats(self, base: str, step: str, jobs: list[tuple[int, Candidate]], out: dict[str, Path]) -> None:
@@ -861,6 +864,11 @@ class Run:
                 out.append([name, hx(value)])
         return out
 
+    def literal_pool(self, module: str) -> dict:
+        if module not in self.pools:
+            self.pools[module] = lbplits.module_pool(module, *M.module_bytes({}, module), self.root)
+        return self.pools[module]
+
     def make_proof(self, c: Candidate, row: dict | None, own_obj: Path, symmaps: dict) -> dict:
         h = c.header
         if row is None:
@@ -890,7 +898,13 @@ class Run:
                              else f"the compiler exited with {code} although it left an object")
         # byte-identical, except GCC's random-seed digits in `_GLOBAL__I_<file>_..._<random>` names (lbpproof.py)
         normal = P.normalized_object(blobs["obj.o"], "the matcher's object")
-        if normal != P.normalized_object(own_obj.read_bytes(), "the recorded profile's object"):
+        own = own_obj.read_bytes()
+        if "lits" in h:     # the matcher keeps the object with its literals pooled; pool this compile's own literals too
+            try:
+                own = lbplits.pool_object(own, self.literal_pool(h["module"]))
+            except (OSError, lbplits.LiteralError) as e:
+                raise ProofError("literals", str(e)) from e
+        if normal != P.normalized_object(own, "the recorded profile's object"):
             raise ProofError("object", "the matcher's object differs from the one the recorded profile produces")
         symmap = symmaps.setdefault(h["module"], P.symbol_map(h["module"], self.root))
         compared, symbols, placed = self.compare(c, blobs["obj.o"], blobs["linked.elf"], blobs["syms.ld"].decode("utf-8"),

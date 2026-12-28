@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088baa24 end=0x088bab48 symbol=FUN_088baa24 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/assign_slots_0887dacc.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/assign_slots_0887dacc.cpp; exact match verified; names and types await human review. */
 #include "lbp/resource_slot.h"
 #include "lbp/profile_save_task.h"
 #include "lbp/rbnode.h"

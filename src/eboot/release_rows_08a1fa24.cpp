@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a1fa24 end=0x08a1fac8 symbol=FUN_08a1fa24 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tc, GPT-6.3 Astra), after src/eboot/release_row_owner_08a1f908.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tc, GPT-6.3 Astra), after src/eboot/release_row_owner_08a1f908.cpp; exact match verified; names and types await human review. */
 struct RowSource_08a1fa24;
 struct RowOwner_08a1fa24 {
   void **vtable;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088fa108 end=0x088fa28c symbol=FUN_088fa108 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/assign_counted_pair_088f9fa8.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/assign_counted_pair_088f9fa8.c; exact match verified; names and types await human review. */
 struct Counted_088fa108;
 
 struct CountedVtbl_088fa108 {

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9c604 end=0x08a9c6b0 symbol=FUN_08a9c604 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp7a, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp7a, Codex GPT-6); exact match verified; names and types await human review. */
 typedef struct { char *begin, *end; } Buffer;
 typedef struct { char *start; int size; Buffer buf; } Str;
 typedef struct { char *start; int size; } View;

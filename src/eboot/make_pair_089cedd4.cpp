@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089cedd4 end=0x089cee94 symbol=FUN_089cedd4 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_089d2c68.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_089d2c68.cpp; exact match verified; names and types await human review. */
 struct Child_089cedd4 { char unk_00[24]; unsigned color; char unk_1c[24]; };
 struct Owner_089cedd4 {
     const void *vt;

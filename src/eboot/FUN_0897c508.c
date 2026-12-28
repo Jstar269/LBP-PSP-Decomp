@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0897c508 end=0x0897c5f0 symbol=FUN_0897c508 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Ctx { int pad; int f4; };
 struct Owner { char pad[16]; void *child; };
 extern struct Ctx *DAT_08be85fc;

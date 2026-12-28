@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08841484 end=0x08841554 symbol=FUN_08841484 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17g, Codex GPT-6.1); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17g, Codex GPT-6.1); exact match verified; names and types await human review. */
 
 typedef void (*Destroy_08841484)(void *);
 typedef struct Shared_08841484 {

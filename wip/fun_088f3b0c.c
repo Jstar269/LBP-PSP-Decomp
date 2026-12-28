@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f3b0c end=0x088f3ca4 symbol=FUN_088f3b0c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp13d, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp13d, Codex GPT-6); names and types await human review. */
 extern void *DAT_08be84a0,*DAT_08bedc30; extern char DAT_08bef8f4;
 extern void *FUN_08adbb84(void *,int); extern void FUN_08b88fac(void *,void *),FUN_088ed040(void *,int),FUN_08896abc(void *,void *,void *),FUN_08881018(void *,int,void *,int),FUN_08ad3088(void *),FUN_08ad2810(void *);
 void FUN_088f3b0c(char *self,const char *src) { char data[20],tmp[20]; int *ref; char *node; int n;

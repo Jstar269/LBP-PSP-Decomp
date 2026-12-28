@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a11108 end=0x08a111ec symbol=FUN_08a11108 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp19o, Claude Opus 5.5): bool bitfields tested with `|`, iterating four joint vectors through an iterator class; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp19o, Claude Opus 5.5): bool bitfields tested with `|`, iterating four joint vectors through an iterator class; exact match verified; names and types await human review. */
 struct Body_08a11108 { unsigned int flags; };
 struct Joint_08a11108 {
   virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();

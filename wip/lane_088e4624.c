@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e4624 end=0x088e48fc symbol=FUN_088e4624 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp15d, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp15d, Codex GPT-6); names and types await human review. */
 typedef struct N { struct N *next,*prev; void *value; } N;
 extern void *DAT_08beed14,*DAT_08be84a0,*DAT_08beee0c,*DAT_08bf03b8;
 extern void *FUN_088dc4b4(void *),*FUN_08adbb84(void *,int),*FUN_088827a8(unsigned *);

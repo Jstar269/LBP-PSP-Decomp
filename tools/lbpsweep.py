@@ -43,7 +43,7 @@ from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpmatch as M
-from lbplint import NOTE_KINDS, provenance_note
+from lbplint import NOTE_KINDS, agent_words, names_an_agent, provenance_note
 
 ROOT = M.ROOT
 SWEEP = ROOT / "try" / "sweep"
@@ -162,16 +162,19 @@ def sweep_phrase(profile: str, lane: str) -> str:
 
 def standard_note(profile: str, lane: str, orig: str) -> str:
     where = f" (external matching lane {orig})" if orig else ""
-    return f"/* Hand-written reconstruction{where}; {sweep_phrase(profile, lane)}; names and types await human review. */"
+    return f"/* Reconstruction by an AI agent{where}; {sweep_phrase(profile, lane)}; names and types await human review. */"
 
 
 def rewrite_note(text: str, profile: str, lane: str, orig: str) -> str:
     """The text with a true provenance note on line 2. A one-line note of a kind lbplint knows keeps its kind clause
     (and a description after its review clause); the clauses that described the near miss are dropped and the sweep's
     verdict added. A one-line comment of no known kind that describes the near miss is replaced by the standard
-    hand-written note; otherwise the standard note is inserted after the header."""
+    note; otherwise the standard note is inserted after the header. A note that names a lane or a tool says "by an AI
+    agent", also when the seed is older than that rule."""
     lines = text.split("\n")
     second = lines[1] if len(lines) > 1 else ""
+    if names_an_agent(second):
+        second = lines[1] = agent_words(second)
     m = re.fullmatch(r"/\*(.*)\*/", second.strip())
     if m and "*/" not in m.group(1):
         body = m.group(1).strip()
@@ -185,7 +188,7 @@ def rewrite_note(text: str, profile: str, lane: str, orig: str) -> str:
             kind_part, detail = head.split(":", 1)
             if STALE.search(detail) or not detail.strip():
                 head = kind_part.strip()
-        if any(rx.search(head) for _k, rx in NOTE_KINDS) and not STALE.search(head):
+        if any(rx.match(head) for _k, rx in NOTE_KINDS) and not STALE.search(head):
             kept = [c.rstrip(".") for c in clauses[1:] if not STALE.search(c)]
             parts = [head.rstrip(".")] + kept + [sweep_phrase(profile, lane), "names and types await human review."]
             note = "; ".join(parts) + (f" {tail}" if tail and not STALE.search(tail) else "")

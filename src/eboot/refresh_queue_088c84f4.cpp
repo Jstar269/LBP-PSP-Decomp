@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088c84f4 end=0x088c8684 symbol=FUN_088c84f4 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/clear_items_089329c4.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/clear_items_089329c4.cpp; exact match verified; names and types await human review. */
 #include "lbp/queued_item_list.h"
 #include "lbp/rd1c_rbtree.h"
 #include "lbp/locked_message_ref.h"

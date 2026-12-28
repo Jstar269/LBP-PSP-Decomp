@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a0b810 end=0x08a0b864 symbol=FUN_08a0b810 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Ref {
   int pad[0x1c / 4];
   float base; /* +0x1c */

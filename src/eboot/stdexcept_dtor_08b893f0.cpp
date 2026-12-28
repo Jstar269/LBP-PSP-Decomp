@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b893f0 end=0x08b89490 symbol=_ZN12Obj_08b893f0D1Ev lang=c++ cc=gcc404x-O2 */
 /* Clone of src/eboot/stdexcept_dtor_08b88e30.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fb, Gemini 4 Neon); exact match verified; names and types await human review. */
 extern "C" void *DAT_08bd8b60[];
 extern "C" char DAT_08c11078[];
 extern "C" int FUN_08b8cbbc(int *mem, int val);

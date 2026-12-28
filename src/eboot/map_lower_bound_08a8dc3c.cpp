@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a8dc3c end=0x08a8dc80 symbol=FUN_08a8dc3c lang=c++ cc=gcc404xs-O2 */
 /* Clone of src/eboot/map_lower_bound_089ed8c8.cpp (lbpclone.py tag c19): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. libstdc++ _Rb_tree::lower_bound for unsigned keys; this unit is gcc404xs-O2 (key load hoisted, guarded loop). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp12b, Claude Sonnet 5.5); exact match verified; names and types await human review. libstdc++ _Rb_tree::lower_bound for unsigned keys; this unit is gcc404xs-O2 (key load hoisted, guarded loop). */
 struct Node {
   int pad0;
   int pad1;

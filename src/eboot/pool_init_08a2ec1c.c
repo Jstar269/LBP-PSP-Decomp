@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a2ec1c end=0x08a2ecd4 symbol=FUN_08a2ec1c lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the size n * 36 is written as (n << 5) + (n << 2) (retail shifts by 2 first); the loop re-reads the count after the allocation call. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: the size n * 36 is written as (n << 5) + (n << 2) (retail shifts by 2 first); the loop re-reads the count after the allocation call. */
 struct Slot { char pad[32]; };
 struct Pool { struct Slot *slots; struct Slot **freelist; int count; int used; int pad; unsigned char flag; };
 extern void *FUN_08adb810(int, int, int, int);

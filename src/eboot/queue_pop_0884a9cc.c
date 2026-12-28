@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884a9cc end=0x0884aabc symbol=FUN_0884a9cc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Ref { void **vtable; int count; } Ref;
 typedef struct Queue {
   int pad0;

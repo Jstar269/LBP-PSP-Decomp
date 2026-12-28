@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08844dbc end=0x08844f48 symbol=FUN_08844dbc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22ua, GPT-6.3 Astra), after src/eboot/fun_08844f48.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ua, GPT-6.3 Astra), after src/eboot/fun_08844f48.c; exact match verified; names and types await human review. */
 #include "lbp/xml_printer.h"
 extern char DAT_08bae4cc[], DAT_08bae4d8[];
 extern XmlStringData DAT_08bedb94;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a77410 end=0x08a7748c symbol=FUN_08a77410 lang=c99 cc=gcc402x-O2 */
-/* Ghidra pseudocode (lbpgen.py tag g8) corrected by hand (lane lbp2b, DeepSeek through Freebuff): the vtable call at +0x24 passes its object as `this`, so the object pointer is passed explicitly instead of being left in a scratch register; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g8) corrected by an AI agent (lane lbp2b, DeepSeek through Freebuff): the vtable call at +0x24 passes its object as `this`, so the object pointer is passed explicitly instead of being left in a scratch register; exact match verified; names and types await human review. */
 typedef unsigned char byte;
 typedef unsigned short ushort;
 typedef unsigned int uint;

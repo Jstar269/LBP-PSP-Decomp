@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08aa26a0 end=0x08aa26b4 symbol=_ZThn12_N12Obj_08aa26ac2fnEv lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly: the this-adjusting thunk and inline virtual method of Obj_08aa26ac; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (Antigravity, Gemini 4 Neon): the this-adjusting thunk and inline virtual method of Obj_08aa26ac; exact match verified; names and types await human review. */
 struct PA_08aa26a0 {
     virtual void key();
     char data[8];

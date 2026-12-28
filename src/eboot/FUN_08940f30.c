@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08940f30 end=0x0894104c symbol=FUN_08940f30 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Slice {
   int ptr;
   int len;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e91fc end=0x089e92d0 symbol=FUN_089e91fc lang=c99 rodata=0x08badc9c */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Inner { short v[2]; };
 struct Item { int pad[3]; struct Inner in; int pad2; void *obj; };
 struct Holder { char pad0[64]; struct Item *cur; };

@@ -77,7 +77,7 @@ class NoteTests(unittest.TestCase):
     def test_hand_note_loses_its_near_miss_clause(self) -> None:
         n = self.note("/* Hand-written reconstruction from the disassembly (lane lbp3a, M); near miss, 2 word(s) "
                       "differ; names and types await human review. */")
-        self.assertEqual(n, "/* Hand-written reconstruction from the disassembly (lane lbp3a, M); exact match verified "
+        self.assertEqual(n, "/* Reconstruction by an AI agent from the disassembly (lane lbp3a, M); exact match verified "
                             "under cc=gcc171-O2 after a compiler-profile sweep (lane lbp21s, tools/lbpsweep.py); names "
                             "and types await human review. */")
         for line in ("/* Hand-written reconstruction (lane lbp3a); NEAR. */",
@@ -91,7 +91,7 @@ class NoteTests(unittest.TestCase):
     def test_corrected_note_keeps_its_kind_and_description(self) -> None:
         n = self.note("/* Ghidra pseudocode (lbpgen.py tag g3) corrected by hand (lane lbp3a, M): see trailing notes; "
                       "NOT exact. */")
-        self.assertTrue(n.startswith("/* Ghidra pseudocode (lbpgen.py tag g3) corrected by hand (lane lbp3a, M); "
+        self.assertTrue(n.startswith("/* Ghidra pseudocode (lbpgen.py tag g3) corrected by an AI agent (lane lbp3a, M); "
                                      "exact match verified under cc=gcc171-O2"), n)
         n = self.note("/* Hand-written reconstruction (lane lbp3a, M); exact match verified; names and types await "
                       "human review. A destructor body. */")
@@ -99,14 +99,17 @@ class NoteTests(unittest.TestCase):
         self.assertTrue(n.endswith("names and types await human review. A destructor body. */"), n)
 
     def test_unknown_stale_note_is_replaced_and_missing_note_added(self) -> None:
-        std = ("/* Hand-written reconstruction (external matching lane lbp3a); exact match verified under cc=gcc171-O2 "
+        std = ("/* Reconstruction by an AI agent (external matching lane lbp3a); exact match verified under cc=gcc171-O2 "
                "after a compiler-profile sweep (lane lbp21s, tools/lbpsweep.py); names and types await human review. */")
         self.assertEqual(self.note("/* Hand-written candidate; current result is a mismatch. */"), std)
         t = S.rewrite_note(f"{hdr(1)}\nint x;\n", "gcc171-O2", "lbp21s", "lbp3a").split("\n")
         self.assertEqual(t[1:], [std, "int x;", ""])
         t = S.rewrite_note(f"{hdr(1)}\n/* see docs/TOOLCHAIN.md */\nint x;\n", "gcc171-O2", "lbp21s", "").split("\n")
-        self.assertTrue(t[1].startswith("/* Hand-written reconstruction; exact match"))
+        self.assertTrue(t[1].startswith("/* Reconstruction by an AI agent; exact match"))
         self.assertEqual(t[2], "/* see docs/TOOLCHAIN.md */")
+
+    def test_a_person_stays_a_person(self) -> None:
+        self.assertTrue(self.note("/* Hand-written reconstruction from the disassembly; NEAR. */").startswith("/* Hand-written "))
 
     def test_installed_text(self) -> None:
         t = src(0x08800000, " cc=gcc402x-O2 cc=gcc402x-O2", trailer="// differs at +0x8\n// near miss from lane x\n")

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0891953c end=0x08919630 symbol=FUN_0891953c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp-timers-misc, Claude Sonnet); NEAR MISS 12 words, not exact; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-timers-misc, Claude Sonnet); NEAR MISS 12 words, not exact; names and types await human review. */
 #include "lbp/rd2a_list.h"
 
 struct Source {

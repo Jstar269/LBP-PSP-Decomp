@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896fb34 end=0x0896fb74 symbol=FUN_0896fb34 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp4c, Claude Sonnet 5.5): for loop rewritten as while with source pointer incremented before the destination; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp4c, Claude Sonnet 5.5): for loop rewritten as while with source pointer incremented before the destination; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

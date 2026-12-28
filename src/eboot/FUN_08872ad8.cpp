@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08872ad8 end=0x08872bb8 symbol=FUN_08872ad8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-sonnet-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-sonnet-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" int DAT_08bef8f4;
 struct Pool {

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088237d4 end=0x08823894 symbol=FUN_088237d4 lang=c99 rodata=0x08bac148 */
-/* Hand-written reconstruction from the disassembly (lane lbp16a, GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp16a, GPT-6); exact match verified; names and types await human review. */
 typedef unsigned int uint;
 typedef float (*SampleFn)(void *);
 typedef struct FunctionTable { SampleFn entries[6]; } FunctionTable;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089aefa8 end=0x089af050 symbol=FUN_089aefa8 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pd, Gemini 4 Neon), after src/eboot/object_setup_089aef00.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pd, Gemini 4 Neon), after src/eboot/object_setup_089aef00.c; exact match verified; names and types await human review. */
 struct Global_089aefa8 {
     char pad_00[8];
     int unk_08;

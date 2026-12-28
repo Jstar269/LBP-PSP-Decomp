@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089c0dd4 end=0x089c0e44 symbol=FUN_089c0dd4 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/dtor_child_0897bab0.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/dtor_child_0897bab0.cpp; exact match verified; names and types await human review. */
 extern "C" {
     extern char DAT_08bc0ef0;
     extern void *DAT_08bf03b8;

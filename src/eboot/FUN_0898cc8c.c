@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0898cc8c end=0x0898cd28 symbol=FUN_0898cc8c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Self { const void *vt; int pad[3]; void **items; int count; };
 extern char DAT_08bbfb08[];
 extern void FUN_08978ff0(struct Self *s, int a, int b, int c, int d);

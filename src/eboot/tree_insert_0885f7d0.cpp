@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0885f7d0 end=0x0885f8b4 symbol=FUN_0885f7d0 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/FUN_0888cc10_0888cc10.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/FUN_0888cc10_0888cc10.cpp; exact match verified; names and types await human review. */
 #include "lbp/sys_heap.h"
 
 inline void *operator new(unsigned, void *p) throw() { return p; }

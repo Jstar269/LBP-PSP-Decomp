@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e6a00 end=0x089e6aec symbol=FUN_089e6a00 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 inline void *operator new(unsigned, void *p) throw() { return p; }
 struct SrcEnt { int a, b, c, d, e; };
 struct Src { int pad0; int n; SrcEnt *ents; };

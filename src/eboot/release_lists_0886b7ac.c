@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886b7ac end=0x0886b948 symbol=FUN_0886b7ac lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp19p, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp19p, Claude Opus 5.5); exact match verified; names and types await human review. */
 struct Ref;
 struct RefVt { void *slot0; void (*destroy)(struct Ref *); };
 struct Ref { struct RefVt *vt; int count; };

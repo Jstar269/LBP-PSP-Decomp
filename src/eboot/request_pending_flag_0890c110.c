@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0890c110 end=0x0890c1b4 symbol=FUN_0890c110 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g10) corrected by hand (lane lbp4c, Claude Sonnet 5.5): struct overlay for the sub-object at +0x400 (keeps the base+0x400 pointer in a register), flag bytes as unsigned char, final three byte stores ordered f241, f243, f244; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g10) corrected by an AI agent (lane lbp4c, Claude Sonnet 5.5): struct overlay for the sub-object at +0x400 (keeps the base+0x400 pointer in a register), flag bytes as unsigned char, final three byte stores ordered f241, f243, f244; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

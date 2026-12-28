@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0888bf64 end=0x0888bfe0 symbol=FUN_0888bf64 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp11a, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: packed 20-byte struct assignment for the unaligned load. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11a, Claude Sonnet 5.5); exact match verified; names and types await human review. Matching idiom: packed 20-byte struct assignment for the unaligned load. */
 typedef struct { int w[5]; } __attribute__((packed)) W5;
 struct Node { struct Node *prev; struct Node *next; };
 struct Obj {

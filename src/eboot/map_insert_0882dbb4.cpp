@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0882dbb4 end=0x0882dca4 symbol=FUN_0882dbb4 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp8d, Claude Sonnet 5.5), after src/eboot/map_insert_0880c990.cpp: std::_Rb_tree::_M_insert for a three-int key ordered by its first two ints; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8d, Claude Sonnet 5.5), after src/eboot/map_insert_0880c990.cpp: std::_Rb_tree::_M_insert for a three-int key ordered by its first two ints; exact match verified; names and types await human review. */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 struct Value { int a; int b; int c; };
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };

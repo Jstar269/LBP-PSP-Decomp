@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9af1c end=0x08a9afac symbol=FUN_08a9af1c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp6c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Elem { int a; int b; int c; };
 struct Tmp { int w[8]; };
 extern void FUN_08a9d390(struct Tmp *t, int v);

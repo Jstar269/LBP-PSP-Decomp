@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d377c end=0x089d3834 symbol=FUN_089d377c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp11d, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern char DAT_08bc16f0[];
 struct Ref { char pad[6]; unsigned short count; };
 struct Pair { int key; struct Ref *ref; };

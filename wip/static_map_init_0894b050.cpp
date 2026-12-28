@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894b050 end=0x0894b110 symbol=FUN_0894b050 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); near miss, NOT exact; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-a-20261121, Claude Sonnet 5.5); near miss, NOT exact; names and types await human review. */
 struct Node { int pad[2]; Node *left; Node *right; int pad2[2]; };
 extern "C" void *FUN_08b9eb88(void *, int, int);
 extern "C" void FUN_08adbc24(void *, void *, int);

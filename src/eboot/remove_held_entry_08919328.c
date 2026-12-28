@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08919328 end=0x089193dc symbol=FUN_08919328 lang=c99 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. MATCH-PENDING matching idiom: the key is stored before the search loop and again before the removal call (retail stores it twice). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-timers-misc, Claude Code); exact match verified; names and types await human review. MATCH-PENDING matching idiom: the key is stored before the search loop and again before the removal call (retail stores it twice). */
 #include "lbp/rd2a_list.h"
 
 struct Entry;

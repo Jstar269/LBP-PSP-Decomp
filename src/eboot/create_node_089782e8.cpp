@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089782e8 end=0x08978424 symbol=FUN_089782e8 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/FUN_08978d44.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/FUN_08978d44.c; exact match verified; names and types await human review. */
 struct PlainRef_089782e8;
 struct PlainRefVtbl_089782e8 {
     void *slot0;

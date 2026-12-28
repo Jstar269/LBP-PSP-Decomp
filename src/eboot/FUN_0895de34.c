@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0895de34 end=0x0895df34 symbol=FUN_0895de34 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct VT { int a; void (*release)(void *); };
 struct Obj { const struct VT *vt; int sub[15]; struct Obj *c40, *c44, *c48; void *c4c; void *c50; void *c54; };
 extern char DAT_08bb8108[];

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08957244 end=0x08957334 symbol=FUN_08957244 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10b, Sonnet 5.5); NEAR, not verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10b, Sonnet 5.5); NEAR, not verified; names and types await human review. */
 struct Obj { void (**vt)(struct Obj *); int refc; char blk[20]; int tail; };
 struct Cb { char pad0[8]; int arg; void (*notify)(struct Obj **, int); void (*create)(struct Obj **); };
 struct Self { int pad; char *base; };

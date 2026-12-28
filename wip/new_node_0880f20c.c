@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880f20c end=0x0880f278 symbol=FUN_0880f20c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Vt Vt;
 typedef struct Node { Vt *v; short size; short rc; int a; } Node;
 extern Vt DAT_08babc80;

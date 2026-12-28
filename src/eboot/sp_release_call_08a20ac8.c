@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a20ac8 end=0x08a20ba8 symbol=FUN_08a20ac8 lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Obj { void **vtable; } Obj;
 typedef struct Root { char pad[156]; Obj sub; } Root;
 typedef struct Pair { Obj *ptr; int *count; } Pair;

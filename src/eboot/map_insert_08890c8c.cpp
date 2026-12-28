@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08890c8c end=0x08890d98 symbol=FUN_08890c8c lang=c++ */
 /* Clone of src/eboot/map_insert_08885cb0.cpp (lbpclone.py tag c16): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 struct Inner;
 extern "C" void FUN_088904f4(Inner *, const Inner *);

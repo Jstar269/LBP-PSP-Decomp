@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9fc14 end=0x08a9fc80 symbol=FUN_08a9fc14 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/map_clear_pair_08805edc.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sd, GPT-6.3 Astra), after src/eboot/map_clear_pair_08805edc.cpp; exact match verified; names and types await human review. */
 #include "lbp/rd3c_rbtree.h"
 extern "C" void FUN_08a9fac4(RbTree *, RbLinks *);
 extern "C" void FUN_08a9e0cc(void *);

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e7074 end=0x089e7130 symbol=FUN_089e7074 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Hdr { int a, b, c; };
 struct Ent { struct Hdr h; int d[16]; };
 struct Table { int pad0; int count; struct Ent *ents; };

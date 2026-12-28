@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088fd4bc end=0x088fd574 symbol=FUN_088fd4bc lang=c++ rodata=0x08bab5d8 */
 /* Clone of src/eboot/ref_call_088fcf54.cpp (lbpclone.py tag b2): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5; exact under psp-gcc-4.0.4w, the 4.0.4x kit adopted 2026-11-04); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5; exact under psp-gcc-4.0.4w, the 4.0.4x kit adopted 2026-11-04); exact match verified; names and types await human review. */
 struct Res {
   virtual void v0();
   virtual void v1();

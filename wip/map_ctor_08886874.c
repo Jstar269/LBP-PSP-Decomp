@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08886874 end=0x08886988 symbol=FUN_08886874 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Hdr { int color; struct Hdr *parent; struct Hdr *left; struct Hdr *right; } Hdr;
 typedef struct Impl { int cmp; Hdr hdr; int count; } Impl;
 typedef struct Ent { int a, b; } Ent;

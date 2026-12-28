@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cef84 end=0x088cf014 symbol=FUN_088cef84 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
 struct State {
     unsigned char pad1[0xd3];

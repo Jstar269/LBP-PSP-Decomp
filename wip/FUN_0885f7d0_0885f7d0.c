@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0885f7d0 end=0x0885f8b4 symbol=FUN_0885f7d0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, the OpenCode lane agent); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, the OpenCode lane agent); exact match verified; names and types await human review. */
 // wip: prologue scheduling differs (57 words). Retail: `addiu v0,a0,4` first, then `move s4,a2` (param_3),
 // saves, `bnez a1` early; ours: `move v1,a1` early, DAT load + `addiu s4,v0,32` early, branch `bnez v1` later;
 // param_3 in s2 / param_4 in s1 vs retail s4 / a3. Semantics match; only schedule.

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08870a38 end=0x08870abc symbol=FUN_08870a38 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22sa, Gemini 4 Neon), after src/eboot/fam_0884a91c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sa, Gemini 4 Neon), after src/eboot/fam_0884a91c.c; exact match verified; names and types await human review. */
 struct Ref_08870a38 {
     void (**vt)(struct Ref_08870a38 *);
     int count;

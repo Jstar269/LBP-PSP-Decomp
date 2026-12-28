@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0884c544 end=0x0884c5e0 symbol=FUN_0884c544 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Name { int f0; int f4; int f8; char text[20]; } Name;
 typedef struct Key { int f0; Name *name; int n; } Key;
 typedef struct Node { int color; struct Node *parent; struct Node *left; struct Node *right; Key key; } Node;

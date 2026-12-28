@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ed98c end=0x089ed9ec symbol=FUN_089ed98c lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp9c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { unsigned key; };
 struct Tree { int compare; NodeBase header; unsigned count; };

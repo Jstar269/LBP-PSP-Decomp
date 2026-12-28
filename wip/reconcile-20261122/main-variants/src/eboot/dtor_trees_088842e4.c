@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088842e4 end=0x088843c0 symbol=FUN_088842e4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17h, GPT-6.1 Terra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17h, GPT-6.1 Terra); exact match verified; names and types await human review. */
 struct Node { char pad[8]; struct Node *next; struct Node *child; int tail[2]; };
 struct Tree { char pad[8]; struct Node *root; };
 struct Pool { char pad[32]; char lock[1]; };

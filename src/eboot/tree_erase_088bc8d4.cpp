@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088bc8d4 end=0x088bcb3c symbol=_ZN6RbTreeI14Value_088bc8d4E5eraseEP6RbNode lang=c++ */
 /* Clone of src/eboot/tree_erase_088b8160.cpp (lbpclone.py tag c23): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp22fa, GPT-6.3 Astra, and Claude Opus 5.6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fa, GPT-6.3 Astra, and Claude Opus 5.6); exact match verified; names and types await human review. */
 #include "lbp/rbnode.h"
 #include "lbp/locked_message_ref.h"
 

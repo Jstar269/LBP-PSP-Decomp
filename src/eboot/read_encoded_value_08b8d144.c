@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b8d144 end=0x08b8d280 symbol=FUN_08b8d144 lang=c99 cc=gcc404xs-O2 rodata=0x08bd8d58 */
-/* Hand-written reconstruction from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 /* GCC unwind-pe.h read_encoded_value_with_base: DWARF pointer encoding decoder. */
 typedef unsigned int Ptr;
 union unaligned {

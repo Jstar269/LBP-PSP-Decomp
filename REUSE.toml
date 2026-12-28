@@ -94,12 +94,16 @@ SPDX-License-Identifier = "CC0-1.0"
 path = [
   "src/eboot/__mdiff_08ba861c.c",
   "src/eboot/_b2d_08ba8848.c",
+  "src/eboot/_dtoa_r_08ba6758.c",
   "src/eboot/_lshift_08ba8460.c",
   "src/eboot/_multadd_08ba7e48.c",
   "src/eboot/_multiply_08ba8100.c",
+  "src/eboot/_pow5mult_08ba8320.c",
   "src/eboot/_ratio_08ba8b8c.c",
   "src/eboot/_s2b_08ba7f58.c",
+  "src/eboot/_strtod_r_08ba130c.c",
   "src/eboot/_ulp_08ba87c8.c",
+  "src/eboot/quorem_08ba6514.c",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = [
@@ -123,9 +127,11 @@ SPDX-License-Identifier = "LicenseRef-Newlib-Gay-AT-T AND LicenseRef-Newlib-OAR 
 
 [[annotations]]
 path = [
+  "src/eboot/_close_r_08ba64a4.c",
   "src/eboot/_fstat_r_08b9d4c4.c",
   "src/eboot/_kill_r_08ba07ec.c",
   "src/eboot/_lseek_r_08ba7d10.c",
+  "src/eboot/_read_r_08ba8d34.c",
   "src/eboot/_sbrk_r_08ba0600.c",
   "src/eboot/_write_r_08ba62e4.c",
 ]
@@ -219,8 +225,19 @@ SPDX-License-Identifier = "LicenseRef-Newlib-Red-Hat-2001 AND LicenseRef-Newlib-
 
 [[annotations]]
 path = [
+  "src/eboot/__ieee754_acosf_08b85298.c",
+  "src/eboot/__ieee754_asinf_08b855ec.c",
+  "src/eboot/__ieee754_atan2f_08b85930.c",
+  "src/eboot/__ieee754_expf_08b85c1c.c",
   "src/eboot/__ieee754_fmodf_08b85e80.c",
+  "src/eboot/__ieee754_logf_08b86068.c",
+  "src/eboot/__ieee754_powf_08b86324.c",
+  "src/eboot/__ieee754_rem_pio2f_08b86acc.c",
   "src/eboot/__ieee754_sqrtf_08b86e5c.c",
+  "src/eboot/__kernel_cosf_08b86f94.c",
+  "src/eboot/__kernel_rem_pio2f_08b870e4.c",
+  "src/eboot/__kernel_sinf_08b87928.c",
+  "src/eboot/__kernel_tanf_08b87a00.c",
   "src/eboot/atan2f_08b84670.c",
   "src/eboot/ceilf_08b83ef0.c",
   "src/eboot/copysignf_08b8803c.c",
@@ -231,7 +248,9 @@ path = [
   "src/eboot/fmodf_08b84940.c",
   "src/eboot/isnanf_08b87edc.c",
   "src/eboot/logf_08b84acc.c",
+  "src/eboot/powf_08b84c50.c",
   "src/eboot/rint_08b87ca0.c",
+  "src/eboot/scalbnf_08b87ef0.c",
   "src/eboot/sinf_08b842a8.c",
   "src/eboot/sqrtf_08b85154.c",
   "src/eboot/tanf_08b84388.c",
@@ -289,6 +308,7 @@ SPDX-License-Identifier = "LicenseRef-Newlib-UCB-Advertising-Notice AND LicenseR
 path = [
   "src/eboot/_calloc_r_08ba95b0.c",
   "src/eboot/_free_r_08b9d1b4.c",
+  "src/eboot/_malloc_r_08b9de30.c",
   "src/eboot/_malloc_trim_r_08b9d090.c",
   "src/eboot/_realloc_r_08b9fc20.c",
   "src/eboot/printf_08b9fb0c.c",
@@ -582,20 +602,20 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 [[annotations]]
 path = [
   "src/eboot/inflateCopy_08ad56e0.c",
-  "src/eboot/zlib_inflateEnd.c",
-  "src/eboot/zlib_inflateGetHeader.c",
   "src/eboot/zlib_inflateInit2_.c",
   "src/eboot/zlib_inflateInit_.c",
-  "src/eboot/zlib_inflatePrime.c",
   "src/eboot/zlib_inflateReset.c",
   "src/eboot/zlib_inflateSetDictionary.c",
   "src/eboot/zlib_inflateSync.c",
-  "src/eboot/zlib_inflateSyncPoint.c",
   "src/eboot/zlib_updatewindow.c",
   "wip/inflateCopy_08ad56e0.c",
   "wip/t/z_inflateCopy_gcc404xs-Os.c",
   "wip/t/z_inflateSync_gcc404xs-Os.c",
   "wip/t/zs2.c",
+  "wip/zlib_inflateEnd.c",
+  "wip/zlib_inflateGetHeader.c",
+  "wip/zlib_inflatePrime.c",
+  "wip/zlib_inflateSyncPoint.c",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = [
@@ -624,22 +644,39 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 # holds back is not listed; add it here before it is published.
 [[annotations]]
 path = [
+  "include/lbp/indexed_list_dtor.h",
+  "include/lbp/ordered_pair_index.h",
   "src/eboot/adjust_heap_08938e20.cpp",
   "src/eboot/clear_items_089334d0.cpp",
+  "src/eboot/clear_lists_08895dc0.cpp",
   "src/eboot/clear_tree_08a9fc14.cpp",
   "src/eboot/copy_index_node_08850eec.cpp",
   "src/eboot/copy_tree_node_0888d9a8.cpp",
   "src/eboot/copy_vector_08a9f344.cpp",
+  "src/eboot/count_tree_nodes_0894ac6c.cpp",
+  "src/eboot/ctor_tree_list_089508d0.cpp",
+  "src/eboot/ctor_two_maps_08944bf0.cpp",
+  "src/eboot/deldtor_indexed_lists_08a8e898.cpp",
+  "src/eboot/delete_event_pairs_089796dc.cpp",
   "src/eboot/delete_maps_0894de74.cpp",
   "src/eboot/destroy_indices_08a47f24.c",
   "src/eboot/destroy_indices_08a481dc.c",
   "src/eboot/destroy_lists_089576d4.cpp",
   "src/eboot/destroy_maps_0894e8a8.cpp",
+  "src/eboot/dtor_0888091c.cpp",
+  "src/eboot/dtor_indexed_lists_08a8e768.cpp",
+  "src/eboot/erase_key_088eb148.cpp",
+  "src/eboot/erase_key_088ef63c.cpp",
   "src/eboot/erase_key_08a53754.cpp",
   "src/eboot/erase_nested_08850008.c",
   "src/eboot/erase_task_088efa98.cpp",
   "src/eboot/final_insertion_sort_08938c20.cpp",
   "src/eboot/finish_task_088f1e6c.cpp",
+  "src/eboot/init_record_storage_088949dc.cpp",
+  "src/eboot/init_storage_08886874.cpp",
+  "src/eboot/init_storage_08890934.cpp",
+  "src/eboot/init_storage_08898dc0.cpp",
+  "src/eboot/insert_key_08a8e428.cpp",
   "src/eboot/insert_record_0888ea34.cpp",
   "src/eboot/introsort_loop_08939588.cpp",
   "src/eboot/list_array_dtor_088adb88.cpp",
@@ -647,8 +684,20 @@ path = [
   "src/eboot/list_assign_0880fb50.cpp",
   "src/eboot/list_assign_088e318c.cpp",
   "src/eboot/list_insert_0886ba38.cpp",
+  "src/eboot/lookup_089ee13c.c",
+  "src/eboot/lookup_08a47cac.c",
+  "src/eboot/lookup_08a8e360.c",
+  "src/eboot/map_find_0887977c.cpp",
+  "src/eboot/map_find_08879870.cpp",
+  "src/eboot/map_find_08885394.cpp",
+  "src/eboot/map_find_0888542c.cpp",
+  "src/eboot/map_find_0889001c.cpp",
   "src/eboot/map_find_08891b40.cpp",
   "src/eboot/map_find_08891c3c.cpp",
+  "src/eboot/map_find_08893450.cpp",
+  "src/eboot/map_find_088934dc.cpp",
+  "src/eboot/map_find_08896160.cpp",
+  "src/eboot/map_find_08897d70.cpp",
   "src/eboot/map_find_0892fbb8.cpp",
   "src/eboot/map_index_08886138.cpp",
   "src/eboot/map_index_0889264c.cpp",
@@ -675,7 +724,10 @@ path = [
   "src/eboot/rb_lower_bound_089791a4.c",
   "src/eboot/read_list_08865994.cpp",
   "src/eboot/refresh_queue_088c84f4.cpp",
+  "src/eboot/release_resources_0883c270.cpp",
+  "src/eboot/remove_pointer_08a3fa40.cpp",
   "src/eboot/set_insert_08a51884.cpp",
+  "src/eboot/teardown_088c7af8.cpp",
   "src/eboot/tree_clear_08853018.c",
   "src/eboot/tree_clear_08869f68.c",
   "src/eboot/tree_clear_088bcb3c.cpp",
@@ -733,8 +785,13 @@ path = [
   "src/eboot/tree_insert_unique_08892bc4.cpp",
   "src/eboot/tree_insert_unique_08898750.cpp",
   "src/eboot/tree_insert_unique_08930fd0.cpp",
+  "src/eboot/tree_name_hint_0887a564.cpp",
+  "src/eboot/tree_name_hint_088940bc.cpp",
+  "src/eboot/tree_name_hint_08896dd0.cpp",
   "src/eboot/tree_release_088532c0.c",
   "src/eboot/tree_release_0885e00c.c",
+  "src/eboot/update_pair_088859e4.cpp",
+  "src/eboot/update_pair_08898378.cpp",
   "src/eboot/vector_insert_aux_0889aba0.cpp",
   "src/eboot/vector_insert_aux_0889aeb4.cpp",
   "src/eboot/vector_insert_aux_088a0794.cpp",
@@ -761,6 +818,39 @@ path = [
   "src/eboot/vector_reserve_08a45894.cpp",
   "src/eboot/vector_reserve_08a528e8.cpp",
   "src/eboot/vector_reserve_08a693e0.cpp",
+  "include/lbp/map_tree.h",
+  "include/lbp/units/queued_items_08930c48.h",
+  "src/eboot/active_list_rebuild_08a53cd4.cpp",
+  "src/eboot/clear_items_089335cc.cpp",
+  "src/eboot/clear_items_08934778.cpp",
+  "src/eboot/copy_range_08a9b9ac.cpp",
+  "src/eboot/copy_range_08a9ba90.cpp",
+  "src/eboot/destroy_event_pairs_0897a04c.cpp",
+  "src/eboot/dtor_list_0899aff4.cpp",
+  "src/eboot/emitter_trim_list_08a4df34.cpp",
+  "src/eboot/init_record_storage_08884944.cpp",
+  "src/eboot/init_record_storage_08897298.cpp",
+  "src/eboot/init_storage_088841d0.cpp",
+  "src/eboot/list_push_089dcf3c.cpp",
+  "src/eboot/map_index_0888dd4c.cpp",
+  "src/eboot/map_index_08a0616c.cpp",
+  "src/eboot/map_lower_bound_08836334.cpp",
+  "src/eboot/memmove_tail_08a064e4.c",
+  "src/eboot/memmove_tail_08a44ec8.c",
+  "src/eboot/memmove_tail_08a450b0.c",
+  "src/eboot/memmove_tail_08a51c40.c",
+  "src/eboot/pool_clear_lists_089e444c.cpp",
+  "src/eboot/queue_save_files_0899b4f0.cpp",
+  "src/eboot/remove_key_088adeb4.c",
+  "src/eboot/static_init_088b84ec.cpp",
+  "src/eboot/static_init_088f0104.cpp",
+  "src/eboot/static_init_089efc90.cpp",
+  "src/eboot/table_dtor_0884b830.cpp",
+  "src/eboot/tree_clear_0892792c.c",
+  "src/eboot/tree_erase_089336e0.cpp",
+  "src/eboot/tree_erase_08933aac.cpp",
+  "src/eboot/tree_erase_08934874.cpp",
+  "src/eboot/vector_resize_0883e244.cpp",
 ]
 SPDX-FileCopyrightText = ["2026 Jstar269 and contributors", "Free Software Foundation, Inc."]
 SPDX-License-Identifier = "GPL-3.0-or-later"
@@ -1303,6 +1393,10 @@ path = [
   "src/eboot/request_dtor_0886ae6c.cpp",
   "src/eboot/request_dtor_0886afec.cpp",
   "src/eboot/reset_grid_089d8814.c",
+  # from 2026-12-27 on: it compiles _Rb_tree::_M_erase and _List_base::_M_clear inline (request_session_cleanup.h)
+  "src/eboot/session_dtor_08870c10.c",
+  # from 2026-12-27 on: the same two members, in the destructor without the delete
+  "src/eboot/session_dtor_08870e80.c",
   "src/eboot/sorted_find_089e5bd0.cpp",
   "src/eboot/static_init_089e35bc.cpp",
   "src/eboot/static_init_089f80c0.cpp",
@@ -1503,3 +1597,159 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2026 Jstar269 and contributors", "Free Software Foundation, Inc."]
 SPDX-License-Identifier = "GPL-3.0-or-later"
 # END libstdc++ members first published under CC0-1.0
+
+# BEGIN TinyXML
+# Reconstructions of functions of TinyXML, which the game links (THIRD_PARTY.md, "TinyXML"): zlib licence. A new source of
+# such a function (EBOOT.BIN from 0x08842ef4 on) is added here. Those
+# published before 2026-12-27 were under CC0-1.0 without this notice.
+[[annotations]]
+path = [
+  "include/lbp/xml_printer.h",
+  "src/eboot/FUN_08843164.c",
+  "src/eboot/FUN_0884316c.c",
+  "src/eboot/FUN_08843174.c",
+  "src/eboot/FUN_0884317c.c",
+  "src/eboot/FUN_08843184.c",
+  "src/eboot/FUN_0884318c.c",
+  "src/eboot/FUN_08843194.c",
+  "src/eboot/FUN_0884319c.c",
+  "src/eboot/FUN_088431c4.cpp",
+  "src/eboot/FUN_08843228.c",
+  "src/eboot/FUN_08843230.c",
+  "src/eboot/FUN_08843238.c",
+  "src/eboot/FUN_08843240.c",
+  "src/eboot/FUN_08843248.c",
+  "src/eboot/FUN_08843250.c",
+  "src/eboot/FUN_08843258.c",
+  "src/eboot/FUN_08843260.c",
+  "src/eboot/FUN_08843268.c",
+  "src/eboot/FUN_08843270.c",
+  "src/eboot/FUN_08843278.c",
+  "src/eboot/FUN_08843280.c",
+  "src/eboot/FUN_08843288.c",
+  "src/eboot/FUN_08843290.c",
+  "src/eboot/FUN_08843298.c",
+  "src/eboot/FUN_088432a0.c",
+  "src/eboot/FUN_088432a8.c",
+  "src/eboot/FUN_088432b0.c",
+  "src/eboot/FUN_088432c8.c",
+  "src/eboot/FUN_088432d0.c",
+  "src/eboot/FUN_088432d8.c",
+  "src/eboot/FUN_088432e0.c",
+  "src/eboot/FUN_088432e8.cpp",
+  "src/eboot/FUN_08843338.c",
+  "src/eboot/FUN_08843354.c",
+  "src/eboot/FUN_08843380.c",
+  "src/eboot/FUN_088433ac.c",
+  "src/eboot/FUN_088433d8.c",
+  "src/eboot/FUN_08843404.c",
+  "src/eboot/FUN_0884340c.c",
+  "src/eboot/FUN_0884350c.cpp",
+  "src/eboot/FUN_0884364c.cpp",
+  "src/eboot/FUN_088436b0.cpp",
+  "src/eboot/FUN_088437b8.c",
+  "src/eboot/FUN_08843824.c",
+  "src/eboot/FUN_08843ce8_08843ce8.c",
+  "src/eboot/FUN_08843f48.cpp",
+  "src/eboot/FUN_08843fcc.cpp",
+  "src/eboot/FUN_08844050.c",
+  "src/eboot/FUN_088455d4.cpp",
+  "src/eboot/FUN_08845a84.cpp",
+  "src/eboot/FUN_08845b08.c",
+  "src/eboot/FUN_08845b90.cpp",
+  "src/eboot/FUN_08845c14.c",
+  "src/eboot/FUN_08845e98.cpp",
+  "src/eboot/FUN_08845f1c.c",
+  "src/eboot/FUN_08845fa4.c",
+  "src/eboot/FUN_08845fac.c",
+  "src/eboot/FUN_08845fb4.c",
+  "src/eboot/FUN_08845fbc.cpp",
+  "src/eboot/FUN_0884600c.cpp",
+  "src/eboot/append_to_buffer_088430b0.c",
+  "src/eboot/ctor_sentinels_088440d8.c",
+  "src/eboot/dtor_08846064.c",
+  "src/eboot/dtor_088460e4.c",
+  "src/eboot/format_loop_08843414.c",
+  "src/eboot/format_loop_08843490.c",
+  "src/eboot/fun_08843dc4.c",
+  "src/eboot/fun_08843e64.c",
+  "src/eboot/fun_08844f48.c",
+  "src/eboot/fun_08845010.c",
+  "src/eboot/m2c_08843570.c",
+  "src/eboot/obj_clone_088456e4.cpp",
+  "src/eboot/vcall_zero_arg_088432b8.cpp",
+  "src/eboot/write_text_08844dbc.c",
+  "wip/FUN_08843714_08843714.c",
+  "wip/lane_lbp5b_088435b8.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Original code (2.0 and earlier) copyright (c) 2000-2006 Lee Thomason (www.grinninglizard.com)",
+  "Original file (tinystr) by Yves Berquin",
+  "2026 Jstar269 and contributors",
+]
+SPDX-License-Identifier = "Zlib"
+
+# Clones of the project's own CC0-1.0 destructors dtor_vptr_088044e8.c and dtor_vptr_delete_088044f8.c at TinyXML addresses.
+[[annotations]]
+path = [
+  "src/eboot/dtor_vptr_08843144.c",
+  "src/eboot/dtor_vptr_088431a4.c",
+  "src/eboot/dtor_vptr_delete_08843154.c",
+  "src/eboot/dtor_vptr_delete_088431b4.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Original code (2.0 and earlier) copyright (c) 2000-2006 Lee Thomason (www.grinninglizard.com)",
+  "Original file (tinystr) by Yves Berquin",
+  "2026 Jstar269 and contributors",
+]
+SPDX-License-Identifier = "CC0-1.0 AND Zlib"
+
+# These 14 game sources, seven near misses in wip/ and include/lbp/request_tree_owners.h contain TinyXML's
+# inlined TiXmlDocument destructor alongside the game's own code.
+[[annotations]]
+path = [
+  "src/eboot/dtor_0885a3c4.c",
+  "src/eboot/dtor_0885b7f0.c",
+  "src/eboot/dtor_0885b86c.c",
+  "src/eboot/dtor_0885b8f0.c",
+  "src/eboot/dtor_088672b4.c",
+  "src/eboot/dtor_08867330.c",
+  "src/eboot/obj_deldtor_0885c590.cpp",
+  "src/eboot/obj_deldtor_thunk_08866024.cpp",
+  "src/eboot/obj_dtor_0885c84c.cpp",
+  "src/eboot/obj_dtor_thunk_08866170.cpp",
+  "src/eboot/read_categories_0886bcc4.cpp",
+  "src/eboot/read_entries_0885d72c.cpp",
+  "src/eboot/read_value_08861b40.c",
+  "wip/FUN_08860e74_08860e74.c",
+  "wip/FUN_0886cf3c.c",
+  "wip/FUN_0886cf3c_0886cf3c.cpp",
+  "wip/FUN_0886e344.c",
+  "wip/FUN_0886e344_0886e344.cpp",
+  "wip/f0885a3c4_0885a3c4.c",
+  "wip/f0885b7f0_0885b7f0.c",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Original code (2.0 and earlier) copyright (c) 2000-2006 Lee Thomason (www.grinninglizard.com)",
+  "Original file (tinystr) by Yves Berquin",
+  "2026 Jstar269 and contributors",
+]
+SPDX-License-Identifier = "CC0-1.0 AND Zlib"
+
+[[annotations]]
+path = [
+  "include/lbp/request_tree_owners.h",
+  "src/eboot/read_list_08865994.cpp",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Original code (2.0 and earlier) copyright (c) 2000-2006 Lee Thomason (www.grinninglizard.com)",
+  "Original file (tinystr) by Yves Berquin",
+  "2026 Jstar269 and contributors",
+  "Free Software Foundation, Inc.",
+]
+SPDX-License-Identifier = "GPL-3.0-or-later AND Zlib"
+# END TinyXML

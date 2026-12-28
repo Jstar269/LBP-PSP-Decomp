@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0898c794 end=0x0898c81c symbol=FUN_0898c794 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/f088ec8f4_088ec8f4.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/f088ec8f4_088ec8f4.c; exact match verified; names and types await human review. */
 struct Event_0898c794 {
     void *vt;
     short size;

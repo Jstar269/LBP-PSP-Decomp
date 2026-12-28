@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08896944 end=0x088969e4 symbol=FUN_08896944 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct W5 { int w[5]; } W5;
 
 extern void FUN_0888b8c4(char *lock);

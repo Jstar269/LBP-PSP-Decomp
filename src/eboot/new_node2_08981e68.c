@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08981e68 end=0x08981ee8 symbol=FUN_08981e68 lang=c99 */
 /* Clone of src/eboot/new_node2_088bf4bc.c (lbpclone.py tag c16): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8c, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Vt Vt;
 typedef struct Node { Vt *v; short size; short rc; int a; int b; } Node;
 extern Vt DAT_08bbf4a0;

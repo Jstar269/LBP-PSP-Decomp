@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886c9e0 end=0x0886cb2c symbol=FUN_0886c9e0 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_0887fcf0_0887fcf0.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_0887fcf0_0887fcf0.cpp; exact match verified; names and types await human review. */
 #include "lbp/locked_message_ref.h"
 struct Digest_0886c9e0 : LockedRef { unsigned unk_08; unsigned char bytes[16]; };
 struct Owner_0886c9e0 { char unk_00[20]; Digest_0886c9e0 *digest; };

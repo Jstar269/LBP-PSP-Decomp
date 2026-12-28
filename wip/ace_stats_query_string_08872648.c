@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08872648 end=0x088727e0 symbol=FUN_08872648 lang=c99 rodata=0x08bb04e8 */
-/* Hand-written reconstruction from the disassembly (lane lbp-30hz-readers, Sonnet 5.5); near miss, not verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-30hz-readers, Sonnet 5.5); near miss, not verified; names and types await human review. */
 typedef struct Stats {
     char pad0[0x30];
     unsigned int create_cur;

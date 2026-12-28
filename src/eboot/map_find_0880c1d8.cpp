@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880c1d8 end=0x0880c22c symbol=_ZN12Map_0880c1d84findERKj lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::find (GCC 4.0) for unsigned keys, written as the member function (the free-function form allocates registers differently): lower-bound walk, then end() unless the key matches (retail if-converts the end test into movz). */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::find (GCC 4.0) for unsigned keys, written as the member function (the free-function form allocates registers differently): lower-bound walk, then end() unless the key matches (retail if-converts the end test into movz). */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Value { unsigned first; };               /* the pair of the map; its second member is not read here */
 struct Node : NodeBase { Value value; };

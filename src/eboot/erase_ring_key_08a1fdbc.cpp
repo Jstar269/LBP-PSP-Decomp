@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a1fdbc end=0x08a1fe50 symbol=FUN_08a1fdbc lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane astra1212-d, Codex Astra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane astra1212-d, Codex Astra); exact match verified; names and types await human review. */
 
 struct RingEntry {
   int key;

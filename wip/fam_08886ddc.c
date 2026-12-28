@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08886ddc end=0x088871c4 symbol=FUN_08886ddc lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp1a, Codex GPT-6); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp1a, Codex GPT-6); names and types await human review. */
 typedef unsigned int u32;
 typedef struct Ref { void **vtable; int count; } Ref;
 typedef struct Node { char pad[24]; u32 value; char flag; char pad2[3]; u32 active; Ref *ref; } Node;

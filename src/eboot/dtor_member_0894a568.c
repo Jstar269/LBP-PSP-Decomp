@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0894a568 end=0x0894a5a0 symbol=FUN_0894a568 lang=c99 cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/dtor_mutex_08839900.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/dtor_mutex_08839900.c; exact match verified; names and types await human review. */
 struct Obj_0894a568 {
     void *vtbl;
     char pad[0x1a8];

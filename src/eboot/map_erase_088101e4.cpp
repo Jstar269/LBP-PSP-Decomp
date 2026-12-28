@@ -1,6 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088101e4 end=0x0881039c symbol=FUN_088101e4 lang=c++ cc=gcc404xs-Os */
 /* Clone of src/eboot/map_erase_08805b6c.cpp (lbpclone.py tag c11): addresses substituted; exact match verified; names and types await human review. */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::_M_erase (GCC 4.0) for a map with an 8-byte value and a stateless allocator over the game heap; GCC inlines the recursion 8 levels deep (max-inline-recursive-depth-auto), which needs the default -Os inline limits of gcc404xs-Os. */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. libstdc++'s std::_Rb_tree::_M_erase (GCC 4.0) for a map with an 8-byte value and a stateless allocator over the game heap; GCC inlines the recursion 8 levels deep (max-inline-recursive-depth-auto), which needs the default -Os inline limits of gcc404xs-Os. */
 struct NodeBase { int color; NodeBase *parent; NodeBase *left; NodeBase *right; };
 struct Node : NodeBase { unsigned key; unsigned val; };
 struct Tree { int compare; NodeBase header; unsigned count; };

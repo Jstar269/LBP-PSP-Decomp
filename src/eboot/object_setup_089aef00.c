@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089aef00 end=0x089aefa8 symbol=FUN_089aef00 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane cx1202a, gpt-6-sol); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane cx1202a, gpt-6-sol); exact match verified; names and types await human review. */
 struct Global089aef00 { char pad_00[8]; int unk_08; };
 struct Object089aef00;
 struct Ref089aef00 { int object; int count; };

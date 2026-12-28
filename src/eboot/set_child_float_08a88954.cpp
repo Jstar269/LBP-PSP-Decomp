@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a88954 end=0x08a8897c symbol=FUN_08a88954 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/fun_08a4a358.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/fun_08a4a358.cpp; exact match verified; names and types await human review. */
 struct Child_08a88954 {
     char pad[0xb8];
     float x;

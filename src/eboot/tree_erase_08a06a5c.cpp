@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a06a5c end=0x08a06c5c symbol=_ZN6RbTreeI14Value_08a06a5cE5eraseEP6RbNode lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. */
 #include "lbp/rbnode.h"
 
 inline void *&game_heap() { static void *heap; return heap; }

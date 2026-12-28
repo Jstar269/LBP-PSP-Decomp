@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088adb88 end=0x088adcb8 symbol=FUN_088adb88 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_088e0738.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/FUN_088e0738.c; exact match verified; names and types await human review. */
 #include "lbp/rd3b_list.h"
 #include "lbp/std_tree.h"
 struct List_088adb88 : ListLink {

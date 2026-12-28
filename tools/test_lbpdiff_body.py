@@ -193,5 +193,38 @@ class AllegrexOpcodeTests(unittest.TestCase):
         self.assertNotEqual(C.classify([w(0x11, 8, 0) | 3], [w(0x11, 8, 1) | 3]), "likely")
 
 
+class Aligned(unittest.TestCase):
+    """The --align view: instructions lined up without their registers."""
+    RETAIL = ["8c820000 lw v0,0(a0)", "24420001 addiu v0,v0,1", "03e00008 jr ra", "ac820000 sw v0,0(a0)"]
+
+    def kinds(self, ours):
+        rows, swaps = D.aligned(self.RETAIL, ours)
+        return "".join(r[0] for r in rows), dict(swaps)
+
+    def test_one_more_instruction_does_not_mark_the_rest(self):
+        ours = [self.RETAIL[0], "00000000 nop", *self.RETAIL[1:]]
+        self.assertEqual(self.kinds(ours), ("=+===", {}))
+
+    def test_other_registers_are_counted_by_pair(self):
+        ours = [x.replace("v0", "v1") for x in self.RETAIL]
+        self.assertEqual(self.kinds(ours), ("rr=r", {("v0", "v1"): 4}))
+
+    def test_another_constant_is_a_difference(self):
+        ours = [self.RETAIL[0], "24420002 addiu v0,v0,2", *self.RETAIL[2:]]
+        self.assertEqual(self.kinds(ours), ("=-+==", {}))
+
+    def test_a_branch_target_is_not_a_difference(self):
+        a, b = D.shape("10400003 beqz v0,0x8804010"), D.shape("10600004 beqz v1,0x8804014")
+        self.assertEqual(a, b)
+        self.assertNotEqual(D.shape("3c02088b lui v0,0x88b"), D.shape("3c02088c lui v0,0x88c"))
+
+    def test_the_listing_folds_what_agrees(self):
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            D.show_aligned("x.c", self.RETAIL, self.RETAIL[:2], 0x1000)
+        self.assertIn("2 equal, 0 with other registers, 2 only in retail, 0 only in ours", out.getvalue())
+        self.assertIn("- 00001008  jr ra", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

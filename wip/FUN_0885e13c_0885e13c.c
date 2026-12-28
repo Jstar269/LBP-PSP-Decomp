@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0885e13c end=0x0885e1d4 symbol=FUN_0885e13c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane oc-lbp-20261121, the OpenCode lane agent); names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, the OpenCode lane agent); names and types await human review. */
 
 extern int DAT_08bef8f4;
 void FUN_08ad3088(int *a, int *b);

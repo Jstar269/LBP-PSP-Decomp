@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a9bc60 end=0x08a9bd80 symbol=_ZN12CalledVectorIh15Copier_08a9bc60E10insert_auxEPhRKh lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly; exact match verified; names and types await human review. std::vector<T>::_M_insert_aux (libstdc++, GCC 4.0). */
+/* Reconstruction by an AI agent from the disassembly (tool not recorded); exact match verified; names and types await human review. std::vector<T>::_M_insert_aux (libstdc++, GCC 4.0). */
 #include "lbp/std_vector.h"
 
 extern "C" {

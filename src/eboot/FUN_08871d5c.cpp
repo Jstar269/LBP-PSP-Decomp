@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08871d5c end=0x08871e28 symbol=FUN_08871d5c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane api-sonnet-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-sonnet-20261121, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 struct Lock { int x; };
 extern "C" Lock DAT_08bef8f4;
 extern "C" void FUN_088706f4(void *);

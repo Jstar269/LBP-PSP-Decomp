@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0896e628 end=0x0896e6c4 symbol=FUN_0896e628 lang=c99 rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Anim {
   unsigned flags;
   int pad[2];

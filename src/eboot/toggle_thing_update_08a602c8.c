@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a602c8 end=0x08a60394 symbol=FUN_08a602c8 lang=c99 cc=gcc404xs-O2 rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane lbp-step-tree, Claude Sonnet); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp-step-tree, Claude Sonnet); exact match verified; names and types await human review. */
 typedef struct GateState { char pad0[0x18]; unsigned char blocked; } GateState;
 typedef struct GateWorld { char pad0[0x604]; int selected; char pad1[0x641 - 0x608]; unsigned char hasSelection; } GateWorld;
 typedef struct ToggleThing {

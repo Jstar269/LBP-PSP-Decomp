@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08984880 end=0x089849c4 symbol=FUN_08984880 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/caption_item_089c49cc.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/caption_item_089c49cc.cpp; exact match verified; names and types await human review. */
 struct Owner_08984880 {
     char pad_00[0x24];
     int state_24;

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089eb734 end=0x089eb860 symbol=FUN_089eb734 lang=c++ cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/app_session_switch_089eb5a4.cpp; exact match verified; names and types await human review; MATCH-PENDING matching idiom: get() declared weak and left undefined (same as app_session_switch_089eb5a4.cpp). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/app_session_switch_089eb5a4.cpp; exact match verified; names and types await human review; MATCH-PENDING matching idiom: get() declared weak and left undefined (same as app_session_switch_089eb5a4.cpp). */
 struct Thing_089eb734 { int pad; int kind; };
 struct Session_089eb734 { int handle; };
 class Ref_08804f3c {

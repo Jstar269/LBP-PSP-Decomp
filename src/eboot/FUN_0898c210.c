@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0898c210 end=0x0898c2a0 symbol=FUN_0898c210 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-b-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Node {
   const void *vt;
   short size;

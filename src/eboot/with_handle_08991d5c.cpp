@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08991d5c end=0x08991dc4 symbol=FUN_08991d5c lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/with_handle_08981de0.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/with_handle_08981de0.cpp; exact match verified; names and types await human review. */
 #include "lbp/handle_allocator.h"
 
 extern "C" void *FUN_08991d5c(void *self)

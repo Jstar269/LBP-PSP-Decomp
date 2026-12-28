@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08837360 end=0x088374f0 symbol=FUN_08837360 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp19o, Claude Opus 5.5): libstdc++'s std::_Rb_tree::_M_copy (GCC 4.0) with _M_clone_node/_M_create_node inlined and a 32-byte value; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp19o, Claude Opus 5.5): libstdc++'s std::_Rb_tree::_M_copy (GCC 4.0) with _M_clone_node/_M_create_node inlined and a 32-byte value; exact match verified; names and types await human review. */
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void *FUN_08adbb84(void *heap, unsigned int size);
 extern void *DAT_08be84a0;

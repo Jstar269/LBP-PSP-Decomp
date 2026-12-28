@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0892b7ec end=0x0892b9b0 symbol=FUN_0892b7ec lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22fa, GPT-6.3 Astra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22fa, GPT-6.3 Astra); exact match verified; names and types await human review. */
 #include "lbp/routed_message.h"
 
 extern "C" bool FUN_0892b7ec(RoutedManager *owner, RoutedTarget **source, unsigned char flag)

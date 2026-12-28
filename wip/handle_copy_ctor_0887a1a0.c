@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887a1a0 end=0x0887a220 symbol=FUN_0887a1a0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp8b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef struct Shared { int f0; int count; } Shared;
 typedef struct Handle { int a; unsigned char b; int c; Shared *p; } Handle;
 extern char DAT_08bef8f4[];

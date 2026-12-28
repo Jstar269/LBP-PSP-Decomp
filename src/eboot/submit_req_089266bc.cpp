@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089266bc end=0x089267e0 symbol=FUN_089266bc lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/queue_event_merge_0894b568.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/queue_event_merge_0894b568.cpp; exact match verified; names and types await human review. */
 struct Req_089266bc {
     int unk_00;
     void *buf_04;

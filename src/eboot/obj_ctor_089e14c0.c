@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e14c0 end=0x089e1548 symbol=FUN_089e14c0 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/obj_ctor_089e13a4.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22sc, Gemini 4 Neon), after src/eboot/obj_ctor_089e13a4.c; exact match verified; names and types await human review. */
 struct Parent_089e14c0 { int pad0; unsigned flags; struct Obj_089e14c0 *child; };
 struct Obj_089e14c0 {
     const void *vt;

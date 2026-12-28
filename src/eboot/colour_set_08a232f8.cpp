@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a232f8 end=0x08a23314 symbol=FUN_08a232f8 lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-decomp lane 2026-11-04, Claude Opus 5.5); exact match verified; names and types await human review. */
 extern "C" unsigned int DAT_08bdc1a0;
 extern "C" bool DAT_08bf6156;
 

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08aa29c4 end=0x08aa2a74 symbol=_ZThn12_N12Obj_08aa29d0D1Ev lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the complete-object destructor (D1) of Obj_08aa29d0; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-thunk-20261121, Claude Sonnet 5.5): the this-adjusting thunk and the complete-object destructor (D1) of Obj_08aa29d0; exact match verified; names and types await human review. */
 /* Obj_08aa29d0 derives from PA_08bab530 (vtable 0x08bab528) and PB_08bc3820 (vtable 0x08bc3818), both with inline destructors; the destructor releases two buffers at +32 and +36 when flag bit 0 of the byte at +52 is set: with FUN_08a9e11c when bit 1 is set, otherwise with delete[]; vtable 0x08bcadf8 with 19 primary slots. */
 extern "C" void FUN_08a9e11c(void *);
 struct PA_08bab530 {

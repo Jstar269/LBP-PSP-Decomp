@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d286c end=0x088d2918 symbol=FUN_088d286c lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unaligned 20-byte load from __builtin_memcpy of the source pointer (lwl/lwr). */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. Unaligned 20-byte load from __builtin_memcpy of the source pointer (lwl/lwr). */
 typedef struct S5 { char c; char pad[3]; int w[4]; } S5;
 
 extern S5 DAT_08bee778;

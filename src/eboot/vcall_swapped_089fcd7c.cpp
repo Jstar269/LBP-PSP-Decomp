@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089fcd7c end=0x089fcd98 symbol=FUN_089fcd7c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): calls virtual slot 18 of its second argument with the first and the constant 0; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lbp-bulk-20261202, Claude Sonnet 5.5): calls virtual slot 18 of its second argument with the first and the constant 0; exact match verified; names and types await human review. */
 struct Callee_089fcd7c {
     virtual void v0();
     virtual void v1();

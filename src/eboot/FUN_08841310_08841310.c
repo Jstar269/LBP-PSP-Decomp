@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08841310 end=0x088413dc symbol=FUN_08841310 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp17g, Codex GPT-6.1); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp17g, Codex GPT-6.1); exact match verified; names and types await human review. */
 
 typedef unsigned int uint;
 typedef unsigned char byte;

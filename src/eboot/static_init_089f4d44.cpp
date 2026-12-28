@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089f4d44 end=0x089f50c4 symbol=_Z41__static_initialization_and_destruction_0ii lang=c++ cc=gcc404xs-O2 bss=0x08bf37c8 rodata=0x08bab598 */
-/* Template instance of src/eboot/static_init_089f8e28.cpp (a Hand-written reconstruction), written by wip/t/sigen.py from this function's disassembly (which holders, in which order, and where its seven globals live); exact match verified; names and types await human review. */
+/* Template instance of src/eboot/static_init_089f8e28.cpp (a reconstruction by an AI agent), written by wip/t/sigen.py from this function's disassembly (which holders, in which order, and where its seven globals live); exact match verified; names and types await human review. */
 extern "C" void FUN_08adb8a4(void *p);
 struct Block { void *p; int f4; int f8; int fc; int f10; char f14; };
 extern unsigned long long DAT_08bee5e0, DAT_08beda50, DAT_08be83f0, DAT_08be83e8, DAT_08be83e0;

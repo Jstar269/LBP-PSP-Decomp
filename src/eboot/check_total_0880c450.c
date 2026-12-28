@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880c450 end=0x0880c4bc symbol=FUN_0880c450 lang=c99 cc=gcc402x-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/FUN_088437b8.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22wa, GPT-6.3 Astra), after src/eboot/FUN_088437b8.c; exact match verified; names and types await human review. */
 #include "lbp/rd1c_rbtree.h"
 struct Item_0880c450;
 struct Ops_0880c450 { void *slots[34]; int (*measure)(struct Item_0880c450 *); };

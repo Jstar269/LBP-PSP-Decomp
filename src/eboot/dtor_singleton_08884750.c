@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08884750 end=0x08884794 symbol=FUN_08884750 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/f0888451c_0888451c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/f0888451c_0888451c.c; exact match verified; names and types await human review. */
 struct Obj_08884750 {
     void *vtbl;
     char pad[0x28];

@@ -30,6 +30,11 @@ text with probability --restart; it replaces the current text when its score is 
 --sideways (a plateau move). Mutations need not preserve meaning: only a byte-exact build of the retail function
 counts.
 
+Unit files (include/lbp/units/, tools/lbpgate.py): a near miss that holds only its header, its note and the #include of a
+unit file is searched in the text of that file. Only the function below the address line of the header's start is changed;
+one that is a template instantiation has no body there and is not searched. An exact variant is proposed as the whole
+unit file (`<near miss>.<unit file>`), whose other functions stand as they were.
+
 Profile phase (the GCC analogue of hstnearperm.py's MWCC pragma phase; --no-profiles skips it): after the rounds, the
 best text of every open seed is compiled once under each other LOCKED compiler profile of
 data/toolchain-manifest.json (lbpsweep.lock_profiles; only the header's cc= changes, lbpsweep.set_cc; never extra
@@ -56,6 +61,7 @@ from pathlib import Path
 from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lbpgate as G  # noqa: E402
 import lbpmatch as M  # noqa: E402
 import lbpnearmiss as N  # noqa: E402
 
@@ -754,9 +760,38 @@ def function_span(text: str, symbol: str) -> tuple[int, int] | None:
     return None
 
 
+UNIT_INCLUDE = re.compile(r'^#include "(lbp/units/[^"\n]+)"$', re.M)
+UNIT_OPEN = "/* lbpperm: the text of include/{} follows */\n"
+UNIT_OPENED = re.compile(r"^/\* lbpperm: the text of include/(\S+) follows \*/\n", re.M)
+
+
+def open_unit(text: str, root: Path = M.ROOT) -> str:
+    """`text` with the #include of a unit file replaced by the text of that file, below a line that names it."""
+    m = UNIT_INCLUDE.search(text)
+    if not m or not (root / "include" / m.group(1)).is_file():
+        return text
+    unit = (root / "include" / m.group(1)).read_text(encoding="utf-8")
+    return text[:m.start()] + UNIT_OPEN.format(m.group(1)) + unit
+
+
+def unit_range(text: str) -> tuple[int, int]:
+    """body_range for a text open_unit made: the body of the function below the address line of the header's start.
+    StopIteration when the file does not name it or it has no body there."""
+    start = int(re.search(r"\bstart=0x([0-9a-fA-F]+)", text).group(1), 16)
+    marks = G.unit_marks(text)
+    first = next(ln for a, _pending, ln in marks if a == start)         # 1-based: the index of the line after it
+    last = next((ln - 1 for _a, _pending, ln in marks if ln > first), None)
+    code = _code_lines(text)
+    last = len(code) if last is None else last
+    lo = next(k for k in range(first, last) if "{" in code[k]) + 1
+    return lo, next(k for k in range(last - 1, lo - 1, -1) if "}" in code[k])
+
+
 def body_range(text: str, symbol: str | None = None) -> tuple[int, int]:
     """(lo, hi) lines a mutation may touch: the body of the header symbol's definition when the text defines it by
     name (hi = its closing-brace line), else body_bounds (to the end of the text). StopIteration when neither."""
+    if UNIT_OPENED.search(text):
+        return unit_range(text)
     name = source_name(symbol) if symbol else None
     span = function_span(text, name) if name else None
     if span is not None:
@@ -1026,10 +1061,14 @@ def write_proposal(tag: str, dest_dir: Path, path: Path, origin: str, profile: s
         text = (head + "\n" + f"/* Mechanical translation of Ghidra pseudocode (lbpgen.py tag {gen.group(1)}), refined by "
                 f"{tool} tag {tag} random mutation from {origin}; names and types await human review. */\n" + rest)
     under = f" under cc={profile}" if profile else ""
+    unit = UNIT_OPENED.search(text)
+    if unit:
+        text = text[unit.end():]
     text = text.rstrip("\n") + f"\n// proposal: {tool} tag {tag} found this variant of {origin} exact{under}; " \
                                "verify with lbpmatch.py and lbppromote.py\n"
     dest_dir.mkdir(parents=True, exist_ok=True)
-    out = dest_dir / (re.sub(r"\.(c|cpp)$", "", Path(origin).name) + path.suffix)
+    out = dest_dir / (re.sub(r"\.(c|cpp)$", "", Path(origin).name)
+                      + (f".{Path(unit.group(1)).name}" if unit else path.suffix))
     out.write_text(text, encoding="utf-8", newline="\n")
     return out
 
@@ -1051,7 +1090,7 @@ def wip_seed(p: Path, covered: set, max_words: int) -> tuple[tuple[str, int], st
     """(key, text) of a wip near miss the permuter can work on, else None."""
     import lbplane as L
     import lbpsweep as S
-    text = L.wip_text(p)
+    text = open_unit(L.wip_text(p))
     h = S.header_of(text)
     if h is None or "extra" in h or "helpers" in h or h.get("cc", M.PRIMARY_PROFILE) not in S.KNOWN_PROFILES:
         return None

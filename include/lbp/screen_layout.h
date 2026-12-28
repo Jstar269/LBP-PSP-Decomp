@@ -13,7 +13,9 @@ struct LabelContext {
 };
 
 struct ScreenLabel : VObj {
-    unsigned char unk_04[0xc0 - 4];
+    unsigned char unk_04[0xb4 - 4];
+    unsigned outline;                 /* +0xb4: 0x60000000 where a subtitle has one */
+    unsigned char unk_b8[0xc0 - 0xb8];
 };
 
 struct LabelText {

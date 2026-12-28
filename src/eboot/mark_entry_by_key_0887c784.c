@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887c784 end=0x0887c808 symbol=FUN_0887c784 lang=c99 */
-/* Ghidra pseudocode (lbpgen.py tag g14) corrected by hand (lane lbp3c, Claude Sonnet 5.5): modelled the container as a struct with an embedded red-black tree and a node struct; exact match verified; names and types await human review. */
+/* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp3c, Claude Sonnet 5.5): modelled the container as a struct with an embedded red-black tree and a node struct; exact match verified; names and types await human review. */
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;

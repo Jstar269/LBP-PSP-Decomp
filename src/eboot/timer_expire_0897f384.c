@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0897f384 end=0x0897f480 symbol=FUN_0897f384 lang=c99 rodata=0x08bab59c */
-/* Hand-written reconstruction from the disassembly (lane lbp4a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 typedef unsigned char uchar;
 struct Obj;
 struct VT { int pad[13]; void (*fn)(struct Obj *); };

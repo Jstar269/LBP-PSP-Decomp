@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887cb6c end=0x0887cd84 symbol=FUN_0887cb6c lang=c++ */
-/* Hand-written reconstruction from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/tree_erase_0884b0b4.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22pc, Gemini 4 Neon), after src/eboot/tree_erase_0884b0b4.cpp; exact match verified; names and types await human review. */
 #include "lbp/sys_heap.h"
 
 struct Node_0887cb6c {

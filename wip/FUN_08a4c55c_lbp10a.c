@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a4c55c end=0x08a4c644 symbol=FUN_08a4c55c lang=c99 cc=gcc404xs-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp10a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
 extern char DAT_08bc5cf0[];
 extern char DAT_08bc5cd0[];
 extern void FUN_08b9eb88(void *dst, int c, int n);

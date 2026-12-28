@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0880fa30 end=0x0880fb20 symbol=FUN_0880fa30 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22gb, GPT-6.3 Astra); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22gb, GPT-6.3 Astra); exact match verified; names and types await human review. */
 #include "lbp/rd3b_list.h"
 
 inline void *operator new(unsigned, void *place) throw() { return place; }

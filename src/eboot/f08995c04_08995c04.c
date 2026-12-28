@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08995c04 end=0x08995cb4 symbol=FUN_08995c04 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-c-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-c-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 
 struct Obj4 { int pad[1]; unsigned char flag; };
 

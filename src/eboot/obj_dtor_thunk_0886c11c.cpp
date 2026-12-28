@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886c11c end=0x0886c1b8 symbol=_ZThn12_N12Obj_0886c09cD1Ev lang=c++ cc=gcc404xsg-Os */
-/* Hand-written reconstruction from the disassembly (lane thunks-20261121, Claude Opus 5.5): the this-adjusting thunk and the complete-object destructor (D1) of Obj_0886c09c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane thunks-20261121, Claude Opus 5.5): the this-adjusting thunk and the complete-object destructor (D1) of Obj_0886c09c; exact match verified; names and types await human review. */
 /* Reconstructed class layout: Obj_0886c09c (constructor 0x0886c09c) derives from Base_088794c4 (constructor
    0x08879430, base-object destructor 0x088794c4), itself derived from two polymorphic classes, so the
    second vptr sits at +12 and the vtable entries reached through it are thunks (addiu a0,a0,-12; j body;

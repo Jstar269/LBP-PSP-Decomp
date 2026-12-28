@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0886777c end=0x08867808 symbol=FUN_0886777c lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/list_insert_handle_088b3728.cpp; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/list_insert_handle_088b3728.cpp; exact match verified; names and types await human review. */
 #include "lbp/request_handle.h"
 
 #include "lbp/rbnode.h"

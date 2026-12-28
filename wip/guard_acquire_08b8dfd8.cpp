@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08b8dfd8 end=0x08b8e050 symbol=FUN_08b8dfd8 lang=c++ cc=gcc404x-O2 */
-/* Hand-written reconstruction from the disassembly (lane lbp4d, Claude Sonnet 5.5); NEAR MISS, not exact. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp4d, Claude Sonnet 5.5); NEAR MISS, not exact. */
 extern "C" void FUN_08b8de2c();
 extern "C" void FUN_08b8df10();
 extern "C" int FUN_08b8df64(char *);

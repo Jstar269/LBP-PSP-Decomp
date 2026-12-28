@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e68b4 end=0x089e6968 symbol=FUN_089e68b4 lang=c99 */
-/* Hand-written reconstruction from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane api-lbp-d-20261121, claude-sonnet-5-5); exact match verified; names and types await human review. */
 struct Pair { void *p; int v; };
 struct Obj24 { char d[24]; };
 struct Obj32 { char d[24]; long long it; };

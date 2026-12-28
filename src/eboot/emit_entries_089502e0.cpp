@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089502e0 end=0x089503ec symbol=FUN_089502e0 lang=c++ cc=gcc404xs-Os */
-/* Hand-written reconstruction from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/FUN_0887dc00_0887dc00.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vb, Gemini 4 Neon), after src/eboot/FUN_0887dc00_0887dc00.c; exact match verified; names and types await human review. */
 #include "lbp/rd1c_rbtree.h"
 
 struct Entry_089502e0;
