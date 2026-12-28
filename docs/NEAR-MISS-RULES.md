@@ -1,8 +1,9 @@
 # Near misses: which source change cures which difference
 
-Collected on 2026-12-28 from 56 near misses that were solved later (the near miss beside the matched source) and from the 60
+Collected on 2026-12-28 from 56 near misses that were solved later (the near miss beside the matched source) and from the 95
 sources in `wip/predicted/`, which fit the notes of their near misses and were not compared with the game yet. Addresses are the evidence;
-those marked `*` are from `wip/predicted/`. `gcc404xs` is the compiler unless a rule says otherwise. The reasons are those of
+those marked `*` are from
+`wip/predicted/`, and those marked `**` from its less certain second list. `gcc404xs` is the compiler unless a rule says otherwise. The reasons are those of
 GCC 4.0.4's passes: read a pass's own dump (`-da -dS -dR -fsched-verbose=5`, `-fdump-tree-all`) before trying forms at random.
 
 Notes older than 2026-12-23 were written with an earlier compiler build. Compile the near miss again first: part of the
@@ -101,3 +102,23 @@ stays swapped in every statement order has a wrong type, not a wrong order. `lbp
 - A call that is not turned into a jump, with an order of loads that no type explains: `gcc402x-O1` (0x0895d380, 0x089736ec).
 - A value reloaded after a join in our code, and kept in a register with the other load in a stub after the end of the function in the
   game's: the flag `-fgcse-after-reload` (docs/TOOLCHAIN.md, findings log, 2026-12-28).
+
+## Longer differences
+
+From the second list of `wip/predicted/`.
+
+- A null test that the game keeps after the pointer was used (GCC deletes the test after `p->x`): the use goes through a member function or
+  operator of a small member class, so that another pointer is read (0x08a5037c**, 0x089df2b8**, 0x089956e0**).
+- Calls written out in every `case` and arm; GCC merges equal tails late, after it dropped the reloads in each copy (0x08aa7bcc**,
+  0x0893d8a8**, 0x08911afc**).
+- An early return with its own epilogue: an inline predicate with nested `if` and two returns (0x08a7e774**, 0x0887e580**).
+- `slti s,v,0` where `fd < 0` gives `srl s,v,31`: the negation of an inline bool test (0x0887e580**).
+- The same constant made again for each use: the expression is in an inline helper called once per arm (0x089598ac**).
+- `move a0,zero; move a1,zero` stored in two words: one 64-bit member (0x089460d8**).
+- A tail call although the address of a local pair was passed before: the pair goes by value (0x089460d8**).
+- A pointer stored after all zero stores of a new block: the block's words are a union (0x08a7748c**).
+- A constructor loop that counts to `n + 1` with `bnel`: `new T[n]` with a default constructor (0x08aa6ebc**).
+- Containers: `find` through an iterator class for the result (0x0882da18**, 0x088796e8**); `insert()` that returns
+  `pair<iterator, bool>` (0x0886a424**); `size()` as `distance(begin(), end())` with const iterators (0x08a61ec8**); placement `new`
+  declared `throw()`, which gives `addiu a2,v0,8; beqz a2` (0x08976600**).
+- An array of smart pointers cleared in a loop: `for (i) b[i].reset()`, GCC makes the moving pointer (0x089720f8**).

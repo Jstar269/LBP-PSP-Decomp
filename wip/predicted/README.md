@@ -1,8 +1,7 @@
 # Sources that fit a description of the retail code
 
-The notes of a near miss say what the game's code has in the place of ours. For 60 functions (10,028 bytes) that was enough to write
-the game's code down, and each source here compiles to exactly that with `psp-gcc-4.0.4d`. No retail byte was read, so nothing here
-is a match: a note can be wrong or incomplete. With the module at hand:
+The notes of a near miss say what the game's code has in the place of ours. For 95 functions (16,376 bytes) that was enough to
+work out a source. No retail byte was read, so nothing here is a match: a note can be wrong or incomplete. With the module at hand:
 
 ```text
 python tools/lbplibrary.py --tag p1 --install wip/predicted     # compares all of them; moves the EXACT ones to src/, names to symbols/
@@ -10,9 +9,12 @@ python tools/lbplint.py --remove-finished                       # then removes t
 ```
 
 and the usual steps for new sources (`lbporigin.py`, `lbpreuse.py generate --write`, `lbppromote.py promote`). A source that is
-not EXACT is a better near miss than the one it came from: compare it with `lbpdiff.py` and move it to `wip/`.
+not EXACT is most likely a better near miss than the one it came from: compare it with `lbpdiff.py` and move it to `wip/`.
 
-"from the note" = the note names every changed instruction and the count agrees. Everything else is less certain and says why.
+## The code was written down from the notes first (60 functions, 10,028 bytes)
+
+The source compiles to exactly the code that the notes describe (`psp-gcc-4.0.4d`). "from the note" = the note names every changed
+instruction and the count agrees. Everything else is less certain and says why.
 
 | Function | Bytes | Source | From | Where its target comes from |
 | --- | ---: | --- | --- | --- |
@@ -76,3 +78,47 @@ not EXACT is a better near miss than the one it came from: compare it with `lbpd
 | 0x08a59840 | 132 | `FUN_08a59840.cpp` | `wip/FUN_08a59840_08a59840.c` | from the note |
 | 0x08a5ebac | 140 | `camera_update_08a5ebac.c` | `wip/camera_update_08a5ebac.c` | form is slightly artificial |
 | 0x08a71114 | 172 | `fun_08a71114.c` | `wip/fun_08a71114.c` | inferred: the 8 words the note names |
+
+## Longer notes (35 functions, 6,348 bytes)
+
+"from the note" as above. "fits the note, its word count and the length" is weaker: the notes leave an instruction or two open, and the
+source is the natural form that has the retail length, agrees with every statement of the note and differs from the old near miss in
+as many words as the note counts.
+
+| Function | Bytes | Source | From | Where its target comes from |
+| --- | ---: | --- | --- | --- |
+| 0x08823118 | 88 | `is_full_08823118.cpp` | `wip/is_full_08823118.cpp` | fits the note, its word count and the length |
+| 0x0882da18 | 160 | `map_find_0882da18.cpp` | `wip/map_find_0882da18.cpp` | fits the note, its word count and the length |
+| 0x08867064 | 256 | `FUN_08867064.c` | `wip/FUN_08867064_08867064.c` | from the note |
+| 0x0886a424 | 212 | `FUN_0886a424.cpp` | `wip/FUN_0886a424_0886a424.cpp` | fits two old near misses |
+| 0x088796e8 | 148 | `map_find_088796e8.cpp` | `wip/map_find_088796e8.cpp` | fits the note, its word count and the length |
+| 0x0887be18 | 144 | `http_template_create_0887be18.c` | `wip/http_template_create_0887be18.c` | from the note |
+| 0x0887e580 | 144 | `FUN_0887e580.c` | `wip/FUN_0887e580_0887e580.c` | from the note |
+| 0x08883a64 | 164 | `ready_check_08883a64.cpp` | `wip/ready_check_08883a64.c` | fits two old near misses |
+| 0x088e1a80 | 144 | `mode_check_088e1a80.c` | `wip/mode_check_088e1a80.c` | fits the note, its word count and the length |
+| 0x08908a98 | 76 | `set_mode_08908a98.c` | `wip/set_mode_08908a98.c` | fits the note, its word count and the length; order of two instructions open |
+| 0x08911afc | 164 | `screen_update_08911afc.c` | `wip/screen_update_08911afc.c` | fits the note, its word count and the length |
+| 0x0893d8a8 | 212 | `select_target_0893d8a8.c` | `wip/select_target_0893d8a8.c` | fits the note, its word count and the length |
+| 0x089460d8 | 144 | `ctor_derived_089460d8.c` | `wip/ctor_derived_089460d8.c` | fits the note, its word count and the length |
+| 0x08951080 | 236 | `copy_state_08951080.c` | `wip/copy_state_08951080.c` | fits the note, its word count and the length; place of the flag store open |
+| 0x08957244 | 240 | `FUN_08957244.c` | `wip/FUN_08957244.c` | fits the note, its word count and the length |
+| 0x089598ac | 200 | `ge_cmd_089598ac.c` | `wip/ge_cmd_089598ac.c` | fits the note, its word count and the length; order of the stores in the arms open |
+| 0x0896b138 | 228 | `FUN_0896b138.c` | `wip/FUN_0896b138.c` | from the note |
+| 0x0896f8d0 | 148 | `FUN_0896f8d0.c` | `wip/FUN_0896f8d0.c` | fits the note, its word count and the length; v0 or v1 open |
+| 0x089720f8 | 220 | `FUN_089720f8.cpp` | `wip/FUN_089720f8.c` | fits the note, its word count and the length |
+| 0x08976600 | 160 | `FUN_08976600.cpp` | `wip/FUN_08976600.c` | from the note; order of the middle stores open |
+| 0x08976c60 | 184 | `FUN_08976c60.cpp` | `wip/FUN_08976c60.c` | from the note; order of the middle stores open |
+| 0x08978658 | 156 | `FUN_08978658.cpp` | `wip/FUN_08978658.c` | fits the note, its word count and the length |
+| 0x089956e0 | 152 | `FUN_089956e0.cpp` | `wip/FUN_089956e0.c` | fits the note, its word count and the length |
+| 0x089df2b8 | 328 | `FUN_089df2b8.cpp` | `wip/FUN_089df2b8.cpp` | fits the note, its word count and the length |
+| 0x089e15dc | 208 | `ref_unique_089e15dc.cpp` | `wip/ref_unique_089e15dc.c` | fits the note, its word count and the length |
+| 0x08a34688 | 88 | `FUN_08a34688.c` | `wip/FUN_08a34688_08a34688.c` | fits the note, its word count and the length; v0 or v1 open |
+| 0x08a3f7e4 | 176 | `list_dispatch_08a3f7e4.cpp` | `wip/list_dispatch_08a3f7e4.c` | fits the note, its word count and the length; operand order of the first `beq` open |
+| 0x08a4b684 | 264 | `profile_file_task_08a4b684.cpp` | `wip/profile_file_task_08a4b684.cpp` | fits the note, its word count and the length |
+| 0x08a5037c | 212 | `emitter_clear_slots_08a5037c.cpp` | `wip/emitter_clear_slots_08a5037c.c` | fits the note, its word count and the length |
+| 0x08a61ec8 | 220 | `FUN_08a61ec8.cpp` | `wip/FUN_08a61ec8_lbp10a.c` | from the note |
+| 0x08a6f93c | 156 | `FUN_08a6f93c.cpp` | `wip/FUN_08a6f93c.cpp` | fits the note, its word count and the length; operand order in the latch open |
+| 0x08a7748c | 236 | `make_object_08a7748c.c` | `wip/make_object_08a7748c.c` | from the note |
+| 0x08a7e774 | 184 | `tracker_update_08a7e774.c` | `wip/tracker_update_08a7e774.c` | fits the note, its word count and the length; register of the last counter open |
+| 0x08aa6ebc | 124 | `ctor_alloc_zero_08aa6ebc.cpp` | `wip/ctor_alloc_zero_08aa6ebc.c` | fits the note, its word count and the length |
+| 0x08aa7bcc | 172 | `mode_switch_08aa7bcc.c` | `wip/mode_switch_08aa7bcc.c` | fits the note, its word count and the length |
