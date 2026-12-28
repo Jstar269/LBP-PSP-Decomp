@@ -8,7 +8,9 @@ Project-authored, written from the public MIPS32 instruction set reference and t
 interpreter. It runs one function from a given state until control leaves the function's bytes, and refuses by name
 everything it does not model, so a result is never made up:
 
-  * the VFPU, COP0 and the Allegrex system instructions (halt, mfic, mtic) are refused;
+  * the vector unit (VFPU) is tools/lbpvfpu.py: it runs what public sources describe exactly and refuses the rest by
+    mnemonic, operands whose rounded result nobody published included. A misaligned lv.q or sv.q is a memory fault;
+  * COP0 and the Allegrex system instructions (halt, mfic, mtic) are refused;
   * syscall ends the run as an import boundary; break, a taken trap and add/addi/sub overflow end it as a stop;
   * division by zero and the signed overflow INT_MIN / -1 are refused (their hardware results are not modelled);
   * the FPU is IEEE-754 single precision with round to nearest even. A rounding mode other than nearest, or an
@@ -38,6 +40,8 @@ import math
 import struct
 import sys
 from dataclasses import dataclass, field
+
+import lbpvfpu
 
 MASK = 0xFFFFFFFF
 RETURN_SENTINEL = 0xFFFFFFF0       # the return address a run starts with; fetching it ends the run as a return
@@ -136,9 +140,11 @@ class CpuState:
     lo: int = 0
     fpr: list[int] = field(default_factory=lambda: [0] * 32)
     fcr31: int = 0
+    vpr: list[int] = field(default_factory=lambda: [0] * 128)                      # lbpvfpu.register_name() names them
+    vcr: list[int] = field(default_factory=lambda: list(lbpvfpu.RESET_CONTROLS))   # lbpvfpu.CONTROLS likewise
 
     def copy(self) -> "CpuState":
-        return CpuState(list(self.gpr), self.hi, self.lo, list(self.fpr), self.fcr31)
+        return CpuState(list(self.gpr), self.hi, self.lo, list(self.fpr), self.fcr31, list(self.vpr), list(self.vcr))
 
 
 @dataclass
@@ -212,9 +218,6 @@ def _rd(w: int) -> int: return (w >> 11) & 31
 def _sa(w: int) -> int: return (w >> 6) & 31
 
 
-VFPU_OPCODES = {0x12, 0x18, 0x19, 0x1B, 0x32, 0x34, 0x35, 0x36, 0x37, 0x3A, 0x3C, 0x3D, 0x3E, 0x3F}
-
-
 def is_link_transfer(w: int) -> bool:
     """jal, jalr and the REGIMM and-link branches."""
     op = w >> 26
@@ -231,7 +234,7 @@ def is_transfer(w: int) -> bool:
         return (w & 0x3F) in (8, 9)
     if op == 1:
         return _rt(w) in (0, 1, 2, 3, 0x10, 0x11, 0x12, 0x13)
-    if op == 0x11:
+    if op in (0x11, 0x12):
         return _rs(w) == 8
     return op in (2, 3, 4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17)
 
@@ -313,13 +316,19 @@ class Track:
 
     def access(self, pc: int, w: int, gpr: list[int]) -> None:
         """The instruction w at pc is about to run: refuses a load or store of bytes that are not the module's."""
-        op = w >> 26
-        if self.exact or op not in ACCESS_SIZES:
+        op, own = w >> 26, self.own(pc)
+        if self.exact:
             return
-        size, write, own = ACCESS_SIZES[op], op in STORES, self.own(pc)
-        a = (gpr[_rs(w)] + sx16(w & 0xFFFF)) & MASK
-        if op in (0x22, 0x26, 0x2A, 0x2E):
-            a &= ~3
+        if op in ACCESS_SIZES:
+            size, write = ACCESS_SIZES[op], op in STORES
+            a = (gpr[_rs(w)] + sx16(w & 0xFFFF)) & MASK
+            if op in (0x22, 0x26, 0x2A, 0x2E):
+                a &= ~3
+        elif op in lbpvfpu.MEMORY:
+            vector = lbpvfpu.access(w, gpr)
+            a, size, write = vector.address, vector.size, vector.store
+        else:
+            return
         if a < self.hi and self.lo < a + size:
             raise Refused("undecided", "data access between the ends of the two bodies")
         if a < self.end and self.start < a + size and (write or not own):
@@ -343,6 +352,7 @@ class Interpreter:
         self.follow = tuple((lo & MASK, hi & MASK) for lo, hi in follow)
         self.track = track or Track(start, end)
         self.link_bit = False
+        self.after_vcmp = False                     # no vector operation has run since the last vcmp
         self.low_sp = state.gpr[29]
 
     def inside(self, pc: int) -> bool:
@@ -521,10 +531,37 @@ class Interpreter:
             self.link_bit = False
         elif op == 0x39:
             self.mem.write(r(rs) + simm, 4, self.s.fpr[rt])
-        elif op in VFPU_OPCODES:
-            raise Refused("unsupported", f"VFPU instruction (opcode 0x{op:02x})")
+        elif op in lbpvfpu.OPCODES:
+            try:
+                return self.vector(w, pc, op, rs, simm)
+            except lbpvfpu.Unknown as e:
+                raise Refused("unsupported", str(e)) from None
         else:
             raise Refused("unsupported", f"reserved opcode 0x{op:02x}")
+        return None
+
+    def vector(self, w: int, pc: int, op: int, rs: int, simm: int):
+        s = self.s
+        if op == 0x12 and rs == 8:
+            return self.branch(lbpvfpu.branch_taken(w, s), (pc + 4 + (simm << 2)) & MASK, likely=bool(w >> 17 & 1),
+                               link=False, pc=pc)
+        move = lbpvfpu.access(w, s.gpr)
+        if move is None:
+            lbpvfpu.execute(w, s, self.after_vcmp)
+            if op != 0x12:
+                self.after_vcmp = lbpvfpu.mnemonic(w).startswith("vcmp")
+            return None
+        lbpvfpu.check_transfer(w, s)
+        unit = 16 if op in (0x36, 0x3E) else 4               # lv.q and sv.q take one aligned quad, the others words
+        for k in range(0, move.size, unit):
+            registers = move.registers[k // 4:(k + unit) // 4]
+            if move.store:
+                self.mem.write(move.address + k, unit, sum(s.vpr[r] << 32 * i for i, r in enumerate(registers)))
+            else:
+                word, vpr = self.mem.read(move.address + k, unit), list(s.vpr)
+                for i, r in enumerate(registers):
+                    vpr[r] = word >> 32 * i & MASK
+                s.vpr = vpr
         return None
 
     def branch(self, cond: bool, target: int, likely: bool, link: bool, pc: int):

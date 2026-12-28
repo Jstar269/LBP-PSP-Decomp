@@ -67,7 +67,7 @@ def add_s(fd, fs, ft): return (0x11 << 26) | (0x10 << 21) | (ft << 16) | (fs << 
 def c_lt_s(fs, ft): return (0x11 << 26) | (0x10 << 21) | (ft << 16) | (fs << 11) | 0x3C
 def bc1t(off): return (0x11 << 26) | (8 << 21) | (1 << 16) | (off & 0xFFFF)
 NOP = 0
-VFPU_VADD = 0x60000000                                     # opcode 0x18: a VFPU arithmetic instruction
+VFPU_VEXP2 = 0xD0140000                                    # vexp2.s S000, S000: the interpreter names it, no more
 
 
 def code(*words: int) -> bytes:
@@ -180,9 +180,9 @@ class ExitTest(unittest.TestCase):
         self.assertIn("exit: original returned, candidate called 0x08a00000", rep.text)
 
     def test_unmodelled_instruction_is_not_checked_by_name(self):
-        rep = check(code(VFPU_VADD, jr("ra"), NOP), code(jr("ra"), NOP))
+        rep = check(code(VFPU_VEXP2, jr("ra"), NOP), code(jr("ra"), NOP))
         self.assertEqual(rep.verdict, "NOT_CHECKED")
-        self.assertIn("VFPU instruction (opcode 0x18)", rep.text)
+        self.assertIn("vexp2.s: VFPU instruction not modelled", rep.text)
 
     def test_division_by_zero_is_not_checked(self):
         f = code(div("a0", "a1"), mflo("v0"), jr("ra"), NOP)
@@ -201,7 +201,7 @@ class ExitTest(unittest.TestCase):
         rep = check(divides, divides, states=[self.state(a0=7, a1=2), self.state(a0=7, a1=0)])
         self.assertEqual((rep.verdict, rep.same, sum(rep.not_checked.values())), ("SAME_RESULTS", 1, 1))
         # the original divides by zero and the candidate cannot be judged: still not checked, not a difference
-        rep = check(divides, code(VFPU_VADD, jr("ra"), NOP), states=[self.state(a0=7, a1=0)])
+        rep = check(divides, code(VFPU_VEXP2, jr("ra"), NOP), states=[self.state(a0=7, a1=0)])
         self.assertEqual(rep.verdict, "NOT_CHECKED")
 
     def test_a_float_result_that_differs_is_named_when_it_is_not_compared(self):

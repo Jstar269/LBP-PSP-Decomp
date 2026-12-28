@@ -2,7 +2,7 @@
 """Behavioural check of a near miss: does the candidate compute the same results as the original function?
 
     python tools/lbpcheck.py wip/<file>.c [more sources] [--states 200] [--seed 1] [--captured PATH]
-                             [--returns int|int64|float|void] [--strict] [--follow-calls]
+                             [--returns int|int64|float|void] [--strict] [--vfpu] [--follow-calls]
                              [--interp builtin|nakagawa] [--json FILE]
     python tools/lbpcheck.py --raw ORIGINAL.bin CANDIDATE.bin --address 0x08900000 [same options]
 
@@ -17,7 +17,10 @@ States:
   * random (`--states N`, default 200, `--seed S`): every register, HI/LO, every FPU register and the scratch and stack
     bytes are drawn from edge values (0, 1, -1, 0x80000000, 0x7fffffff, small and boundary integers), pointers into
     the scratch region and special floats (+-0, +-1, +-inf, NaN, the largest and smallest normal single, 2^24), so a
-    pointer argument usually points at readable memory. State i of seed S is the same on every machine.
+    pointer argument usually points at readable memory. State i of seed S is the same on every machine. The vector
+    (VFPU) registers are drawn apart from the rest: small multiples of 1/4, special floats, plain floats or small whole
+    numbers by state, no pending prefix and any condition bits. When either side has an lv.q or sv.q, which need a
+    16-byte aligned address, the same states are used with every drawn pointer rounded down to 16 bytes.
   * captured (`--captured PATH`, a file or a directory of them; owner's machine only): starting states taken from a real
     run, as JSON in the format `psp-check-state.v1` (docs/GUIDE.md, "Behavioural check of a near miss") or as an
     `.nksnap` snapshot that Nakagawa Recomp writes while the game plays. A snapshot is the state at the start of one
@@ -29,19 +32,23 @@ ra), calls or jumps elsewhere (its first call, import or tail call), or reaches 
 how control left (and where to), the registers, then every byte either side wrote. By default (the ABI view) the
 registers are those a caller or callee can observe: at a return the return value (`--returns`, default `int`: v0;
 `int64`: v0 and v1; `float`: f0; `void`: none), s0-s7, gp, sp, fp, ra and f20-f31; at a call or syscall the
-argument registers a0-a3, t0-t3 and f12-f19, s0-s7, gp and fp (sp too at a tail jump). A register that points into
-the function's own stack frame on both sides is not compared at a call, and the bytes of that frame (from the entry
-sp down to the lowest sp of the side that wrote them) are not compared, because a different frame layout moves them without changing behaviour. `--strict`
-compares every GPR (but ra at a call), HI/LO, every FPU register, FCR31 and every written byte, frame included.
+argument registers a0-a3, t0-t3 and f12-f19, s0-s7, gp and fp (sp too at a tail jump). The VFPU's prefix and random
+number registers are always compared, because they change what the next vector instruction does. No public document
+says which of the 128 vector registers a function may change, so the ABI view does not decide: when they or VFPU_CC
+differ on states that otherwise give the same results, the verdict line says so and names the first, and `--vfpu`
+compares them all. A register that points into the function's own stack frame on both sides is not compared at a
+call, and the bytes of that frame (from the entry sp down to the lowest sp of the side that wrote them) are not
+compared, because a different frame layout moves them without changing behaviour. `--strict` compares every GPR (but
+ra at a call), HI/LO, every FPU register, FCR31, every VFPU register and every written byte, frame included.
 
 So without `--follow-calls` a non-leaf function is compared only up to its first call, and what it left in its own
 frame for that call (a local whose address it passes) is never compared. `--follow-calls` runs calls and tail jumps
 into the module's own code (as tools/lbpbounds.py finds it, without the import stubs; the stubs, data and unmapped
-addresses still end the run) on both sides and compares where control finally leaves: the function's return, or the first import, syscall or call out of
-the module code at any depth. A wrong value in a local that a callee reads then shows in what the callee computes.
-More of the program runs, so more states can stop on something the interpreter does not model (the VFPU in a
-callee, a step budget); those are counted as not checked, as before. A module whose code ranges cannot be read
-is run without following, and the report says so.
+addresses still end the run) on both sides and compares where control finally leaves: the function's return, or the
+first import, syscall or call out of the module code at any depth. A wrong value in a local that a callee reads then
+shows in what the callee computes. More of the program runs, so more states can stop on something the interpreter
+does not model (a vector operation whose rounding nobody published, a step budget); those are counted as not
+checked, as before. A module whose code ranges cannot be read is run without following, and the report says so.
 
 Verdicts, one line per function:
   SAME_RESULTS  "behaves like the original on N states": no checked state differs. This is a separate tier and is
@@ -66,10 +73,12 @@ The return type is not known here: with `--returns int` (the default) or `int64`
 hold a leftover. When it differs on states that otherwise give the same results, the verdict line says so.
 
 The interpreter (`--interp builtin`, the default) is tools/lbpinterp.py, project-authored from the MIPS ISA, which
-refuses by name what it does not model. `--interp nakagawa` runs both sides in Nakagawa Recomp's reference
-interpreter instead (its `run_elf` program, run as a separate program: set LBPCHECK_RUN_ELF to a run_elf built with
-`make run_elf` in your Nakagawa checkout); it models only its 64 MiB RAM at 0x08000000, which holds the EBOOT, the
-scratch region and the stack, so LBP functions can run there; a function whose memory lies elsewhere is NOT_CHECKED.
+refuses by name what it does not model; its vector unit is tools/lbpvfpu.py. `--interp nakagawa` runs both sides in
+Nakagawa Recomp's reference interpreter instead (its `run_elf` program, run as a separate program: set
+LBPCHECK_RUN_ELF to a run_elf built with `make run_elf` in your Nakagawa checkout). It has no VFPU, so a state that
+reaches a vector instruction is not checked there. It models only its 64 MiB RAM at 0x08000000, which holds the
+EBOOT, the scratch region and the stack, so LBP functions can run there; a function whose memory lies elsewhere is
+NOT_CHECKED.
 Nakagawa Recomp is a separate project under GPL-3.0-or-later: no code of it is in this repository or imported
 here; this option only starts the run_elf you built yourself and reads its output.
 
@@ -96,6 +105,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpinterp as I  # noqa: E402
+import lbpvfpu as V  # noqa: E402
 
 TOOL = "lbpcheck"
 RUN_ELF_ENV = "LBPCHECK_RUN_ELF"
@@ -160,12 +170,25 @@ class Function:
 # ------------------------------------------------------------------------------------------------------------------
 # starting states
 
-def random_state(index: int, seed: int) -> StartState:
+def random_vectors(index: int, seed: int) -> tuple[list[int], list[int]]:
+    """The VFPU registers of state `index`, from a stream of their own, so the other registers do not depend on them.
+    Half the states hold small exact numbers, whose sums and products no rounding rule changes."""
+    rng = random.Random(f"psp-check-vfpu:{seed}:{index}")
+    draw = (lambda: rng.randrange(-64, 65) / 4, lambda: I.f32(rng.choice(SPECIAL_FLOATS)),
+            lambda: rng.uniform(-1000.0, 1000.0), lambda: float(rng.randrange(-8, 9)))[index % 4]
+    controls = list(V.RESET_CONTROLS)
+    controls[V.CC] = rng.getrandbits(6)
+    return [I.bits_of(draw()) for _ in range(128)], controls
+
+
+def random_state(index: int, seed: int, quads: bool = False) -> StartState:
+    """State `index` of a seed; with `quads` the same draws with every drawn pointer at a 16-byte boundary."""
     rng = random.Random(f"psp-check:{seed}:{index}")   # the same states in both decomps
     profile = index % 4                  # 0: pointer arguments, 1: edge values, 2: anything, 3: small integers
 
     def pointer() -> int:
-        return SCRATCH_BASE + rng.randrange(0, SCRATCH_SIZE - POINTER_SLACK, 4)
+        address = SCRATCH_BASE + rng.randrange(0, SCRATCH_SIZE - POINTER_SLACK, 4)
+        return address & ~15 if quads else address
 
     def value(arg: bool) -> int:
         x = rng.random()
@@ -197,6 +220,7 @@ def random_state(index: int, seed: int) -> StartState:
     cpu.hi, cpu.lo = value(False), value(False)
     cpu.fpr = [float_word() for _ in range(32)]
     cpu.fcr31 = I.FCC0 if rng.random() < 0.5 else 0
+    cpu.vpr, cpu.vcr = random_vectors(index, seed)
 
     def fill(size: int) -> bytes:
         out = bytearray()
@@ -207,8 +231,14 @@ def random_state(index: int, seed: int) -> StartState:
             out += struct.pack("<I", w)
         return bytes(out)
 
-    return StartState(f"state {index}", cpu, [(SCRATCH_BASE, fill(SCRATCH_SIZE)), (STACK_BASE, fill(STACK_SIZE))],
-                      ENTRY_SP)
+    return StartState(f"state {index}" + (" (pointers at 16-byte boundaries)" if quads else ""), cpu,
+                      [(SCRATCH_BASE, fill(SCRATCH_SIZE)), (STACK_BASE, fill(STACK_SIZE))], ENTRY_SP)
+
+
+def moves_quads(fn: Function) -> bool:
+    """Either side has an lv.q or sv.q, which fault on an address that is not a multiple of 16."""
+    return any(V.mnemonic(w) in ("lv.q", "sv.q") for code in (fn.original, fn.candidate)
+               for w, in struct.iter_unpack("<I", code[:len(code) & ~3]))
 
 
 def _word(text, what: str) -> int:
@@ -226,10 +256,10 @@ def _word(text, what: str) -> int:
 # An `.nksnap` snapshot, version 1 (written by Nakagawa Recomp; its docs/DEBUGGING.md, "Snapshot execution"), little-endian:
 # the magic, two words (version and size of the register record), the record, the entry pc, the number of memory blocks,
 # then address, size and bytes of each. A game run writes every page of RAM that was not zero or that the call changed,
-# so what is left out was zero (layers()). Of the record only the registers the interpreter models are read; the VFPU ones
-# are left out, and a run that needs them stops there as it does for any state.
+# so what is left out was zero (layers()). Of the record the registers the interpreter models are read.
 NKSNAP_MAGIC, NKSNAP_RECORD = b"NKSNAP01", (3, 1000)
-NKSNAP_REGISTERS = struct.Struct("<32I II 4x 32I II")       # r0-r31, hi, lo, (pc), f0-f31, fcr31, FP condition
+# r0-r31, hi, lo, (pc), f0-f31, fcr31, FP condition, then the vector and the VFPU control registers in lbpvfpu.py's order
+NKSNAP_REGISTERS = struct.Struct("<32I II 4x 32I II 128I 16I")
 
 
 def nksnap_state(path: Path) -> StartState:
@@ -261,7 +291,8 @@ def nksnap_state(path: Path) -> StartState:
         if nxt < lo + len(body):
             raise NotChecked(f"{path.name}: the memory blocks at 0x{lo:08x} and 0x{nxt:08x} overlap")
     gpr = [0, *regs[1:31], I.RETURN_SENTINEL]
-    cpu = I.CpuState(gpr, regs[32], regs[33], list(regs[34:66]), regs[66] & I.FCR31_BITS & ~I.FCC0)
+    cpu = I.CpuState(gpr, regs[32], regs[33], list(regs[34:66]), regs[66] & I.FCR31_BITS & ~I.FCC0, list(regs[68:196]),
+                     [V.control_word(i, w) for i, w in enumerate(regs[196:])])
     if regs[67]:
         cpu.fcr31 |= I.FCC0
     return StartState(f"captured {path.name}", cpu, blocks, gpr[29], entry, ram=True)
@@ -291,6 +322,15 @@ def captured_states(path: Path) -> list[StartState]:
                 if not m or int(m.group(1)) > 31:
                     raise NotChecked(f"{where}: unknown FPU register {name!r}")
                 cpu.fpr[int(m.group(1))] = _word(v, f"{where} {name}")
+            for name, v in (item.get("vfpr") or {}).items():
+                if name not in V.REGISTERS:
+                    raise NotChecked(f"{where}: unknown VFPU register {name!r}")
+                cpu.vpr[V.REGISTERS[name]] = _word(v, f"{where} {name}")
+            for name, v in (item.get("vfpu") or {}).items():
+                if name not in V.CONTROLS:
+                    raise NotChecked(f"{where}: unknown VFPU control register {name!r}")
+                number = V.CONTROLS.index(name)
+                cpu.vcr[number] = V.control_word(number, _word(v, f"{where} {name}"))
             cpu.hi = _word(item.get("hi", 0), f"{where} hi")
             cpu.lo = _word(item.get("lo", 0), f"{where} lo")
             cpu.fcr31 = _word(item.get("fcr31", 0), f"{where} fcr31") & I.FCR31_BITS
@@ -476,6 +516,8 @@ class Nakagawa:
                     s.gpr[int(name[1:])] = v
                 elif name[0] == "f":
                     s.fpr[int(name[1:])] = v
+                else:                       # a vector register: the trace does not show the prefixes that go with it
+                    raise NotChecked(f"run_elf traced {name}, which this tool does not compare")
             track.ran(pc, op)
             steps += 1
             low = min(low, s.gpr[29])
@@ -488,7 +530,8 @@ class Nakagawa:
             return finish("syscall", stop_pc, target=(stop_op >> 6) & 0xFFFFF)
         kind = {"memory-fault": "fault", "unimplemented": "unsupported", "break": "break",
                 "step-limit": "limit"}.get(reason, "unsupported")
-        return finish(kind, stop_pc, detail=f"Nakagawa's interpreter stopped: {reason} at instruction "
+        named = f" ({V.mnemonic(stop_op)})" if stop_op >> 26 in V.OPCODES else ""
+        return finish(kind, stop_pc, detail=f"Nakagawa's interpreter stopped: {reason}{named} at instruction "
                                             f"0x{stop_op:08x} at 0x{stop_pc:08x}")
 
 
@@ -522,11 +565,18 @@ def call_name(o: I.Outcome, names: dict[int, str]) -> str | None:
     return names.get(o.target, f"0x{o.target:08x}") if o.kind == "call" or nested_jump(o) else None
 
 
+def vector_differences(o: I.Outcome, c: I.Outcome) -> list[str]:
+    """The VFPU registers a caller may or may not read that differ between the two states: the 128 vector ones and cc."""
+    rows = [(V.register_name(i), a, b) for i, (a, b) in enumerate(zip(o.state.vpr, c.state.vpr))]
+    return [f"{name}: original 0x{a:08x}, candidate 0x{b:08x}"
+            for name, a, b in [*rows, ("VFPU cc", o.state.vcr[V.CC], c.state.vcr[V.CC])] if a != b]
+
+
 def compare(o: I.Outcome, c: I.Outcome, entry_sp: int, strict: bool, returns: str,
-            names: dict[int, str], start: Callable[[int], int | None]) -> str | None:
+            names: dict[int, str], start: Callable[[int], int | None], vectors: bool = False) -> str | None:
     """None when the two completed runs agree; otherwise the first difference, in words. `start` is start_byte(): what
-    a byte that only one side wrote was before, for the other side. Raises Undecided when the only differences may
-    come from the frame layout."""
+    a byte that only one side wrote was before, for the other side. `vectors`: compare every VFPU register, as `strict`
+    does. Raises Undecided when the only differences may come from the frame layout."""
     if o.kind != c.kind or o.target != c.target:
         return f"exit: original {exit_text(o, names)}, candidate {exit_text(c, names)}"
 
@@ -561,6 +611,12 @@ def compare(o: I.Outcome, c: I.Outcome, entry_sp: int, strict: bool, returns: st
             return f"f{i}: original 0x{a:08x} ({I.f32(a)!r}), candidate 0x{b:08x} ({I.f32(b)!r})"
     if strict and o.state.fcr31 != c.state.fcr31:
         return f"fcr31: original 0x{o.state.fcr31:08x}, candidate 0x{c.state.fcr31:08x}"
+    if strict or vectors:
+        for difference in vector_differences(o, c):
+            return difference
+    for name, a, b in zip(V.CONTROLS, o.state.vcr, c.state.vcr):
+        if a != b and name != "cc":     # a pending prefix or another random number state reaches the next instruction
+            return f"VFPU {name}: original 0x{a:08x}, candidate 0x{b:08x}"
 
     def local(x: I.Outcome, a: int) -> bool:
         """The word at a is a pointer into side x's own frame."""
@@ -606,6 +662,8 @@ class Report:
     different: int = 0
     up_to_call: Counter = field(default_factory=Counter)     # of the same states, those that ended at a call: its name
     float_differs: int = 0                  # of the same states: $f0 differs at the return, and was not compared
+    vectors_differ: int = 0                 # of the same states: vector registers or VFPU_CC differ, likewise
+    first_vector: str = ""                  # the first of those differences
     undecided: int = 0                      # of the states not checked: both sides ran, but do not settle it
     not_checked: Counter = field(default_factory=Counter)
     examples: dict[str, str] = field(default_factory=dict)
@@ -620,13 +678,15 @@ class Report:
         return {"source": self.label, "verdict": self.verdict, "text": self.text, "interpreter": self.interpreter,
                 "follow_calls": self.follow_calls, "states": self.states, "same": self.same,
                 "up_to_call": dict(self.up_to_call), "float_result_differs": self.float_differs,
+                "vfpu_registers_differ": self.vectors_differ, "first_vfpu_difference": self.first_vector,
                 "different": self.different, "undecided": self.undecided,
                 "not_checked": dict(self.not_checked), "not_checked_examples": self.examples,
                 "first_difference": self.first_difference}
 
 
 def check(fn: Function, states: list[StartState], runner, strict: bool = False, returns: str = "int",
-          max_steps: int = MAX_STEPS, interpreter: str = "builtin", follow_calls: bool = False) -> Report:
+          max_steps: int = MAX_STEPS, interpreter: str = "builtin", follow_calls: bool = False,
+          vectors: bool = False) -> Report:
     follow = tuple(fn.code) if follow_calls else ()
     rep = Report(fn.label, "NOT_CHECKED", "", states=len(states), interpreter=interpreter,
                  follow_calls=bool(follow))
@@ -671,11 +731,15 @@ def check(fn: Function, states: list[StartState], runner, strict: bool = False, 
             elif c.fell_off and len(fn.original) != len(fn.candidate):
                 raise Undecided("both sides ran off their ends, and the ends differ")
             else:
-                diff = compare(o, c, st.sp, strict, returns, fn.names, start_byte(fn, st))
+                diff = compare(o, c, st.sp, strict, returns, fn.names, start_byte(fn, st), vectors)
             if diff is None:
                 rep.same += 1
                 if returns in ("int", "int64") and not strict and o.kind == "return" and o.state.fpr[0] != c.state.fpr[0]:
                     rep.float_differs += 1
+                left_out = vector_differences(o, c)
+                if left_out:
+                    rep.vectors_differ += 1
+                    rep.first_vector = rep.first_vector or left_out[0]
                 name = call_name(o, fn.names)
                 if name:
                     rep.up_to_call[name] += 1
@@ -731,6 +795,9 @@ def check(fn: Function, states: list[StartState], runner, strict: bool = False, 
     if rep.float_differs and rep.verdict in ("SAME_RESULTS", "SAME_TO_CALL"):
         rep.text += (f". $f0 differs on {rep.float_differs} of the same states and was NOT compared (--returns {returns}): "
                      "if the function returns a float, check it with --returns float")
+    if rep.vectors_differ and rep.verdict in ("SAME_RESULTS", "SAME_TO_CALL"):
+        rep.text += (f". VFPU registers differ on {rep.vectors_differ} of the same states (first {rep.first_vector}) "
+                     "and were NOT compared: if a caller or callee reads them, check with --vfpu")
     if follow:
         rep.text += " (calls into the module's code were followed)"
     elif follow_calls:
@@ -824,6 +891,7 @@ def main(argv: list[str] | None = None) -> int:
                          "never committed")
     ap.add_argument("--returns", choices=sorted(RETURN_GPRS), default="int")
     ap.add_argument("--strict", action="store_true", help="compare every register and every written byte")
+    ap.add_argument("--vfpu", action="store_true", help="compare every VFPU register too (--strict does as well)")
     ap.add_argument("--follow-calls", action="store_true",
                     help="run calls and tail jumps into the module's own code and compare where control finally leaves")
     ap.add_argument("--interp", choices=("builtin", "nakagawa"), default="builtin")
@@ -832,10 +900,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if bool(args.raw) == bool(args.sources) or (args.raw and args.address is None):
         ap.error("give sources, or --raw ORIGINAL CANDIDATE with --address")
-    states = [random_state(i, args.seed) for i in range(max(0, args.states))]
+    drawn = functools.cache(lambda quads: [random_state(i, args.seed, quads) for i in range(max(0, args.states))])
+    captured: list[StartState] = []
     try:
         for p in args.captured:
-            states += captured_states(p)
+            captured += captured_states(p)
     except (OSError, ValueError, NotChecked) as e:
         print(f"{TOOL}: captured states: {e}", file=sys.stderr)
         return 2
@@ -851,12 +920,12 @@ def main(argv: list[str] | None = None) -> int:
             except NotChecked as e:
                 reports.append(Report(str(p), "NOT_CHECKED", str(e), interpreter=args.interp))
     for fn in fns:
-        mine = [s for s in states if s.entry in (None, fn.start)]
-        if len(mine) < len(states):
-            print(f"{TOOL}: {fn.label}: {len(states) - len(mine)} snapshot(s) of other functions left out",
+        mine = [s for s in captured if s.entry in (None, fn.start)]
+        if len(mine) < len(captured):
+            print(f"{TOOL}: {fn.label}: {len(captured) - len(mine)} snapshot(s) of other functions left out",
                   file=sys.stderr)
-        reports.append(check(fn, mine, runner, args.strict, args.returns, args.max_steps, args.interp,
-                             args.follow_calls))
+        reports.append(check(fn, drawn(moves_quads(fn)) + mine, runner, args.strict, args.returns, args.max_steps,
+                             args.interp, args.follow_calls, args.vfpu))
     for r in reports:
         print(r.line())
     if args.json:
