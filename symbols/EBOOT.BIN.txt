@@ -1418,3 +1418,5 @@ _ZN10ItemVectorI5JointE10insert_auxE12ItemIteratorIS0_ERKPS0_ = 0x08a06548;   # 
 _ZN14Entry_08996cf8C1ERKS_ = 0x08997164;   # copy constructor of the list entry of include/lbp/three_lists_08996cf8.h, called by 0x08997300 [lane ad1227-m10]
 _ZN22SharedPartRef_08962538D1Ev = 0x0890451c;   # releases the counted part of a selection entry (include/lbp/selection_entry_08962538.h)
 _ZN16AnimSet_088fb9d0D1Ev = 0x088f9464;   # destructor of the figure's clips and machine, called by 0x08a795e0 and 0x08a79744 [join of 29 December]
+_ZTV12Obj_088758d8 = 0x08bb0650;   # vtable of Obj_088758d8 (address point 0x08bb0658, D0 0x088758d8)
+_ZTV13Base_088758d8 = 0x08bb0640;   # vtable of Base_088758d8 (address point 0x08bb0648)

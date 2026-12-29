@@ -1288,6 +1288,7 @@ path = [
   "src/eboot/call_types_08a5225c.cpp",
   "src/eboot/chain_deldtor_089dd004.cpp",
   "src/eboot/chain_dtor_089dd09c.cpp",
+  "src/eboot/chain_dtor_089dd10c.cpp",
   "src/eboot/check_free_space_088bc6d8.cpp",
   "src/eboot/check_limits_08a4e0ec.cpp",
   "src/eboot/clear_group_owner_0882eb08.cpp",
@@ -1302,7 +1303,15 @@ path = [
   "src/eboot/community_ctor_08854dbc.cpp",
   "src/eboot/concat_five_08a9cd88.cpp",
   "src/eboot/content_lower_bound_0884c544.cpp",
+  "src/eboot/content_lower_bound_08868f74.cpp",
+  "src/eboot/content_lower_bound_08868ed8.cpp",
+  "src/eboot/content_lower_bound_0884d058.cpp",
+  "src/eboot/content_lower_bound_0884cd64.cpp",
+  "src/eboot/content_lower_bound_0884c778.cpp",
   "src/eboot/content_upper_bound_0884c6dc.cpp",
+  "src/eboot/content_upper_bound_08869010.cpp",
+  "src/eboot/content_upper_bound_0884cfbc.cpp",
+  "src/eboot/content_upper_bound_0884ccc8.cpp",
   "src/eboot/count_items_088f8748.cpp",
   "src/eboot/create_list_node_08976600.cpp",
   "src/eboot/create_list_node_08a9b168.cpp",
@@ -1364,6 +1373,7 @@ path = [
   "src/eboot/key_session_dtor_088ca090.cpp",
   "src/eboot/list_and_words_ctor_0882378c.cpp",
   "src/eboot/list_copy_0882e670.cpp",
+  "src/eboot/list_copy_08871290.cpp",
   "src/eboot/list_copy_0888d880.cpp",
   "src/eboot/list_merge_08a44444.cpp",
   "src/eboot/list_reset_0888bfe0.cpp",
@@ -1373,8 +1383,13 @@ path = [
   "src/eboot/load_resource_lists_088c8c94.cpp",
   "src/eboot/make_visual_parts_08a62e2c.cpp",
   "src/eboot/map_find_088367cc.cpp",
+  "src/eboot/map_find_0880c31c.cpp",
   "src/eboot/map_find_089e2cd4.cpp",
   "src/eboot/map_find_089ed98c.cpp",
+  "src/eboot/map_find_08a51328.cpp",
+  "src/eboot/map_find_08a475c4.cpp",
+  "src/eboot/map_find_08a0518c.cpp",
+  "src/eboot/map_find_089eda78.cpp",
   "src/eboot/map_index_088807f0.cpp",
   "src/eboot/map_index_08896f84.cpp",
   "src/eboot/map_insert_equal_089792d4.cpp",
@@ -1438,6 +1453,9 @@ path = [
   "src/eboot/step_state_088cb378.cpp",
   "src/eboot/submit_request_08881018.cpp",
   "src/eboot/sum_items_08a6f93c.cpp",
+  "src/eboot/sum_items_08a6fb10.cpp",
+  "src/eboot/sum_items_08a6fa74.cpp",
+  "src/eboot/sum_items_08a6f9d8.cpp",
   "src/eboot/take_finished_request_0891f248.cpp",
   "src/eboot/take_found_08854328.cpp",
   "src/eboot/tree_area_0883636c.cpp",
@@ -2367,7 +2385,7 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "CC0-1.0 AND Zlib"
 
-# These 38 game sources, 21 near misses in wip/ and 9 headers contain an inlined member of TinyXML alongside the
+# These 41 game sources, 21 near misses in wip/ and 9 headers contain an inlined member of TinyXML alongside the
 # game's own code: most of them TiXmlDocument's destructor, some a constructor or an accessor such as Value() or c_str().
 [[annotations]]
 path = [
@@ -2399,6 +2417,9 @@ path = [
   "include/lbp/upload_request_0885c6c8.h",
   "include/lbp/xml_tasks_0885b670.h",
   "src/eboot/build_resource_xml_088655c0.cpp",
+  "src/eboot/xml_jpeg_hash_0886e344.cpp",
+  "src/eboot/xml_resource_08860e74.cpp",
+  "src/eboot/xml_update_user_088656f4.cpp",
   "src/eboot/grief_report_0885bb00.cpp",
   "src/eboot/grief_type_xml_0886cf3c.cpp",
   "src/eboot/read_element_0888cff0.cpp",

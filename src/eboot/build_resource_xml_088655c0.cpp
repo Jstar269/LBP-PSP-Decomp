@@ -4,28 +4,19 @@
 #define TIXML_OUTLINE_NODE_CLEAR
 #define TIXML_OUTLINE_ELEMENT_CTOR
 #include "lbp/tinyxml.h"
+#include "lbp/update_user_task_088655c0.h"
 
-struct ResourceId;
-struct Resource_088655c0 {
-    char unk_00[20];
-    ResourceId *id;
-};
-struct Request_088655c0 {
-    char unk_00[632];
-    Resource_088655c0 *resource;
-    TiXmlDocument document;
-};
-extern "C" void FUN_08878ab8(ResourceId *, char *);
+extern "C" void FUN_08878ab8(int id, char *out);
 
-/* Fills the request's document with the list of the one resource it asks for. */
-extern "C" void FUN_088655c0(Request_088655c0 *self)
+/* Fills the task's document with the list of the one resource it asks for. */
+extern "C" void FUN_088655c0(UpdateUserTask *self)
 {
     self->document.Clear();
     self->document.LinkEndChild(new TiXmlDeclaration("1.0", "UTF-8", &DAT_08bd6488));
     TiXmlElement *resources = new TiXmlElement("resources");
     TiXmlElement *resource = new TiXmlElement("resource");
     char text[41];
-    FUN_08878ab8(self->resource->id, text);
+    FUN_08878ab8(self->icon->id.hash, text);
     resource->LinkEndChild(new TiXmlText(text));
     resources->LinkEndChild(resource);
     self->document.LinkEndChild(resources);

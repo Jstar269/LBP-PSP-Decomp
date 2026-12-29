@@ -7,7 +7,10 @@ struct BoundServiceMethods {
     void (*bind)(struct BoundService *, void (*)(void), void *, int, int);
     int (*query)(struct BoundService *);
 };
-struct BoundService { struct BoundServiceMethods *vt; };
+struct BoundService {
+    struct BoundServiceMethods *vt;
+    short width, unk_06, height;
+};
 struct BoundResource;
 struct ResourceRange { int first, second; };
 struct BoundResourceMethods {

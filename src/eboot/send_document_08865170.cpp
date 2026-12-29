@@ -2,19 +2,8 @@
 /* Reconstruction by an AI agent from the disassembly (lane ad1227-m13, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
 #include "lbp/file_callback_owner.h"
 #include "lbp/tinyxml.h"
+#include "lbp/update_user_task_088655c0.h"
 
-/* Writes a document out and sends it to the server. */
-struct SendRequest_08865170 {
-    int unk_00;
-    int state;
-    char unk_08[424];
-};
-struct SendTask_08865170 {
-    char unk_00[200];
-    int state;
-    SendRequest_08865170 request;
-    TiXmlDocument document;
-};
 struct RequestRunner;
 extern RequestRunner *DAT_08bedba4;
 extern "C" {
@@ -22,7 +11,8 @@ extern "C" {
     void FUN_0887c328(RequestRunner *runner, SendRequest_08865170 *request);
 }
 
-extern "C" void FUN_08865170(SendTask_08865170 *self)
+/* Writes a document out and sends it to the server. */
+extern "C" void FUN_08865170(UpdateUserTask *self)
 {
     SendRequest_08865170 *request = &self->request;
     TiXmlPrinter printer;
