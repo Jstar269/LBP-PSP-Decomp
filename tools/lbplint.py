@@ -2,6 +2,7 @@
 """Quality report over the exact sources in src/ (they all match; this is about how they read).
 
     python tools/lbplint.py [--json try/lint-report.json] [--show KIND]
+    python tools/lbplint.py --remove-finished       delete the near misses in wip/ whose function src/ has
 
 Checks:
   header      malformed LBPMATCH header, header not on the first line, or missing/unknown second-line
@@ -16,12 +17,16 @@ Checks:
               pragmas, extra= headers); gate-idiom lists the sources with an allowed register asm binding
   protos      functions/globals declared with different types in different sources (whole-tree
               consistency: a unified decomp needs one declaration per symbol)
+  finished    a near miss in wip/ for a function that a source in src/ already matches. It makes the list of open near
+              misses look longer than it is: move a note worth keeping to docs/TOOLCHAIN.md, then delete the file.
+              lbpprcheck.py refuses a change that adds the source and leaves such a file
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -37,7 +42,7 @@ NOTE_KINDS = (("clone", re.compile(r"Clone of src/\S+ \(lbpclone\.py tag [\w./-]
               ("corrected", re.compile(r"Ghidra pseudocode \(lbpgen\.py tag [^)]+\) corrected by (?:hand|an AI agent)\b")),
               ("generated", re.compile(r"Mechanical translation of Ghidra pseudocode \(lbpgen\.py tag [\w./-]+\)")),
               ("m2c", re.compile(r"Mechanical translation of the disassembly \(m2c [0-9a-f]{7,40}, lbpm2c\.py tag [\w./-]+\)")),
-              ("library", re.compile(r"Library source: newlib |^\s*zlib \d+\.\d+\.\d+ \(zlib\.net, ")),
+              ("library", re.compile(r"Library source: (?:newlib|libstdc\+\+|libgcc|libiberty) |^\s*zlib \d+\.\d+\.\d+ \(zlib\.net, ")),
               ("template", re.compile(r"Template instance of src/\S+ \(")),
               ("hand", re.compile(r"Hand-written reconstruction\b")),
               ("agent", re.compile(r"(?:Reconstruction by an AI agent|AI-assisted reconstruction)\b")))
@@ -101,6 +106,57 @@ DECL = re.compile(r"^(?:extern\s+)?(?:\"C\"\s+)?([A-Za-z_][\w\s\*]*?)\s*\b((?:FU
                   re.M)
 
 
+# Not near misses: complete sources, EXACT on another branch, kept beside the ones src/ has (the README there).
+ALTERNATIVES = "wip/reconcile-20261122/main-variants/"
+START = re.compile(r"/\* LBPMATCH (?=[^\n]*\bmodule=(\S+))(?=[^\n]*\bstart=(0x[0-9A-Fa-f]+)\b)")
+
+
+END = re.compile(r"\bend=(0x[0-9A-Fa-f]+)\b")
+
+
+def functions_of(root: Path, folder: str) -> dict[tuple[str, int], list[str]]:
+    """{(module, start): the sources below `folder` whose first line names that function}, paths relative to root."""
+    found = defaultdict(list)
+    for p in sorted((root / folder).rglob("*")):
+        if p.suffix not in (".c", ".cpp") or not p.is_file():
+            continue
+        with p.open(encoding="utf-8", errors="replace") as stream:
+            m = START.match(stream.readline())
+        if m:
+            found[(m[1], int(m[2], 16))].append(p.relative_to(root).as_posix())
+    return dict(found)
+
+
+def finished_near_misses(root: Path) -> dict[str, list[str]]:
+    """{near miss in wip/: the sources in src/ that match its function}."""
+    matched = functions_of(root, "src")
+    return {f: matched[key] for key, files in functions_of(root, "wip").items() if key in matched
+            for f in files if not f.startswith(ALTERNATIVES)}
+
+
+def removable(root: Path, finished: dict[str, list[str]]) -> tuple[list[str], dict[str, str]]:
+    """(the finished near misses that can go, {the others: why each stays}). One can go when the last commit has it as it
+    is, so that git gives it back, and when it has the range of its source."""
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a, "--", "wip"], capture_output=True, text=True)     # noqa: E731
+    listed, changed = git("ls-tree", "-r", "-z", "--name-only", "HEAD"), git("diff", "-z", "--name-only", "HEAD")
+    if listed.returncode or changed.returncode:
+        return [], {f: "git cannot say whether it is committed" for f in finished}
+    kept, touched = set(listed.stdout.split("\0")), set(changed.stdout.split("\0"))
+    end = lambda f: END.search((root / f).read_text(encoding="utf-8", errors="replace").split("\n", 1)[0])          # noqa: E731
+    go, stay = [], {}
+    for f, sources in sorted(finished.items()):
+        ours, theirs = end(f), end(sources[0])
+        if f not in kept:
+            stay[f] = "not committed"
+        elif f in touched:
+            stay[f] = "changed since the last commit"
+        elif not ours or not theirs or int(ours[1], 16) != int(theirs[1], 16):
+            stay[f] = f"another end than {sources[0]}"
+        else:
+            go.append(f)
+    return go, stay
+
+
 def norm(s: str) -> str:
     s = re.sub(r"/\*.*?\*/", "", s)
     s = re.sub(r"\b(extern|static|const)\b", "", s)
@@ -124,8 +180,23 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", type=Path, default=M.ROOT / "try" / "lint-report.json")
     ap.add_argument("--show", help="print the files flagged with this check")
+    ap.add_argument("--remove-finished", action="store_true",
+                    help="only delete the near misses in wip/ whose function src/ has, and print each with its source; one that "
+                         "the last commit does not have as it is, or that has another range, is kept and named")
     args = ap.parse_args()
+    finished = finished_near_misses(M.ROOT)
+    if args.remove_finished:
+        go, stay = removable(M.ROOT, finished)
+        for f in go:
+            (M.ROOT / f).unlink()
+            print(f"removed {f} ({', '.join(finished[f])})")
+        for f, why in stay.items():
+            print(f"kept {f}: {why}")
+        print(f"{len(go)} near miss(es) removed" + (f", {len(stay)} kept" if stay else ""))
+        return 0
     flags = defaultdict(list)
+    if finished:
+        flags["finished"] = sorted(finished)
     kinds = defaultdict(int)
     gate_kinds = defaultdict(int)
     decls = defaultdict(lambda: defaultdict(list))
@@ -192,6 +263,8 @@ def main() -> int:
             print(f)
     if flags.get("gate"):
         print(f"GATE: {len(flags['gate'])} source(s) fail the fake-match gate (python tools/lbpgate.py --all)")
+    if finished:
+        print(f"WIP: {len(finished)} near miss(es) of functions src/ already matches (--show finished, --remove-finished)")
     return 1 if flags.get("gate") else 0
 
 

@@ -5,7 +5,11 @@
    Copyright (c) 2000-2006 Lee Thomason, its string class by Yves Berquin, under the zlib licence (THIRD_PARTY.md). */
 
 /* A source that emits one of the constructors that other functions inline defines the matching TIXML_EMIT_... macro first; one
-   whose function inlines the node destructor defines TIXML_INLINE_NODE_DTOR (the base destructor goes with it). */
+   whose function inlines the node destructor defines TIXML_INLINE_NODE_DTOR (the base destructor goes with it).
+   The functions of tinyxmlparser.cpp call some of these members out of line, because they are defined in TinyXML's other
+   file: TIXML_OUTLINE_NODE_CTOR, _NODE_CLEAR, _ELEMENT_CTOR, _GET_DOCUMENT and _ATTR_FIND (the attribute set's Find and Add)
+   leave them declared only. The game's own sources call them the same way. TIXML_INLINE_PRINTER_DTOR is for a function that
+   compiles the printer's destructor in. */
 #ifdef TIXML_EMIT_NODE_CTOR
 #define TIXML_NODE_CTOR
 #else
@@ -26,6 +30,16 @@ extern "C" unsigned int strlen(const char *);
 extern "C" int strcmp(const char *, const char *);
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" void *memmove(void *, const void *, unsigned int);
+extern "C" char *strchr(const char *, int);
+extern "C" int strncmp(const char *, const char *, unsigned int);
+extern "C" int isalpha(int);
+extern "C" int isalnum(int);
+extern "C" int isspace(int);
+extern "C" const char DAT_08bd6488;
+
+const unsigned char TIXML_UTF_LEAD_0 = 0xefU;
+const unsigned char TIXML_UTF_LEAD_1 = 0xbbU;
+const unsigned char TIXML_UTF_LEAD_2 = 0xbfU;
 
 class TiXmlString {
 public:
@@ -38,6 +52,11 @@ public:
     };
 
     TiXmlString() : rep_(&nullrep_) {}
+    TiXmlString(const char *copy) : rep_(0)
+    {
+        init(static_cast<size_type>(strlen(copy)));
+        memcpy(start(), copy, length());
+    }
     ~TiXmlString() { quit(); }
 
     TiXmlString &operator=(const char *copy) { return assign(copy, (size_type)strlen(copy)); }
@@ -65,6 +84,8 @@ public:
         return npos;
     }
 
+    /* A helper of this project: TinyXML writes `value = "";` here. DAT_08bd6488 is the "" that the game shares. */
+    void Clear() { assign(&DAT_08bd6488, 0); }
     void reserve(size_type cap);
     TiXmlString &assign(const char *str, size_type len);
     TiXmlString &append(const char *str, size_type len);
@@ -179,7 +200,128 @@ public:
     static const char *GetEntity(const char *p, char *value, int *length, TiXmlEncoding encoding);
     static bool StringEqual(const char *p, const char *endTag, bool ignoreCase, TiXmlEncoding encoding);
 
+    inline static bool IsWhiteSpace(char c)
+    {
+        return (isspace((unsigned char)c) || c == '\n' || c == '\r');
+    }
+    inline static bool IsWhiteSpace(int c)
+    {
+        if (c < 0 || c > 256)
+            return false;
+        return IsWhiteSpace((char)c);
+    }
+    static const char *SkipWhiteSpace(const char *p, TiXmlEncoding encoding)
+    {
+        if (!p || !*p)
+            return 0;
+        if (encoding == TIXML_ENCODING_UTF8) {
+            while (*p) {
+                const unsigned char *pU = (const unsigned char *)p;
+                if (*(pU + 0) == TIXML_UTF_LEAD_0 &&
+                    *(pU + 1) == TIXML_UTF_LEAD_1 &&
+                    *(pU + 2) == TIXML_UTF_LEAD_2) {
+                    p += 3;
+                    continue;
+                } else if (*(pU + 0) == TIXML_UTF_LEAD_0 &&
+                           *(pU + 1) == 0xbfU &&
+                           *(pU + 2) == 0xbeU) {
+                    p += 3;
+                    continue;
+                } else if (*(pU + 0) == TIXML_UTF_LEAD_0 &&
+                           *(pU + 1) == 0xbfU &&
+                           *(pU + 2) == 0xbfU) {
+                    p += 3;
+                    continue;
+                }
+                if (IsWhiteSpace(*p) || *p == '\n' || *p == '\r')
+                    ++p;
+                else
+                    break;
+            }
+        } else {
+            while ((*p && IsWhiteSpace(*p)) || *p == '\n' || *p == '\r')
+                ++p;
+        }
+        return p;
+    }
+    inline static const char *GetChar(const char *p, char *_value, int *length, TiXmlEncoding encoding)
+    {
+        if (encoding == TIXML_ENCODING_UTF8)
+            *length = utf8ByteTable[*((const unsigned char *)p)];
+        else
+            *length = 1;
+        if (*length == 1) {
+            if (*p == '&')
+                return GetEntity(p, _value, length, encoding);
+            *_value = *p;
+            return p + 1;
+        } else if (*length) {
+            for (int i = 0; p[i] && i < *length; ++i)
+                _value[i] = p[i];
+            return p + (*length);
+        } else {
+            return 0;
+        }
+    }
+    static int IsAlpha(unsigned char anyByte, TiXmlEncoding)
+    {
+        if (anyByte < 127)
+            return isalpha(anyByte);
+        else
+            return 1;
+    }
+    static int IsAlphaNum(unsigned char anyByte, TiXmlEncoding)
+    {
+        if (anyByte < 127)
+            return isalnum(anyByte);
+        else
+            return 1;
+    }
+    static void ConvertUTF32ToUTF8(unsigned long input, char *output, int *length)
+    {
+        const unsigned long BYTE_MASK = 0xBF;
+        const unsigned long BYTE_MARK = 0x80;
+        static const unsigned long FIRST_BYTE_MARK[7] = { 0x00, 0x00, 0xC0, 0xE0, 0xF0, 0xF8, 0xFC };
+
+        if (input < 0x80)
+            *length = 1;
+        else if (input < 0x800)
+            *length = 2;
+        else if (input < 0x10000)
+            *length = 3;
+        else if (input < 0x200000)
+            *length = 4;
+        else {
+            *length = 0;
+            return;
+        }
+
+        output += *length;
+
+        switch (*length) {
+        case 4:
+            --output;
+            *output = (char)((input | BYTE_MARK) & BYTE_MASK);
+            input >>= 6;
+        case 3:
+            --output;
+            *output = (char)((input | BYTE_MARK) & BYTE_MASK);
+            input >>= 6;
+        case 2:
+            --output;
+            *output = (char)((input | BYTE_MARK) & BYTE_MASK);
+            input >>= 6;
+        case 1:
+            --output;
+            *output = (char)(input | FIRST_BYTE_MARK[*length]);
+        }
+    }
+
+    static bool IsWhiteSpaceCondensed() { return condenseWhiteSpace; }
     static Entity entity[NUM_ENTITY];
+    static bool condenseWhiteSpace;
+    static const int utf8ByteTable[256];
+    static const char *errorString[TIXML_ERROR_STRING_COUNT];
 
     TiXmlCursor location;
     void *userData;
@@ -238,6 +380,9 @@ public:
     const TiXmlElement *FirstChildElement(const char *v) const;
     const TiXmlElement *NextSiblingElement() const;
 
+#ifdef TIXML_OUTLINE_GET_DOCUMENT
+    const TiXmlDocument *GetDocument() const;
+#else
     const TiXmlDocument *GetDocument() const
     {
         const TiXmlNode *node;
@@ -246,6 +391,7 @@ public:
                 return node->ToDocument();
         return 0;
     }
+#endif
     TiXmlDocument *GetDocument()
     {
         return const_cast<TiXmlDocument *>(const_cast<const TiXmlNode *>(this)->GetDocument());
@@ -253,6 +399,9 @@ public:
 
     TiXmlNode *LinkEndChild(TiXmlNode *addThis);
     TiXmlNode *Identify(const char *start, TiXmlEncoding encoding);
+#ifdef TIXML_OUTLINE_NODE_CLEAR
+    void Clear();
+#else
     void Clear()
     {
         TiXmlNode *node = firstChild;
@@ -264,6 +413,7 @@ public:
         firstChild = 0;
         lastChild = 0;
     }
+#endif
     void CopyTo(TiXmlNode *target) const
     {
         target->SetValue(value.c_str());
@@ -286,6 +436,7 @@ public:
     const char *Value() const { return value.c_str(); }
     void SetName(const char *n) { name = n; }
     void SetValue(const char *v) { value = v; }
+    void SetDocument(TiXmlDocument *doc) { document = doc; }
     const TiXmlAttribute *Next() const;     /* the game's own copy, called from other files */
     /* The body of Next(), for the functions of TinyXML's own file: there the compiler put it in place. */
     const TiXmlAttribute *NextInline() const
@@ -312,6 +463,9 @@ public:
         sentinel.next = &sentinel;
         sentinel.prev = &sentinel;
     }
+#ifdef TIXML_OUTLINE_ATTR_FIND
+    void Add(TiXmlAttribute *addMe);
+#else
     void Add(TiXmlAttribute *addMe)
     {
         addMe->next = &sentinel;
@@ -319,6 +473,7 @@ public:
         sentinel.prev->next = addMe;
         sentinel.prev = addMe;
     }
+#endif
     void Remove(TiXmlAttribute *removeMe)
     {
         TiXmlAttribute *node;
@@ -334,6 +489,10 @@ public:
     }
     const TiXmlAttribute *First() const { return (sentinel.next == &sentinel) ? 0 : sentinel.next; }
     TiXmlAttribute *First() { return (sentinel.next == &sentinel) ? 0 : sentinel.next; }
+#ifdef TIXML_OUTLINE_ATTR_FIND
+    const TiXmlAttribute *Find(const char *name) const;
+    TiXmlAttribute *Find(const char *name);
+#else
     const TiXmlAttribute *Find(const char *name) const
     {
         const TiXmlAttribute *node;
@@ -350,6 +509,7 @@ public:
                 return node;
         return 0;
     }
+#endif
 
     TiXmlAttribute sentinel;
 };
@@ -403,8 +563,20 @@ public:
         SetValue(initValue);
         cdata = false;
     }
+    TiXmlText() : TiXmlNode(TiXmlNode::TEXT)
+    {
+        value.Clear();
+        cdata = false;
+    }
 
     bool CDATA() const { return cdata; }
+    bool Blank() const
+    {
+        for (unsigned i = 0; i < value.length(); i++)
+            if (!IsWhiteSpace(value[i]))
+                return false;
+        return true;
+    }
 
     virtual TiXmlNode *Clone() const;
     virtual void Print(FILE *cfile, int depth) const;
@@ -438,6 +610,8 @@ public:
         target->standalone = standalone;
     }
 
+    const char *Encoding() const { return encoding.c_str(); }
+
     TiXmlString version;
     TiXmlString encoding;
     TiXmlString standalone;
@@ -461,6 +635,7 @@ public:
     virtual ~TiXmlDocument() {}
 
     void SetError(int err, const char *errorLocation, TiXmlParsingData *prevData, TiXmlEncoding encoding);
+    int TabSize() const { return tabsize; }
     void ClearError()
     {
         error = false;
@@ -488,7 +663,12 @@ public:
 
 class TiXmlPrinter : public TiXmlVisitor {
 public:
+    TiXmlPrinter();
+#ifdef TIXML_INLINE_PRINTER_DTOR
+    virtual ~TiXmlPrinter() {}
+#else
     virtual ~TiXmlPrinter();
+#endif
 
     virtual bool VisitEnter(const TiXmlDocument &doc);
     virtual bool VisitExit(const TiXmlDocument &doc);
@@ -513,6 +693,97 @@ public:
     TiXmlString lineBreak;
 };
 
+class TiXmlParsingData {
+    friend class TiXmlDocument;
+public:
+    void Stamp(const char *now, TiXmlEncoding encoding)
+    {
+        const int tabsize = this->tabsize;
+        if (tabsize < 1)
+            return;
+
+        int row = cursor.row;
+        int col = cursor.col;
+        const char *p = stamp;
+
+        while (p < now) {
+            const unsigned char *pU = (const unsigned char *)p;
+            switch (*pU) {
+            case 0:
+                return;
+            case '\r':
+                ++row;
+                col = 0;
+                ++p;
+                if (*p == '\n')
+                    ++p;
+                break;
+            case '\n':
+                ++row;
+                col = 0;
+                ++p;
+                if (*p == '\r')
+                    ++p;
+                break;
+            case '\t':
+                ++p;
+                col = (col / tabsize + 1) * tabsize;
+                break;
+            case TIXML_UTF_LEAD_0:
+                if (encoding == TIXML_ENCODING_UTF8) {
+                    if (*(p + 1) && *(p + 2)) {
+                        if (*(pU + 1) == TIXML_UTF_LEAD_1 && *(pU + 2) == TIXML_UTF_LEAD_2) {
+                            p += 3;
+                            continue;
+                        } else if (*(pU + 1) == 0xbfU && *(pU + 2) == 0xbeU) {
+                            p += 3;
+                            continue;
+                        } else if (*(pU + 1) == 0xbfU && *(pU + 2) == 0xbfU) {
+                            p += 3;
+                            continue;
+                        } else {
+                            p += 3;
+                            ++col;
+                        }
+                    }
+                } else {
+                    ++p;
+                    ++col;
+                }
+                break;
+            default:
+                if (encoding == TIXML_ENCODING_UTF8) {
+                    int step = TiXmlBase::utf8ByteTable[*pU];
+                    if (step == 0)
+                        step = 1;
+                    p += step;
+                    ++col;
+                } else {
+                    ++p;
+                    ++col;
+                }
+                break;
+            }
+        }
+        cursor.row = row;
+        cursor.col = col;
+        stamp = p;
+    }
+    const TiXmlCursor &Cursor() const { return cursor; }
+private:
+    TiXmlParsingData(const char *start, int _tabsize, int row, int col)
+    {
+        stamp = start;
+        tabsize = _tabsize;
+        cursor.row = row;
+        cursor.col = col;
+    }
+    TiXmlCursor cursor;
+    const char *stamp;
+    int tabsize;
+};
+
+#ifndef TIXML_OUTLINE_NODE_CTOR
 TIXML_NODE_CTOR TiXmlNode::TiXmlNode(NodeType _type) : TiXmlBase()
 {
     parent = 0;
@@ -522,6 +793,7 @@ TIXML_NODE_CTOR TiXmlNode::TiXmlNode(NodeType _type) : TiXmlBase()
     prev = 0;
     next = 0;
 }
+#endif
 
 #ifdef TIXML_INLINE_NODE_DTOR
 inline TiXmlBase::~TiXmlBase()
@@ -539,10 +811,12 @@ inline TiXmlNode::~TiXmlNode()
 }
 #endif
 
+#ifndef TIXML_OUTLINE_ELEMENT_CTOR
 TIXML_ELEMENT_CTOR TiXmlElement::TiXmlElement(const char *_value) : TiXmlNode(TiXmlNode::ELEMENT)
 {
     firstChild = lastChild = 0;
     value = _value;
 }
+#endif
 
 #endif

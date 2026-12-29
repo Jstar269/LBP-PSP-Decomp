@@ -6,4 +6,5 @@ FINGERPRINT psp-gcc-4.0.4h b10c65d8efdfbf10edcdf35915beca78b5f0d825b650e8c9c8895
 FINGERPRINT psp-gcc-4.0.4x 88d8023371806afa2dcfdaba87a51d5718e3b34ef2105f7d34f3cf51c32980e7 compiled=980 failed=362
 FINGERPRINT psp-gcc-4.0.4c e3bb4de81aa74a8ecda3442d07ffa96e28858075550659ba78891efdd65a158c compiled=980 failed=362
 FINGERPRINT psp-gcc-4.0.4d ffe81d515391243cb21f79ca2e132c268f53e86aba8a263c94c3caab9c397cec compiled=980 failed=362
+FINGERPRINT psp-gcc-4.0.4u ffe81d515391243cb21f79ca2e132c268f53e86aba8a263c94c3caab9c397cec compiled=980 failed=362
 FINGERPRINT psp-gcc-4.1.0s 5f47e8bcc7403f1c76fad6c69cd7fb649be15a5e5974d11569efc4cbc6a3d1ee compiled=976 failed=366

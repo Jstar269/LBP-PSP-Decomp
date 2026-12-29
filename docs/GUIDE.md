@@ -51,6 +51,17 @@ Statuses are hst-decomp's: `EXACT`, `MISMATCH`, `COMPILE_FAILED`, `LINK_FAILED`,
 `UNPLACED_SECTION`, `SECTION_MISMATCH`, `NO_SYMBOL`, `MISPLACED`, `EXACT_EXTRA_FLAGS`, `EXACT_FAILS_GATE`,
 `UNPLACED_FUNCTION`. Only `EXACT` counts.
 
+### What the matcher keeps in Linux
+
+`include/` is copied into WSL once for each content, to `/tmp/lbphdr/<SHA-256 of all headers>/include`, and each run links
+to that copy. The copy is summed again inside Linux before every use, and a copy with other content is not used. Old copies
+stay until you delete the folder, which is safe while no compile runs. The compile and link steps each work in a folder in
+memory (`/tmp/lbpbox`, visible only to the step) that ends with the step; the sources go there in one stream and the
+results come back in one. When something about this does not work, the step runs directly on the Windows share and says so on
+standard error. `LBP_SHARED_INCLUDE=0` gives every run its own copy of the headers, and `LBP_IN_MEMORY=0` runs both steps on
+the share. The results are the same either way, only slower. `tools/lbppromote.py` compiles in the same way, 400 sources
+a call.
+
 ### Verify a pushed pull-request commit
 
 With the compilers and local game inputs configured, check out the pull-request head and run
@@ -121,7 +132,14 @@ wrote nearly everything here, and the notes say so:
 | template | `Template instance of src/... (...), written by ...`: a static initialiser that a script wrote from a matched one |
 | cross-project clone | `Clone of hst-decomp src/... (lbpxclone.py tag X)`: an HST exact source with LBP's addresses |
 | m2c | `Mechanical translation of the disassembly (m2c <commit>, lbpm2c.py tag X)` |
-| library | `Library source: newlib <release> <dir>/<file>.c function <name>, ...`; zlib sources start with `zlib <release> (zlib.net, ...` |
+| library | `Library source: newlib <release> <dir>/<file>.c function <name>, ...`; zlib sources start with `zlib <release> (zlib.net, ...`; the GNU runtime's with `Library source: libstdc++`, `libgcc` or `libiberty` `(GCC 4.0.4) <file> function <name>` |
+
+## Working on a near miss
+
+`docs/NEAR-MISS-RULES.md` says which source change cured which difference. Its commonest cure, one wrong type in a declaration,
+is a search: `python tools/lbpperm.py --tag t1 --wip --rounds 0` tries every one-type change of every open near miss with at most
+eight words left (`--max-diff`), then the locked profiles, and writes the EXACT ones to `try/perm-t1/exact/`.
+`wip/predicted/` holds sources that were worked out from the notes of their near misses and are not EXACT (the README there).
 
 ## Behavioural check of a near miss
 
@@ -136,10 +154,15 @@ instead of `--captured`.
   same as in hst-decomp): every register, HI/LO, every FPU register and a 64 KiB scratch region and 64 KiB stack hold
   edge values (0, 1, -1, 0x80000000, 0x7fffffff and other boundaries), pointers into the scratch region and special
   floats (+-0, +-1, +-inf, NaN, the largest and smallest normal single). The module's load segments are mapped too, so
-  globals read their retail initial values. On the owner's machine, `--captured PATH` adds states captured from a
-  real run: JSON objects `{"format": "psp-check-state.v1", "gpr": {"a0": "0x..."}, "fpr": {"f12": "0x..."}, "hi",
-  "lo", "fcr31", "memory": [{"address": "0x...", "hex": "..."}]}` (registers by name, missing ones are 0; the memory
-  blocks are the only memory besides the module). It also reads `.nksnap` snapshots, which
+  globals read their retail initial values. The vector registers come from a random stream of their own, so the other
+  values are what they were without them. When either side has an `lv.q` or `sv.q`, every drawn pointer is rounded down to
+  16 bytes, because those instructions fault on any other address. On the owner's machine, `--captured PATH` adds states
+  captured from a real run: JSON objects `{"format": "psp-check-state.v1", "gpr": {"a0": "0x..."}, "fpr": {"f12":
+  "0x..."}, "hi", "lo", "fcr31", "vfpr": {"S000": "0x..."}, "vfpu": {"cc": "0x..."}, "memory": [{"address": "0x...",
+  "hex": "..."}]}` (registers by name; `vfpr` holds the vector registers `S<matrix><column><row>` and `vfpu` the control
+  registers `pfxs`, `pfxt`, `pfxd`, `cc` and `rcx0`-`rcx7`; missing registers are 0, and missing control registers mean
+  that no prefix is pending; the memory blocks are the only memory besides the module). It also reads
+  `.nksnap` snapshots, which
   [Nakagawa Recomp](https://github.com/Jstar269/nakagawa-recomp) writes from your own game while it plays
   (a `make VERIFY=1` build with `SR_VERIFY_CAPTURE` set, in its docs/DEBUGGING.md; today it writes one only for a call
   whose translated code disagrees with its reference interpreter). A snapshot starts one function's call and is used
@@ -150,15 +173,17 @@ instead of `--captured`.
   (`--returns int|int64|float|void`, default `int`), s0-s7, gp, sp, fp, ra and f20-f31; at a call the argument
   registers a0-a3, t0-t3, f12-f19 and the saved ones. Temporaries, HI/LO and the function's own stack frame are not
   compared there, because register allocation and frame layout change them without changing behaviour; `--strict`
-  compares all of them.
+  compares all of them. No public document says which vector registers a function may change. So by default they do not
+  decide the verdict, but when they (or the VFPU condition bits) differ on states that otherwise agree, the verdict line
+  says on how many and names the first; `--vfpu` compares them all. A prefix left pending is always compared.
 - **Following calls.** Stopping at the first call leaves blind spots: a non-leaf function is compared only up to that
   call, and a local whose address it passes (a struct filled in for the callee) is in the uncompared frame, so a wrong
   value there is not seen. `--follow-calls` runs calls and tail jumps into the module's own code (as
   `tools/lbpbounds.py` finds it; import stubs, data and unmapped addresses still end the run) on both sides, so the
   callee's result shows the difference, and compares where control finally leaves: the return, or the first import,
   syscall or call out of module code at any depth. More states may then stop on something the interpreter does not
-  model (VFPU code in a callee, the step budget); they are counted as not checked. A module whose code ranges cannot
-  be read is run without following, and the report says so.
+  model (a vector operation whose rounding nobody published, the step budget); they are counted as not checked. A
+  module whose code ranges cannot be read is run without following, and the report says so.
 - **When it cannot decide.** A candidate runs at the original's address, so when the two bodies differ in length, some
   addresses are its own code on one side and the next function, or the rest of the original, on the other. A run that
   uses such an address (a jump, a load or a store) is counted as `cannot decide`. So is a load of placed data (a
@@ -177,15 +202,23 @@ instead of `--captured`.
   only is a difference too, even if the quotient is never used. The return type is not known here: with the default
   `--returns int`, `f0` is not compared, and the verdict line says so when it differs; then use `--returns float`.
 - **Interpreter.** `tools/lbpinterp.py`, project-authored from the MIPS32 ISA and the Allegrex extensions (no other
-  interpreter's code), refuses by name what it does not model: the VFPU (so inline VFPU asm is `NOT_CHECKED`), COP0
-  and system instructions, division by zero, rounding modes other than nearest, FPU traps. Its FPU is IEEE single with
-  round to nearest, denormals kept and every NaN result 0x7fc00000. `--interp nakagawa` runs both sides in Nakagawa
-  Recomp's reference interpreter instead, as a separate program: build `run_elf` there (`make run_elf`) and set
-  `LBPCHECK_RUN_ELF` to it. That interpreter models RAM at 0x08000000-0x0bffffff, which holds the EBOOT; the unit tests
-  use it to cross-check the two interpreters on synthetic code when it is available.
+  interpreter's code), refuses by name what it does not model: COP0 and system instructions, division by zero,
+  rounding modes other than nearest, FPU traps. Its FPU is IEEE single with round to nearest, denormals kept and every
+  NaN result 0x7fc00000. `--interp nakagawa` runs both sides in Nakagawa Recomp's reference interpreter instead, as a
+  separate program: build `run_elf` there (`make run_elf`) and set `LBPCHECK_RUN_ELF` to it. That interpreter models RAM
+  at 0x08000000-0x0bffffff, which holds the EBOOT, and has no VFPU (a state that reaches a vector instruction is not
+  checked); the unit tests use it to cross-check the two interpreters on synthetic code when it is available.
   Nakagawa Recomp is a separate project under GPL-3.0-or-later. None of its code is in this repository and no tool
   here imports it: `--interp nakagawa` only starts a `run_elf` that you build from your own Nakagawa checkout and
   reads its output, and the option is off unless you ask for it. That program stays under its own licence.
+
+- **Vector code.** `tools/lbpvfpu.py` names every VFPU instruction (`python tools/lbpvfpu.py 0x65018088`) and runs those
+  whose result public sources settle: loads, stores and moves, prefixes, `vadd`/`vsub`/`vmul`/`vscl`, minimum, maximum
+  and compares with their branches and conditional moves, the sums of products (`vdot` to `vmmul`, by the measured rule of
+  the hardware's adder), constants and integer conversions. Its docstring names the sources. A state stops, not checked
+  and with the mnemonic in the reason, at an instruction that is not modelled and at operands whose result nobody
+  published: an inexact `vdiv`, or `vrcp`, `vrsq`, `vsqrt`, `vsin`, `vcos` and `vrot` of anything but a few special
+  values. So a function that normalises a vector is checked on few states: read the counts in the verdict line.
 
 ## Tools
 
@@ -214,9 +247,11 @@ New here:
 | `lbpwork.py` | One command per step of a matching round: `list` (open functions that may be published, best value first), `ctx` (compiler, similar sources, callee prototypes), `show` (compact listing), `try` (lbpmatch.py and the aligned difference), `var` (all combinations of `{{a\|~\|b}}`), `port` (a draft from a similar exact source), `ship` (install, EXACT, gate, clones, commit). |
 | `lbpqueue.py` | Batches for matching agents (`try/agent-queue/<name>-NN.json`): `--kind families` (one representative per unmatched clone family), `near` (lbpgen candidates within 35% of the words, wip leads), `singles`, `library`; flags `ins_zero_low`/`vfpu`; skips what earlier batches and lanes reserved or attempted. |
 | `lbpcheck.py` | Behavioural check of a near miss: runs the retail function and the candidate `lbpmatch.py` linked from the same random (and, with `--captured`, captured) states in `lbpinterp.py` and reports `SAME_RESULTS` ("behaves like the original on N states", never counted as matched), `SAME_TO_CALL` (the same up to a call it names), `DIFFERENT` with the first differing register or address, or `NOT_CHECKED` with the reason. See [Behavioural check of a near miss](#behavioural-check-of-a-near-miss). |
+| `lbpvfpu.py` | The PSP's vector unit for `lbpcheck.py`: names every VFPU instruction word and runs those whose result public sources settle; the rest is refused by name. |
 | `lbplane.py` | Maintainers only (not in the public tree): external agent lanes (`rewrite-harvest <lane>` takes a readability lane's rewrites of existing sources through the matcher and the gate, then refreshes their clones): `make <lane> <batch>` (isolated copy under `ext_root`, own build/), `harvest <lane>` (gate, main-tree re-verification, install EXACT only, re-proof with the committed symbols, then the promotion gate; wip/notes), `status`. Lane agents follow `docs/LANE-BRIEF.md`; their findings arrive in `docs/LANE-NOTES.md`. |
 | `lbpreadable.py` | Readability score of the publishable sources (Ghidra-style names, `undefined` types, offset casts, the pasted typedef block); `lbpqueue.py --kind readability` ranks by it times (1 + clones). Rules for a pass: `docs/READABILITY-BRIEF.md`. |
-| `lbpreuse.py` | Licensing: `check` (every tracked file covered by `REUSE.toml`, every licence text present, the project's own files under exactly the licences the README's badge names) and `generate --write` (the newlib, zlib and libstdc++ annotation blocks and `third_party/newlib/README.md`). |
+| `lbpreuse.py` | Licensing: `check` (every tracked file covered by `REUSE.toml`, every licence text present, the project's own files under exactly the licences the README's badge names) and `generate --write` (the newlib, zlib, libstdc++ and libgcc annotation blocks and `third_party/newlib/README.md`). |
+| `lbplibrary.py` | Settles library sources whose names have no address yet (`wip/gnu/`, docs/TOOLCHAIN.md "The GNU runtime"): compiles them, reads the addresses of their calls, data and sections from the retail relocations, and matches again until nothing changes. An address is taken only from a function that agrees outside its relocations, and two addresses for one name, or a second name for one address, are a conflict, never a choice. `--install` moves the EXACT ones to `src/` and their names to `symbols/`; then `lbporigin.py`, `lbpreuse.py generate --write` and `lbppromote.py promote` as for any other source. |
 | `lbpclone.py --refresh <exemplar>...` | Re-derive the existing clones of rewritten exemplars (EXACT only, in place); then `lbppromote.py promote` the replaced files. |
 | `lbppromote.py` | The promotion gate (hst-decomp's `hstpromote.py`, ported): the only writer of the accepted ledger. `lock`, `seed`, `promote [paths]`, `verify [--since REV]`, `migrate-toolchain --reason`, `retarget --reason`, `retract MODULE START --reason`. A proof comes only from a verification run in a fresh `build/proof/<run>/`: pre-checks (no `extra=`, a locked profile, whole functions of the locked inventory, lbpgate), `lbpmatch.py`, an independent re-compile that must give the matcher's object byte for byte (GCC's random-seed `_GLOBAL__I_` digits aside), and its own ELF reader's checks of the linked bytes against retail (code, placed `.rodata`/`.data`/`.sdata`, `.gnu.linkonce` objects, `.bss`/`.sbss` addresses, every linked symbol). One owner per byte; a promotion that would lose accepted bytes is refused. |
 | `lbpproof.py` | The accepted ledger and its locks (`data/target-manifest.json`, `data/toolchain-manifest.json`, `data/accepted-ledger.jsonl`, `data/accepted-journal.jsonl`): `status`, `check [--base REV] [--staged]`, `coverage`, `spans MODULE`. The toolchain lock records the profiles `src/` uses plus the primary, with SHA-256 of their kits (WSL and SNC), binutils, `include/` and the comparison code. `lbpcov.py --proofs` counts from it. |

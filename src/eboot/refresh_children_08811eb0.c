@@ -1,5 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08811eb0 end=0x08811f34 symbol=FUN_08811eb0 lang=c99 */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-s01, Claude Opus 5.6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-s01, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+#include "lbp/part_flags_0880504c.h"
+
 struct Thing_08811eb0;
 
 struct ThingTable_08811eb0 {
@@ -15,8 +17,8 @@ struct Thing_08811eb0 {
 };
 
 extern void *FUN_08a50fbc(void);
-extern struct Thing_08811eb0 *FUN_08a52bb8(void *table, unsigned *id);
-extern void FUN_08811e14(struct Thing_08811eb0 *thing);
+extern struct Thing_0880504c *FUN_08a52bb8(void *table, unsigned *id);
+extern void FUN_08811e14(struct Thing_0880504c *thing);
 
 void FUN_08811eb0(struct Thing_08811eb0 *thing)
 {

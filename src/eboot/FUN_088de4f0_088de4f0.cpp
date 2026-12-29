@@ -1,11 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088de4f0 end=0x088de5dc symbol=FUN_088de4f0 lang=c++ */
 /* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
-struct Net {
-    int f0;
-    unsigned char pad[0x54 - 4];
-    unsigned char f54;
-};
+#include "lbp/dat_08beed8c.h"
 
 struct Sub {
     int pad[2];
@@ -25,15 +21,14 @@ struct Mgr {
     Sub *sub;
 };
 
-extern "C" Net *DAT_08beed8c;
-extern "C" int FUN_088e1d90(Net *);
+extern "C" int FUN_088e1d90(Dat08beed8c *);
 extern "C" void FUN_088d1e30(Sub *, unsigned char);
 extern "C" void FUN_088dd3fc(Mgr *, unsigned short, unsigned char);
-extern "C" void FUN_088e34f4(Net *, int);
+extern "C" void FUN_088e34f4(Dat08beed8c *, int);
 
 extern "C" void FUN_088de4f0(Mgr *param_1)
 {
-    if (param_1->mode == 2 && DAT_08beed8c->f0 != -1 && DAT_08beed8c->f54 == 0 &&
+    if (param_1->mode == 2 && DAT_08beed8c->stored.kind != -1 && DAT_08beed8c->unk_54 == 0 &&
         FUN_088e1d90(DAT_08beed8c) == 0) {
         return;
     }
@@ -50,5 +45,5 @@ extern "C" void FUN_088de4f0(Mgr *param_1)
         FUN_088dd3fc(param_1, i, 0);
     }
     FUN_088e34f4(DAT_08beed8c, 1);
-    DAT_08beed8c->f54 = 0;
+    DAT_08beed8c->unk_54 = 0;
 }

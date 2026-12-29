@@ -1,27 +1,17 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08901c08 end=0x08901c58 symbol=FUN_08901c08 lang=c99 cc=gcc410-Os */
 /* Mechanical translation of Ghidra pseudocode (lbpgen.py tag g2); exact match verified; names and types await human review.; readability pass (lane rd3b, Claude Sonnet) */
 
-struct Config {
-  char pad_00[4];
-  unsigned char unk_04;
-};
 
-struct Obj {
-  char pad_00[0x354];
-  unsigned char unk_354;
-  char pad_355[0x35f];
-  int unk_6b4;
-};
 
-extern struct Config *DAT_08be8480;
-extern struct Obj *DAT_08bf7304;
-extern int FUN_08a50fbc();
-extern void FUN_08a7e614();
+#include "lbp/dat_08be8480.h"
+#include "lbp/dat_08bf7304.h"
+#include "lbp/global_08a50fbc.h"
+extern void FUN_08a7e614(struct Dat08bf7304 *, int, int);
 
 void FUN_08901c08(void)
 {
-  struct Obj *obj;
-  struct Config *config;
+  struct Dat08bf7304 *obj;
+  struct Dat08be8480 *config;
 
   FUN_08a50fbc();
   obj = DAT_08bf7304;

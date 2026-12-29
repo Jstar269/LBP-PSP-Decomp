@@ -3,7 +3,7 @@
 /* Choice list and reference-counted captions used by screen builders. */
 #include "lbp/screen_layout.h"
 
-#include "lbp/refmsg.h"
+#include "lbp/message_handle.h"
 
 struct ListWidget;
 struct ListWidgetVtbl {
@@ -15,33 +15,19 @@ struct ListWidget : VObj {
     char pad_04[0x118];
 };
 
-struct EmptyTag {};
-
-struct CaptionSlot {
-    RefMsg *p;
-    CaptionSlot(const CaptionSlot &other) : p(other.p) {
-        if (p) ++p->refcount;
-    }
-    ~CaptionSlot();
-};
+/* What a choice sends when it is taken: a message, held by count. */
+typedef MessageHandle CaptionSlot;
+typedef HandleAllocator EmptyTag;
 
 extern "C" {
     void FUN_0896e114(LayoutParent *, int, int, int);
     void FUN_089d86bc(ListWidget *, int, int);
     void *FUN_08966598(int);
     CaptionSlot FUN_089c2708(int, const EmptyTag &);
-    CaptionSlot FUN_08974408(int, const EmptyTag &);
     VObj *FUN_089c49cc(int, const CaptionSlot &);
     void FUN_089d9260(ListWidget *, VObj *);
-    void FUN_08970b6c(void *);
     void FUN_089d856c(ListWidget *, int);
     void FUN_0896a644(VObj *, ScreenLabel *, LayoutParent *, int, int, int, int);
-}
-
-inline CaptionSlot::~CaptionSlot()
-{
-    if (p)
-        FUN_08970b6c(p);
 }
 
 

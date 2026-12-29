@@ -2,33 +2,14 @@
 /* Reconstruction by an AI agent from the disassembly (lane lbp-timers-misc, Claude Code); exact match verified; names and types await human review. MATCH-PENDING matching idiom: the key is stored before the search loop and again before the removal call (retail stores it twice). */
 #include "lbp/rd2a_list.h"
 
-struct Entry;
+#include "lbp/held_entry_08919328.h"
 
-struct Holder {
-  char pad_00[0xb4];
-  struct Entry *entry;   /* +0xb4 */
-};
-
-struct Entry {
-  char pad_00[0x20];
-  unsigned char active;  /* +0x20 */
-  unsigned char flag;    /* +0x21 */
-  char pad_22[0x16];
-  int handle;            /* +0x38 */
-};
-
-struct KeyBox { struct Entry *ptr; };
-extern void FUN_08916ffc(int);
-extern void FUN_08919200(struct ListNode *, struct Entry **);
-extern void FUN_0891bde0(struct Entry *);
-extern void FUN_08a9e0cc(struct Entry *);
-
-void FUN_08919328(struct ListNode *head, struct Holder *holder)
+void FUN_08919328(struct ListNode *head, struct EntryHolder_08919328 *holder)
 {
   struct ListNode *node;
-  struct Entry *entry = holder->entry;
-  struct KeyBox key;
-  struct Entry *victim;
+  struct HeldEntry_08919328 *entry = holder->entry;
+  struct EntryKey_08919328 key;
+  struct HeldEntry_08919328 *victim;
 
   if (entry->active) {
     FUN_08916ffc(entry->handle);

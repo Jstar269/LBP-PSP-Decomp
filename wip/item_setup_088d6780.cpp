@@ -1,18 +1,8 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d6780 end=0x088d68c0 symbol=FUN_088d6780 lang=c++ cc=gcc404xs-Os */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m03, Claude Code, Claude Sonnet 5.6); near miss, NOT exact; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m03, Antigravity, Gemini 4 Helium); near miss, NOT exact; names and types await human review. */
 struct Key_088d6780 { char bytes[20]; };
-struct Words_088d6780 { int w[5]; };
-struct __attribute__((packed)) PackedWords_088d6780 { int w[5]; };
-inline Words_088d6780 unpack_088d6780(const PackedWords_088d6780 &p)
-{
-    Words_088d6780 r;
-    r.w[0] = p.w[0];
-    r.w[1] = p.w[1];
-    r.w[2] = p.w[2];
-    r.w[3] = p.w[3];
-    r.w[4] = p.w[4];
-    return r;
-}
+struct Words_088d6780 { unsigned int a, b, c, d, e; };
+struct __attribute__((packed)) PackedWords_088d6780 { unsigned int a, b, c, d, e; };
 struct Info_088d6780 {
     char unk_00[12];
     Key_088d6780 key;
@@ -53,15 +43,21 @@ extern "C" void FUN_088d6780(Item_088d6780 *self, Source_088d6780 *src)
     self->id = src->id;
     __builtin_memcpy(self->key.bytes, src->info->key.bytes, sizeof(self->key.bytes));
     self->code = DAT_08beed14->sub->code;
-    self->words = unpack_088d6780(DAT_08bee778);
+    unsigned int a = DAT_08bee778.a, b = DAT_08bee778.b, c = DAT_08bee778.c, d = DAT_08bee778.d, e = DAT_08bee778.e;
+    self->words.a = a;
+    self->words.b = b;
+    self->words.c = c;
+    self->words.d = d;
+    self->words.e = e;
     FUN_088d5f9c(self, 0, 64);
     self->flags = (self->flags | 0x20) & 0xffe5ffff;
-    int state = self->state;
-    if (state == 3 || state == 5 || state == 4)
+    if (self->state == 3 || self->state == 5 || self->state == 4)
         DAT_08beecb2 = 1;
-    else if (state == 2) {
-    } else
+    else if (self->state != 2)
         self->flags |= 0x8000;
 }
-// near miss: final words-copy store order and switch tail (about 22 words).
-// near miss from lane ad1227-m03 (unreviewed)
+// 1 word (2 in place): only `lwr t2, 16(v0)` and `lwr t1, 12(v0)` are swapped at +0xb4..+0xbc.
+// Ruled out: int vs unsigned int, switch vs if/else, gcc404xsg-Os/gcc404x-Os, 12+8/16+4/8+12 splits,
+// swapping load/store order of d and e, helper set_words(), const reference, self->key = src->info->key.
+// improved by lane ad1227-m03 (unreviewed): 22 -> 1 differing word
+// improved by lane ad1227-m03 (unreviewed): 22 -> 2 differing words

@@ -18,4 +18,24 @@ inline void releaseLockedRef(LockedDeleteRef *member)
             delete member;
     }
 }
+
+/* A reference to an object deleted through its virtual destructor. */
+struct DeleteRef {
+    LockedDeleteRef *object;
+
+    DeleteRef() : object(0) {}
+    explicit DeleteRef(LockedDeleteRef *p)
+    {
+        retainMessage(p);
+        object = p;
+    }
+    ~DeleteRef() { releaseLockedRef(object); }
+    void clear()
+    {
+        LockedDeleteRef *old = object;
+        object = 0;
+        releaseLockedRef(old);
+    }
+};
+
 #endif

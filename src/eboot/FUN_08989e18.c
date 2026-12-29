@@ -9,7 +9,6 @@ struct Obj {
 };
 
 extern void *DAT_08be8510;
-extern struct Dat08bf03b8 *DAT_08bf03b8;
 extern void FUN_0880b148(void *target, int arg);
 extern void FUN_088157d4(void *target);
 extern void FUN_0881b3cc(void *target);

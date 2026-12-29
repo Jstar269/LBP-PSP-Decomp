@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import io
 import json
 import os
 import re
@@ -46,7 +47,10 @@ import shlex
 import struct
 import subprocess
 import sys
+import tarfile
 import time
+import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 if os.name == "nt":
@@ -117,7 +121,11 @@ GCC_PROFILE_NAMES = (frozenset(f"gcc{v}{x}-{o}" for v in ("131", "171") for o in
                      | {"gcc404xl-O2"}
                      # gcc404c-* / gcc404cs-* = the same on psp-gcc-4.0.4c, the primary build from 2026-11-09 until the
                      # change of 2026-12-23 (docs/TOOLCHAIN.md, Findings log), kept for the same reason
-                     | frozenset(f"gcc404{p}-{o}" for p in ("c", "cs") for o in ("O0", "O1", "O2", "O3", "Os")))
+                     | frozenset(f"gcc404{p}-{o}" for p in ("c", "cs") for o in ("O0", "O1", "O2", "O3", "Os"))
+                     # gcc404u-* = gcc404xsg-* + -mvfpu on the build psp-gcc-4.0.4u, which keeps vectors in the VFPU's
+                     # registers (toolchain/gcc4/VFPU.md; 2026-12-29): only for functions with vector code. -Wa,-g because
+                     # retail leaves the slot of a `jr ra` empty after an asm statement
+                     | {"gcc404u-O2", "gcc404u-Os"})
 _gcc_profiles: dict | None = None
 # PRIMARY profile (owner decision 2026-10-27, superseding gcc402x the same day): gcc404x, GCC 4.0.4 + the pspdev 2007
 # patch revision + this project's three measured Allegrex changes (docs/TOOLCHAIN.md "Compiler identification" and
@@ -213,6 +221,9 @@ def gcc_profiles() -> dict:
                                                    flags=_gcc_profiles[f"gcc404xs-{o}"]["flags"] + " -Wa,-g")
         _gcc_profiles["gcc404xl-O2"] = dict(_gcc_profiles["gcc404x-O2"],
                                             flags=_gcc_profiles["gcc404x-O2"]["flags"] + " -fno-builtin -fshort-wchar")
+        for o in ("O2", "Os"):
+            _gcc_profiles[f"gcc404u-{o}"] = {"driver": f"{gcc4_home()}/psp-gcc-4.0.4u/bin/psp-gcc", "B": None,
+                                             "flags": _gcc_profiles[f"gcc404xsg-{o}"]["flags"] + " -mvfpu -Wuninitialized"}
         assert set(_gcc_profiles) == GCC_PROFILE_NAMES
     return _gcc_profiles
 
@@ -238,16 +249,55 @@ def to_wsl(path: Path) -> str:
 STAGE_FAILED = 97   # exit status of a batch script that could not copy include/ into WSL
 
 
+# One copy of include/ per content stays in Linux, /tmp/lbphdr/<key>/include, and $LBPINC/include is then a link to it.
+# The key is a SHA-256 over the name and content of every header. A copy is summed again inside Linux before every use; one
+# that does not have the content of its name is never used: the run makes its own copy, as with LBP_SHARED_INCLUDE=0.
+SHARED_INCLUDE = "/tmp/lbphdr"
+INCLUDE_SUM = "find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1"
+DROP_OWN_INCLUDE = 'rm -rf "${LBPINC:?}"'
+
+
+def switched_on(name: str) -> bool:
+    return os.environ.get(name, "1") != "0"
+
+
+def include_key(include: Path) -> str | None:
+    """What INCLUDE_SUM prints in a true copy of `include`; None when a name is one that xargs or sha256sum would write
+    another way (a space, a quote, a backslash, anything but printable ASCII) or there is no file."""
+    files = {"./" + p.relative_to(include).as_posix(): p for p in include.rglob("*") if p.is_file()}
+    if not files or any(not "!" <= ch <= "~" or ch in "\\'\"" for name in files for ch in name):
+        return None
+    text = "".join(f"{hashlib.sha256(files[n].read_bytes()).hexdigest()}  {n}\n" for n in sorted(files))
+    return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
 def gcc_stage_lines(include: Path) -> list[str]:
-    """Script lines that copy include/ once into a native directory exported as $LBPINC (exit STAGE_FAILED if not)."""
-    return ["LBPINC=$(mktemp -d /tmp/lbpinc.XXXXXX) || exit %d" % STAGE_FAILED, "export LBPINC",
-            f"cp -r {shlex.quote(to_wsl(include))} \"$LBPINC/include\" || "
-            f"{{ echo 'cannot copy include/ into WSL' >&2; rm -rf \"${{LBPINC:?}}\"; exit {STAGE_FAILED}; }}"]
+    """Script lines that make $LBPINC, a native directory of this run whose include/ has the content of `include` (exit
+    STAGE_FAILED if not)."""
+    source = shlex.quote(to_wsl(include))
+    make = ["LBPINC=$(mktemp -d /tmp/lbpinc.XXXXXX) || exit %d" % STAGE_FAILED, "export LBPINC"]
+    own = [f'cp -r {source} "$LBPINC/include" || {{ echo \'cannot copy include/ into WSL\' >&2; '
+           + DROP_OWN_INCLUDE + f"; exit {STAGE_FAILED}; }}"]
+    if not switched_on("LBP_SHARED_INCLUDE"):
+        return make + own
+    key = include_key(include)
+    if key is None:
+        print("lbpmatch: include/ has no file or an unusual file name; this run copies it for itself", file=sys.stderr)
+        return make + own
+    shared = f"{SHARED_INCLUDE}/{key}"
+    return make + [
+        f'summed() {{ [ "$(cd "$1/include" 2>/dev/null && {INCLUDE_SUM})" = {key} ]; }}',
+        # filled in a directory of its own and renamed when it is right; when two runs do it at once, one rename wins
+        f"if [ ! -e {shared} ] && mkdir -p {SHARED_INCLUDE} && T=$(mktemp -d {SHARED_INCLUDE}/new.XXXXXX); then",
+        f'mkdir "$T/include" && tar -C {source} -cf - . | tar -C "$T/include" -xf - && summed "$T" '
+        f'&& mv -T "$T" {shared} 2>/dev/null && chmod -R a-w {shared}/include || ' + 'rm -rf "${T:?}"', "fi",
+        f'if summed {shared}; then ln -s {shared}/include "$LBPINC/include"; else',
+        f"echo 'lbpmatch: no good shared copy of include/ ({shared}); this run copies it for itself' >&2", *own, "fi"]
 
 
 def gcc_batch(xargs_line: str, include: Path) -> list[str]:
     """The whole batch script: stage include/, run the jobs, remove the staged copy, keep xargs' exit status."""
-    return gcc_stage_lines(include) + [xargs_line, "s=$?", 'rm -rf "${LBPINC:?}"', "exit $s"]
+    return gcc_stage_lines(include) + [xargs_line, "s=$?", DROP_OWN_INCLUDE, "exit $s"]
 
 
 def gcc_job(src: Path, log: Path, obj: Path, compile_cmd: str, tag: str) -> str:
@@ -712,6 +762,103 @@ def run_wsl(lines: list[str], name: str, native: str | None = None) -> int:
         script.unlink(missing_ok=True)
 
 
+# The compile and link steps run in Linux memory: a tmpfs of the step's own mount namespace, so it vanishes with the step.
+# What a step reads goes there in one tar stream on standard input, and what it made comes back in one on standard output,
+# instead of ten small file operations a source over the Windows share. Nothing is written on the Windows side before the
+# whole stream is here. When anything about it fails, the step runs the plain way, on the share (run_wsl), which also
+# decides whether wsl.exe is at fault. LBP_IN_MEMORY=0: always the plain way.
+MEMORY_BOX = "/tmp/lbpbox"
+JOBS_A_STREAM = 400     # some 10 MB; a longer list goes in several streams
+
+
+class NotInMemory(Exception):
+    """The in-memory form of a step did not work. Nothing of it was kept."""
+
+
+def tar_stream(files: dict[str, bytes], programs: tuple[Path, ...]) -> bytes:
+    box = io.BytesIO()
+    with tarfile.open(fileobj=box, mode="w") as t:
+        for name, data, mode in [*((n, d, 0o644) for n, d in files.items()),
+                                 *((f"bin/{p.name}", p.read_bytes(), 0o755) for p in programs)]:
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = len(data), mode
+            t.addfile(info, io.BytesIO(data))
+    return box.getvalue()
+
+
+def run_in_memory(step: str, jobs: list[tuple[dict[str, bytes], str]], parallel: int, back: tuple[str, ...],
+                  before: tuple[str, ...] = (), after: tuple[str, ...] = (),
+                  programs: tuple[Path, ...] = ()) -> list[dict[str, bytes]]:
+    """Run each job (its files, a shell command) in a directory of its own, `parallel` at a time, and return the files
+    each one made whose names fit `back`; the first name of `back` must be there for every job. `before` and `after` are
+    script lines around the jobs; copies of `programs` are in ../bin. NotInMemory on anything unusual."""
+    sent = {f"{k}/{name}": data for k, (files, _c) in enumerate(jobs) for name, data in files.items()}
+    sent["jobs"] = "".join(f"cd {k} && {command}; exit 0\0" for k, (_f, command) in enumerate(jobs)).encode("utf-8")
+    names = " -o ".join(f"-name '{pattern}'" for pattern in back)
+    script = ROOT / "build" / f"{step}.{os.getpid()}.memory.sh"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text("\n".join([
+        "#!/bin/sh", "exec 3>&1 1>&2",       # only the result stream goes to standard output
+        f"mkdir -p {MEMORY_BOX} && mount -t tmpfs -o size=2g lbpbox {MEMORY_BOX} && cd {MEMORY_BOX} && tar -xf - || exit 96",
+        *before, f"xargs -0 -P {parallel} -n 1 sh -c < jobs || exit 96", *after,
+        f"find [0-9]* -type f \\( {names} \\) | tar -cf - -T - >&3 || exit 96"]) + "\n", encoding="utf-8", newline="\n")
+    try:
+        done = subprocess.run(["wsl.exe", "-e", "unshare", "-rm", "sh", to_wsl(script)], check=False, capture_output=True,
+                              input=tar_stream(sent, programs))
+        if done.returncode:
+            text = (done.stderr + done.stdout[:400]).replace(b"\0", b"").decode("utf-8", "replace")
+            raise NotInMemory(f"exit {done.returncode}: {' '.join(text.split())[-300:]}")
+        made: list[dict[str, bytes]] = [{} for _ in jobs]
+        with tarfile.open(fileobj=io.BytesIO(done.stdout)) as t:
+            for m in t:
+                k, name = m.name.split("/")
+                made[int(k)][name] = t.extractfile(m).read()
+    except (OSError, ValueError, IndexError, AttributeError, tarfile.TarError) as e:
+        raise NotInMemory(f"{type(e).__name__}: {e}") from None
+    finally:
+        script.unlink(missing_ok=True)
+    if any(back[0] not in files for files in made):
+        raise NotInMemory(f"a source has no {back[0]}")
+    if any(b"No space left on device" in files[back[0]] for files in made):
+        raise NotInMemory("the memory folder is full")
+    if done.stderr.strip():
+        sys.stderr.write(done.stderr.decode("utf-8", "replace"))
+    return made
+
+
+def in_memory(step: str, jobs: list, *args, **named) -> list[dict[str, bytes]] | None:
+    """run_in_memory, JOBS_A_STREAM jobs at a time, or None when it did not work: the caller then runs the step the plain way."""
+    try:
+        return [files for k in range(0, len(jobs), JOBS_A_STREAM)
+                for files in run_in_memory(step, jobs[k:k + JOBS_A_STREAM], *args, **named)]
+    except NotInMemory as e:
+        print(f"lbpmatch: the {step} step did not work in Linux memory ({e}); it runs on the Windows share", file=sys.stderr)
+        return None
+
+
+def compile_in_memory(step: str, jobs: list[tuple[Path, str]], parallel: int, include: Path,
+                      also: tuple[str, ...] = ()) -> list[dict[str, bytes]] | None:
+    """gcc_batch for (source, compile command) jobs in Linux memory: compile.log, obj.o and the files named in `also` for
+    each, as gcc_job leaves them; None when the caller must do it the plain way. A command sees the same directory as
+    there: the source and ./include."""
+    if not switched_on("LBP_IN_MEMORY"):
+        return None
+    return in_memory(step, [({src.name: src.read_bytes()}, f'ln -s "$LBPINC/include" include && ({command}) > compile.log 2>&1')
+                            for src, command in jobs],
+                     parallel, ("compile.log", "obj.o", *also), tuple(gcc_stage_lines(include)), (DROP_OWN_INCLUDE,))
+
+
+UNINITIALISED = re.compile(r"^(?!.*\blbp/vfpu\.h:).*:\d+: warning: '[^']+' (?:is|may be) used uninitialized in this function$", re.M)
+
+
+def uninitialised(log: Path) -> list[str]:
+    """The compiler's warnings about variables that are read before they are set. A vector profile asks for them
+    (-Wuninitialized): `V4 u;` stands in the register of the first argument, so a source that never sets it can have the
+    bytes of a function that takes the vector. A person reads each one; it is no refusal. The one in lbp/vfpu.h is meant
+    (scalar_raw: a lane put into a column whose other lanes do not matter)."""
+    return UNINITIALISED.findall(log.read_text(encoding="utf-8", errors="replace")) if log.is_file() else []
+
+
 def read_log(path: Path, step: str) -> str:
     """The last 600 characters of a step's log. A log that is not there means the step did not run (or its output was
     removed): said so, never a crash that leaves the caller with no status line at all."""
@@ -738,6 +885,12 @@ def _try_lock(fh) -> bool:
         return False
 
 
+def lock_name(key: str) -> str:
+    """The lock file of a build directory key: one of 256, because a run over every source can't hold a file open for each
+    (Windows allows a process 8,192, Linux often 1,024). Two keys may share one; then the second run waits a little longer."""
+    return f"{zlib.crc32(key.encode('utf-8')) % 256:02x}"
+
+
 @contextlib.contextmanager
 def build_dir_locks(lock_dir: Path, keys: list[str]):
     """Hold an exclusive lock on every build directory key this run writes, for the whole run. A build directory
@@ -748,7 +901,7 @@ def build_dir_locks(lock_dir: Path, keys: list[str]):
     deadlock."""
     held = []
     try:
-        for key in sorted(set(keys)):
+        for key in sorted({lock_name(k) for k in keys}):
             path = lock_dir / f"{key}.lock"
             path.parent.mkdir(parents=True, exist_ok=True)
             fh = open(path, "a+b")
@@ -756,7 +909,7 @@ def build_dir_locks(lock_dir: Path, keys: list[str]):
             waited = 0.0
             while not _try_lock(fh):
                 if waited == 0.0:
-                    print(f"lbpmatch: waiting for another run that is building {key} ...", file=sys.stderr, flush=True)
+                    print(f"lbpmatch: waiting for another run that is building the same sources (lock {key}) ...", file=sys.stderr, flush=True)
                 time.sleep(0.2)
                 waited += 0.2
         yield
@@ -775,7 +928,10 @@ def main() -> int:
     ap.add_argument("--flags", help="experimental: override the profile flags (results are not profile matches)")
     ap.add_argument("--symbols-extra", type=Path, action="append", default=[],
                     help="extra 'name = 0xaddr;' entries for this run (results are not committed symbols)")
+    ap.add_argument("--paths-from", type=Path, help="a file with more paths, one a line (a Windows command line is short)")
     args = ap.parse_args()
+    if args.paths_from:
+        args.paths += [Path(line) for line in args.paths_from.read_text(encoding="utf-8").splitlines() if line]
     EXTRA_SYMBOLS.extend(args.symbols_extra)
     flags = args.flags if args.flags is not None else PROFILE["flags"]
     if not args.paths and not args.all:
@@ -790,7 +946,7 @@ def main() -> int:
     for p in paths:
         h = parse_header(p)
         out = build_root / h["module"] / build_key(p)
-        keys.append(f"{h['module']}/{build_key(p)}")
+        keys.append(f"{h['module']}/{out.name}")
         jobs.append((p, h, out))
     # one run at a time per build directory: the wipe below and everything after it happen under the lock
     with build_dir_locks(build_root / ".locks", keys):
@@ -801,14 +957,47 @@ def main() -> int:
         return build_and_compare(args, flags, jobs)
 
 
+def write_results(folders: list[Path], made: list[dict[str, bytes]]) -> None:
+    """Write the files of each source into its folder; several at a time, because Windows is slow to open a new file."""
+    def write(out: Path, files: dict[str, bytes]) -> None:
+        for name, data in files.items():
+            (out / name).write_bytes(data)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(write, folders, made))
+
+
+def link_line(tools: str, options: str, extracts: list[tuple[str, str]], obj: str, at) -> str:
+    """The shell line that links `obj` with syms.ld and extracts sections; `at` gives the shell word for a file's name."""
+    return (f"{tools}/psp-ld -EL {options} -o {at('linked.elf')} {at(obj)} {at('syms.ld')} > {at('link.log')} 2>&1"
+            + "".join(f" && {tools}/psp-objcopy -O binary -j {shlex.quote(sec)} {at('linked.elf')} {at(blob)}"
+                      for sec, blob in extracts))
+
+
+def run_links(link: list[tuple[Path, str, str, list[tuple[str, str]]]], parallel: int) -> None:
+    """The link step for (build directory, name of the object to link, ld options, [(section, file to extract it to)])."""
+    tools = pspdev_bin()
+    if switched_on("LBP_IN_MEMORY"):
+        drive = re.fullmatch(r"/mnt/([a-z])(/.+)", tools)      # binutils on a Windows drive are sent along
+        programs = tuple(Path(f"{drive[1]}:{drive[2]}", n) for n in ("psp-ld", "psp-objcopy")) if drive else ()
+        made = in_memory("link", [({n: (out / n).read_bytes() for n in (obj, "syms.ld")},
+                                   link_line("../bin" if drive else tools, options, extracts, obj, str))
+                                  for out, obj, options, extracts in link],
+                         parallel, ("link.log", "linked.elf", "*.bin"), programs=programs)
+        if made is not None:
+            write_results([out for out, *_rest in link], made)
+            return
+    # every path on the link lines is quoted: the build directory's name carries the source's folder and stem
+    run_wsl([link_line(tools, options, extracts, obj, lambda name, out=out: shlex.quote(to_wsl(out / name)))
+             for out, obj, options, extracts in link], "link")
+
+
 def build_and_compare(args, flags: str, jobs: list) -> int:
     # 1. compile (parallel)
-    cmds = []
+    gcc: list[tuple[Path, Path, str]] = []   # (source, build directory, compile command) of the GCC sources
+    cmds = []                                # shell lines that work on the Windows share
     native = None
     for p, h, out in jobs:
         extra = extra_args(h)
-        log = shlex.quote(to_wsl(out / 'compile.log'))
-        obj = shlex.quote(to_wsl(out / 'obj.o'))
         cc = h.get("cc", PRIMARY_PROFILE)
         if cc in GCC_PROFILE_NAMES:
             g = gcc_profiles()[cc]
@@ -817,10 +1006,8 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
                 gflags += " -fmerge-constants"   # literals in their own mergeable sections: the code is the same
             lang = "-x c++" if h["lang"] == "c++" else "-x c"
             bprefix = f"-B {g['B']} " if g["B"] else ""
-            # a copy in a native temporary directory, ./include linked to the batch's native include/ (gcc_job)
-            cmds.append(gcc_job(p, out / "compile.log", out / "obj.o",
-                                f"{g['driver']} {bprefix}-c {gflags} {lang} -I include {extra} -o obj.o "
-                                f"{shlex.quote(p.name)}", "lbpgcc"))
+            # a copy in a native directory, ./include linked to the batch's native include/ (gcc_job)
+            gcc.append((p, out, f"{g['driver']} {bprefix}-c {gflags} {lang} -I include {extra} -o obj.o {shlex.quote(p.name)}"))
             continue
         if cc in SNC_PROFILE_NAMES:
             # SN Systems SNC (pspsnc.exe, a Windows program): compiled natively here, before the WSL batch
@@ -833,17 +1020,25 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
         if cc != "mwcc219":
             raise SystemExit(f"{p}: unknown compiler profile cc={cc}")
         native = native_dir()
+        log, obj = shlex.quote(to_wsl(out / "compile.log")), shlex.quote(to_wsl(out / "obj.o"))
         cmds.append(f"cd {shlex.quote(to_wsl(p.parent))} && MWCIncludes={shlex.quote(to_wsl(ROOT / 'include'))} "
                     f"$N/wibo $N/builds/{PROFILE['build']}/mwccpsp.exe {flags} -lang {shlex.quote(h['lang'])} {extra} "
                     f"-o {obj} {shlex.quote(p.name)} > {log} 2>&1")
-    jobfile = ROOT / "build" / f"compile.{os.getpid()}.jobs"
-    jobfile.write_text("\n".join(cmds) + "\n", encoding="utf-8", newline="\n")
-    try:
-        xargs = f"tr '\\n' '\\0' < {shlex.quote(to_wsl(jobfile))} | xargs -0 -P {args.parallel} -n 1 sh -c"
-        if run_wsl(gcc_batch(xargs, ROOT / "include"), "compile", native) == STAGE_FAILED:
-            raise SystemExit("could not copy include/ into WSL for the GCC compiles (message above); nothing compiled")
-    finally:
-        jobfile.unlink(missing_ok=True)
+    if gcc:
+        made = compile_in_memory("compile", [(p, command) for p, _out, command in gcc], args.parallel, ROOT / "include")
+        if made is None:
+            cmds += [gcc_job(p, out / "compile.log", out / "obj.o", command, "lbpgcc") for p, out, command in gcc]
+        else:
+            write_results([out for _p, out, _command in gcc], made)
+    if cmds:
+        jobfile = ROOT / "build" / f"compile.{os.getpid()}.jobs"
+        jobfile.write_text("\n".join(cmds) + "\n", encoding="utf-8", newline="\n")
+        try:
+            xargs = f"tr '\\n' '\\0' < {shlex.quote(to_wsl(jobfile))} | xargs -0 -P {args.parallel} -n 1 sh -c"
+            if run_wsl(gcc_batch(xargs, ROOT / "include"), "compile", native) == STAGE_FAILED:
+                raise SystemExit("could not copy include/ into WSL for the GCC compiles (message above); nothing compiled")
+        finally:
+            jobfile.unlink(missing_ok=True)
     # 2. link each object at its retail address with only the symbols it needs
     symcache: dict[str, dict[str, int]] = {}
     pools: dict[str, dict] = {}   # module -> its literal pool (lits=pool)
@@ -874,7 +1069,9 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
                 results[p] = ("BAD_LITERALS", str(e))
                 continue
             obj_path.write_bytes(obj)
-        syms = symcache.setdefault(h["module"], load_symbols(h["module"]))
+        if h["module"] not in symcache:
+            symcache[h["module"]] = load_symbols(h["module"])
+        syms = symcache[h["module"]]
         undefined = sorted({n for n, v, s, i, sh in elf_symbols(obj) if sh == 0 and n})
         # Names and sections reached only by OTHER functions of the object (a library file compiled whole)
         # cannot change the compared bytes: such names get a placeholder and such sections stay unplaced.
@@ -950,21 +1147,13 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
         # placed sections with contents are extracted too and must equal the retail bytes at their address
         expected_sections[p] = [sec for sec in PLACED_WITH_CONTENTS if sec in sections and sections[sec][5]
                                 and sec.strip(".") in h]
-        pspdev = pspdev_bin()
-        # every path on the link lines is quoted: the build directory's name carries the source's folder and stem
-        q = lambda path: shlex.quote(to_wsl(path))  # noqa: E731
-        extract = "".join(f" && {pspdev}/psp-objcopy -O binary -j {sec} {q(out / 'linked.elf')} "
-                          f"{q(out / (sec.strip('.') + '.bin'))}" for sec in expected_sections[p])
-        extract += "".join(f" && {pspdev}/psp-objcopy -O binary -j {shlex.quote(sec)} {q(out / 'linked.elf')} "
-                           f"{q(out / f'linkonce{k}.bin')}" for k, (sec, _a) in enumerate(linkonce_expected[p]))
         # helpers= sources: each function's bytes are read from its own linked section (step 3)
-        text_cmd = "" if p in fn_placement else \
-            f" && {pspdev}/psp-objcopy -O binary -j .text {q(out / 'linked.elf')} {q(out / 'text.bin')}"
-        link.append(f"{pspdev}/psp-ld -EL -e 0x{h['start']:08x} {' '.join(placed)} -o {q(out / 'linked.elf')} "
-                    f"{q(link_obj)} {q(out / 'syms.ld')} > {q(out / 'link.log')} 2>&1"
-                    + text_cmd + extract)
+        extracts = [] if p in fn_placement else [(".text", "text.bin")]
+        extracts += [(sec, sec.strip(".") + ".bin") for sec in expected_sections[p]]
+        extracts += [(sec, f"linkonce{k}.bin") for k, (sec, _a) in enumerate(linkonce_expected[p])]
+        link.append((out, link_obj.name, f"-e 0x{h['start']:08x} {' '.join(placed)}", extracts))
     if link:
-        run_wsl(link, "link")
+        run_links(link, args.parallel)
     # 3. compare
     cache: dict = {}
     summary = []
@@ -1030,6 +1219,9 @@ def build_and_compare(args, flags: str, jobs: list) -> int:
                         "words_differ": words})
         if not args.quiet or status != "EXACT":
             print(f"{status:18s} {h['module']} 0x{h['start']:08x} {rel} {detail}")
+        if unset := uninitialised(out / "compile.log"):
+            summary[-1]["uninitialised"] = unset
+            print("\n".join(f"  READ THIS: {line}" for line in unset))
     exact = sum(1 for s in summary if s["status"] == "EXACT")
     print(f"EXACT {exact}/{len(summary)}" + (f" (EXACT_EXTRA_FLAGS {sum(1 for s in summary if s['status'] == 'EXACT_EXTRA_FLAGS')} under --flags {flags})" if args.flags is not None else ""))
     if args.json:

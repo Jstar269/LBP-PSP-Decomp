@@ -5,16 +5,11 @@
 extern "C" void FUN_08a6f158();
 extern "C" void FUN_089377f0(FileTaskRef *task);
 
-extern "C" void FUN_08a6f5e0(void *self, void *path)
+extern "C" void FUN_08a6f5e0(void *self, const char *path)
 {
     FileTaskRef task;
     FUN_0883b1bc(&task);
-    FileTask *t0 = task.p;
-    PathKey key;
-    int tag = FUN_08a9b8a4(&key, path);
-    key.path = path;
-    key.tag = tag;
-    FUN_089211a8(t0, &key);
+    FUN_089211a8(task.p, TextView(path));
     FileTask *t = task.p;
     t->callback = FUN_08a6f158;
     t->owner = self;

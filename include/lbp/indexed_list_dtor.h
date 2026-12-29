@@ -22,6 +22,12 @@ struct List12 {
     ListNode12 *next;
     ListNode12 *prev;
 
+    List12()
+    {
+        next = reinterpret_cast<ListNode12 *>(this);
+        prev = reinterpret_cast<ListNode12 *>(this);
+    }
+
     ~List12()
     {
         ListNode12 *node = next;
@@ -35,6 +41,15 @@ struct List12 {
 
 struct IndexTree24 {
     struct RbTree tree;
+
+    IndexTree24()
+    {
+        tree.count = 0;
+        tree.header.color = 0;
+        tree.header.parent = 0;
+        tree.header.left = &tree.header;
+        tree.header.right = &tree.header;
+    }
 
     void erase_nodes()
     {
@@ -67,11 +82,17 @@ struct IndexedListTable {
     IndexTree24 tree;
     List12 lists[17];
 
-    ~IndexedListTable()
-    {
-        vt = DAT_08bc99d8;
-        tree.clear();
-    }
+    IndexedListTable();
+    ~IndexedListTable();
 };
+
+/* A source that only calls the destructor defines INDEXED_LIST_TABLE_DTOR_ELSEWHERE before the include. */
+#ifndef INDEXED_LIST_TABLE_DTOR_ELSEWHERE
+inline IndexedListTable::~IndexedListTable()
+{
+    vt = DAT_08bc99d8;
+    tree.clear();
+}
+#endif
 
 #endif

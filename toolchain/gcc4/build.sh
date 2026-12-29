@@ -3,7 +3,8 @@
 # Build the open-source GCC 4.x PSP cross compilers that lbp-decomp's sources use, from the GNU release tarballs, the
 # pspdev/ps2dev Allegrex patches and this project's changes in patches/. See README.md.
 #
-#   sh build.sh BUILD...        BUILD = 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.1.0s, or all
+#   sh build.sh BUILD...        BUILD = 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.0.4v 4.0.4u 4.1.0s, or all (without 4.0.4v,
+#                               which no profile uses: VFPU.md)
 #
 # Each BUILD installs the compiler proper (driver, cc1, cc1plus, collect2, gcov) into $LBP_GCC4_ROOT/psp-gcc-BUILD.
 # An x build is its h build plus this project's changes: it copies the h work tree, applies the changes, rebuilds
@@ -38,11 +39,11 @@ die() { echo "BUILD_FAIL $*" >&2; exit 1; }
 for v in "$ROOT" "$DL" "$WORK" "$SONY_AS" "$PSPDEV_BIN" "$HOST_TOOLS"; do
   case $v in /*) ;; *) die "paths must be absolute (got '$v'); set PSPDEV_BIN" ;; esac
 done
-[ $# -gt 0 ] || die "usage: sh build.sh BUILD... (4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.1.0s, or all)"
-[ "$*" = all ] && set -- 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.1.0s
+[ $# -gt 0 ] || die "usage: sh build.sh BUILD... (4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.0.4v 4.0.4u 4.1.0s, or all)"
+[ "$*" = all ] && set -- 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.0.4u 4.1.0s
 for b; do  # before anything is downloaded: a mistyped name used to fail only after fetch.sh
-  case $b in 4.0.2h|4.0.2x|4.0.4h|4.0.4x|4.0.4c|4.0.4d|4.1.0s) ;;
-    *) die "unknown build '$b' (want 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.1.0s or all)" ;; esac
+  case $b in 4.0.2h|4.0.2x|4.0.4h|4.0.4x|4.0.4c|4.0.4d|4.0.4v|4.0.4u|4.1.0s) ;;
+    *) die "unknown build '$b' (want 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.0.4v 4.0.4u 4.1.0s or all)" ;; esac
 done
 
 # A clean, fixed host environment: the recorded builds were made with exactly these flags and no others.
@@ -69,7 +70,10 @@ spec() {  # sets VER PATCHF REJ HF BASE DIFFS SCHED for build $1
     4.0.4d) spec 4.0.4c; SCHED=allegrex-sched-4.0.4d.md
       for d in block-move branch-cost host-qsort madd insv; do DIFFS="$DIFFS invizimals-$d-4.0.4.diff"; done
       DIFFS="$DIFFS lbp-multiply-align-4.0.4.diff" ;;
-    *) die "unknown build '$1' (want 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.1.0s or all)" ;;
+    4.0.4v) spec 4.0.4d; SCHED=allegrex-sched-4.0.4v.md
+      DIFFS="$DIFFS lbp-vfpu-registers-4.0.4.diff lbp-vfpu-patterns-4.0.4.diff" ;;
+    4.0.4u) spec 4.0.4v; SCHED=allegrex-sched-4.0.4u.md; DIFFS="$DIFFS lbp-vfpu-lanes-4.0.4.diff" ;;
+    *) die "unknown build '$1' (want 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.0.4v 4.0.4u 4.1.0s or all)" ;;
   esac
 }
 

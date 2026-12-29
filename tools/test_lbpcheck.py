@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -67,7 +68,7 @@ def add_s(fd, fs, ft): return (0x11 << 26) | (0x10 << 21) | (ft << 16) | (fs << 
 def c_lt_s(fs, ft): return (0x11 << 26) | (0x10 << 21) | (ft << 16) | (fs << 11) | 0x3C
 def bc1t(off): return (0x11 << 26) | (8 << 21) | (1 << 16) | (off & 0xFFFF)
 NOP = 0
-VFPU_VADD = 0x60000000                                     # opcode 0x18: a VFPU arithmetic instruction
+VFPU_VEXP2 = 0xD0140000                                    # vexp2.s S000, S000: the interpreter names it, no more
 
 
 def code(*words: int) -> bytes:
@@ -180,9 +181,9 @@ class ExitTest(unittest.TestCase):
         self.assertIn("exit: original returned, candidate called 0x08a00000", rep.text)
 
     def test_unmodelled_instruction_is_not_checked_by_name(self):
-        rep = check(code(VFPU_VADD, jr("ra"), NOP), code(jr("ra"), NOP))
+        rep = check(code(VFPU_VEXP2, jr("ra"), NOP), code(jr("ra"), NOP))
         self.assertEqual(rep.verdict, "NOT_CHECKED")
-        self.assertIn("VFPU instruction (opcode 0x18)", rep.text)
+        self.assertIn("vexp2.s: VFPU instruction not modelled", rep.text)
 
     def test_division_by_zero_is_not_checked(self):
         f = code(div("a0", "a1"), mflo("v0"), jr("ra"), NOP)
@@ -201,7 +202,7 @@ class ExitTest(unittest.TestCase):
         rep = check(divides, divides, states=[self.state(a0=7, a1=2), self.state(a0=7, a1=0)])
         self.assertEqual((rep.verdict, rep.same, sum(rep.not_checked.values())), ("SAME_RESULTS", 1, 1))
         # the original divides by zero and the candidate cannot be judged: still not checked, not a difference
-        rep = check(divides, code(VFPU_VADD, jr("ra"), NOP), states=[self.state(a0=7, a1=0)])
+        rep = check(divides, code(VFPU_VEXP2, jr("ra"), NOP), states=[self.state(a0=7, a1=0)])
         self.assertEqual(rep.verdict, "NOT_CHECKED")
 
     def test_a_float_result_that_differs_is_named_when_it_is_not_compared(self):
@@ -935,13 +936,14 @@ class LayoutTest(unittest.TestCase):
     never SAME_RESULTS."""
 
     def check_all(self, runner=None, n: int = 40) -> None:
-        for name, case in LAYOUT_CASES.items():
-            for follow in (False, True):
-                with self.subTest(name, follow=follow):
-                    rep = layout_check(name, follow, runner, n)
-                    self.assertEqual(rep.verdict, case[3 + follow], rep.line())
-                    self.assertEqual(rep.undecided > 0, rep.verdict == OPEN, rep.line())
-                    self.assertEqual("cannot decide" in rep.text, rep.verdict == OPEN, rep.line())
+        cases = [(name, follow) for name in LAYOUT_CASES for follow in (False, True)]
+        with ThreadPoolExecutor(max_workers=4) as pool:     # Nakagawa's runner starts a program for each state and side
+            reports = list(pool.map(lambda c: layout_check(*c, runner, n), cases))
+        for (name, follow), rep in zip(cases, reports):
+            with self.subTest(name, follow=follow):
+                self.assertEqual(rep.verdict, LAYOUT_CASES[name][3 + follow], rep.line())
+                self.assertEqual(rep.undecided > 0, rep.verdict == OPEN, rep.line())
+                self.assertEqual("cannot decide" in rep.text, rep.verdict == OPEN, rep.line())
 
     def test_every_layout_case(self):
         self.check_all()

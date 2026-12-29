@@ -13,7 +13,7 @@ struct Map_088303d4 {
     {
         memset(&header, 0, sizeof(header));
         count = 0;
-        header.unk_00 = 0;
+        header.color = 0;
         header.parent = 0;
         header.left = &header;
         header.right = &header;

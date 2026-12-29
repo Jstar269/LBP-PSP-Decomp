@@ -1,5 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0890055c end=0x089005f0 symbol=FUN_0890055c lang=c99 rodata=0x08bab5d8 */
 /* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp13a, Codex GPT-6): corrected reference count decrement; exact match verified; names and types await human review. */
+#include "lbp/dat_08bf7304.h"
+#include "lbp/global_08a50fbc.h"
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;
@@ -17,10 +19,8 @@ typedef unsigned char undefined1;
 typedef unsigned short undefined2;
 typedef unsigned int undefined4;
 
-extern undefined * DAT_08bf7304;
 extern void FUN_0891074c();
 extern void FUN_08a2f7f8(float param_1,int param_2,int *param_3,char param_4);
-extern undefined4 FUN_08a50fbc();
 
 void FUN_0890055c(int param_1)
 {
@@ -30,7 +30,7 @@ void FUN_0890055c(int param_1)
   FUN_0891074c(param_1);
   FUN_08a50fbc();
   apiStack_20[0] = *(int **)(param_1 + 0x60);
-  iVar1 = *(int *)(DAT_08bf7304 + 0x24c);
+  iVar1 = (int)DAT_08bf7304->unk_24c;
   if (apiStack_20[0] != (int *)0x0) {
     apiStack_20[0][1] = apiStack_20[0][1] + 1;
   }

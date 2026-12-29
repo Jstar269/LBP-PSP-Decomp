@@ -4,6 +4,8 @@
 /* Classes with two polymorphic bases, and those bases, shared by the sources of their this-adjusting destructor
    thunks. The number in a name is the address of the class's destructor or virtual table; member names are offsets
    until their meaning is known. */
+#include "lbp/global_08a50fbc.h"
+#include "lbp/rd3b_list.h"
 
 /* A counted reference, released through 0x088050b8. */
 extern "C" void FUN_088050b8(void *);
@@ -14,14 +16,6 @@ struct Ref_088050b8 {
         if (p)
             FUN_088050b8(p);
     }
-};
-
-/* The object the accessor 0x08a50fbc returns: only the parts its users reach are known. */
-struct Global_08a50fbc {
-    char unk_0[2940];
-    int sub_b7c;
-    char unk_b80[160];
-    int sub_c20;
 };
 
 struct PA_08bab530 {
@@ -168,7 +162,10 @@ struct Base_08a6fbac : Primary_08a6fbac, Second_08a6fbac {
     virtual ~Base_08a6fbac();
 };
 
+struct SceneBody;               /* scene_object_08a31c54.h */
+
 struct PA_08a6ae78 {
+    PA_08a6ae78(int id, int, int, int);
     virtual ~PA_08a6ae78();
     virtual void v2();
     virtual void v3();
@@ -191,9 +188,9 @@ struct PA_08a6ae78 {
     virtual void v20();
     virtual void v21();
     virtual void v22();
-    virtual void v23();
+    virtual SceneBody *v23();
     virtual void v24();
-    virtual void v25();
+    virtual void *v25();
     virtual void v26();
     virtual void v27();
     virtual void v28();
@@ -209,8 +206,8 @@ struct PA_08a6ae78 {
     virtual void v38();
     virtual void v39();
     virtual void v40();
-    virtual void v41();
-    virtual void v42();
+    virtual void v41(float);
+    virtual void v42(int);
     virtual void v43();
     virtual void v44();
     virtual void v45();
@@ -241,13 +238,25 @@ struct PA_08a6ae78 {
     virtual void v70();
     virtual void v71();
     virtual void v72();
-    virtual void v73();
+    virtual void v73(int);
     virtual void v74();
     virtual void v75();
-    char data[584];
+    int id;                     /* this and the next named fields up to parent_id as in PA_08a35074 (target_ids.h) */
+    char unk_08[46];
+    bool unk_36;
+    bool unk_37;
+    char unk_38[12];
+    int type;                   /* +0x44 */
+    char unk_48[72];
+    int parent_id;              /* +0x90 */
+    char unk_94[4];
+    PA_08a6ae78 *parent;        /* +0x98 */
+    ListLink parts;             /* +0x9c: a list of PA_08a6ae78 * */
+    char unk_a4[424];
 };
 
 struct Primary_08a364b0 {
+    Primary_08a364b0();
     virtual ~Primary_08a364b0();
     virtual void v2();
     virtual void v3();
@@ -323,23 +332,32 @@ struct Primary_08a364b0 {
     virtual void v73();
     virtual void v74();
     virtual void v75();
-    virtual void v76();
-    virtual void v77();
-    virtual void v78();
-    virtual void v79();
-    virtual void v80();
-    virtual void v81();
-    virtual void v82();
     char data[584];
 };
 
+/* Read from the virtual table 0x08bc6aa0: the second base has eight slots, and Base_08a364b0 overrides them all, which gives each
+   a slot of its own behind the 76 of the first base, and adds one more. */
 struct Second_08a364b0 {
+    Second_08a364b0();
     virtual ~Second_08a364b0();
     virtual void w2();
+    virtual void w3();
+    virtual void w4();
+    virtual void w5();
+    virtual void w6();
+    virtual void w7();
 };
 
 struct Base_08a364b0 : Primary_08a364b0, Second_08a364b0 {
+    Base_08a364b0(int, int, int);
     virtual ~Base_08a364b0();
+    virtual void w2();
+    virtual void w3();
+    virtual void w4();
+    virtual void w5();
+    virtual void w6();
+    virtual void w7();
+    virtual void v83();
 };
 
 #endif

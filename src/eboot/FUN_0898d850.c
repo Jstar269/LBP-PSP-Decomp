@@ -15,7 +15,7 @@ struct NamedEntryList {
   struct NamedEntry *entries; /* +8 */
 };
 
-extern char *FUN_08ba10e8();  /* strncpy-like: (dest, src, length) */
+extern char *strncpy(char *dst, const char *src, unsigned n);
 
 /* Appends one entry; the caller must have reserved room. */
 void FUN_0898d850(struct NamedEntryList *list, unsigned int a, unsigned int b, unsigned int c, char *name)
@@ -27,7 +27,7 @@ void FUN_0898d850(struct NamedEntryList *list, unsigned int a, unsigned int b, u
   entry->a = a;
   entry->b = b;
   entry->c = c;
-  FUN_08ba10e8(entry->name, name, NAME_CAPACITY - 1);
+  strncpy(entry->name, name, NAME_CAPACITY - 1);
   entry->name[NAME_CAPACITY - 1] = 0;
   return;
 }

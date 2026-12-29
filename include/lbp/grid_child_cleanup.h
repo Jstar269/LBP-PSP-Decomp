@@ -1,56 +1,61 @@
 #ifndef LBP_GRID_CHILD_CLEANUP_H
 #define LBP_GRID_CHILD_CLEANUP_H
 /* Ownership and list teardown for a grid with four auxiliary children. */
-struct GridChild;
-struct GridChildOps {
-    void *first;
-    void (*destroy)(struct GridChild *);
-};
-struct GridChild { struct GridChildOps *ops; unsigned flags; };
-struct GridEntry { struct GridEntry *next, *prev; struct GridChild *child; short bounds[4]; };
+#include "lbp/grid_list_types.h"
 #ifdef __cplusplus
-#include "lbp/sys_heap.h"
-extern "C" {
-    extern SysHeap *DAT_08be84ac;
-    extern char DAT_08bc1b50[];
-    void FUN_08ad3088(void *);
-    void FUN_08ad2810(void *);
-    void FUN_08adbc24(SysHeap *, void *, unsigned);
-    void FUN_0896b250(void *);
-    void FUN_08a9e0cc(void *);
-}
+#include "lbp/map_tree.h"
+#include "lbp/rd3b_list.h"
+
+inline void destroyChild(TbChild *child) { if (child) child->destroy(); }
+
+/* std::list<TbPlacement> on the system heap. */
+struct GridItemList {
+    typedef TbCell Node;
+    ListLink head;
+
+    void clear()
+    {
+        Node *node = static_cast<Node *>(head.next);
+        while (node != &head) {
+            Node *done = node;
+            node = static_cast<Node *>(node->next);
+            SystemHeapNodes().release(done, sizeof(Node));
+        }
+    }
+    void clearAndReset()
+    {
+        clear();
+        head.next = &head;
+        head.prev = &head;
+    }
+};
+extern "C" void *DAT_08bc1b50[];
+extern "C" void FUN_0896b250(void *);
 
 struct ChildGrid {
-    void *vt;
-    char pad[20];
-    GridEntry head;
-    int reserved[2];
-    GridChild *first;
-    int unk38;
-    GridChild *second;
-    GridChild *extras[4];
+    void **vtable;
+    char unk_04[20];
+    GridItemList items;
+    int unk_20[5];
+    TbChild *first;
+    int unk_38;
+    TbChild *second;
+    TbChild *extras[4];
 
     void cleanup()
     {
-        vt = DAT_08bc1b50;
-        if (second) second->ops->destroy(second);
-        if (first) first->ops->destroy(first);
-        for (GridEntry *it = head.next; it != &head; it = it->next) {
-            GridChild *child = it->child;
-            if (child->flags & 0x2000)
-                child->ops->destroy(child);
+        vtable = DAT_08bc1b50;
+        if (second) second->destroy();
+        if (first) first->destroy();
+        ListLink *end = &items.head;
+        for (ListLink *link = items.head.next; link != end; link = link->next) {
+            TbChild *child = static_cast<GridItemList::Node *>(link)->placement.child;
+            if (child->hasFlags(0x2000))
+                destroyChild(child);
         }
-        for (int i = 0; i < 4; ++i)
-            if (extras[i]) extras[i]->ops->destroy(extras[i]);
-        GridEntry *it = head.next;
-        while (it != &head) {
-            GridEntry *next = it->next;
-            SysHeap *heap = DAT_08be84ac;
-            FUN_08ad3088(heap->lock);
-            FUN_08adbc24(heap, it, sizeof(GridEntry));
-            FUN_08ad2810(heap->lock);
-            it = next;
-        }
+        for (int i = 0; i < 4; i++)
+            if (extras[i]) extras[i]->destroy();
+        items.clear();
         FUN_0896b250(this);
     }
 };

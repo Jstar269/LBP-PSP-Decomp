@@ -1,5 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f9e9c end=0x088f9fa8 symbol=FUN_088f9e9c lang=c99 cc=gcc404xs-Os */
 /* Reconstruction by an AI agent from the disassembly (lane lbp22ta, GPT-6.3 Astra), after src/eboot/assign_counted_pair_088f9fa8.c; exact match verified; names and types await human review. */
+#include "lbp/dat_08bf7304.h"
+#include "lbp/global_08a50fbc.h"
 struct Value_088f9e9c;
 struct Ops_088f9e9c {
     void *slot0, *slot1;
@@ -13,9 +15,6 @@ struct Value_088f9e9c {
     int refs, unk_08, value, unk_10;
     unsigned char flag;
 };
-struct Manager_088f9e9c { char unk_00[588]; void *source; };
-extern struct Manager_088f9e9c *DAT_08bf7304;
-extern void FUN_08a50fbc(void *);
 extern void FUN_08a2fea0(struct Value_088f9e9c **, void *);
 static inline void release_088f9e9c(struct Value_088f9e9c *p)
 {
@@ -24,8 +23,8 @@ static inline void release_088f9e9c(struct Value_088f9e9c *p)
 
 int FUN_088f9e9c(void *self, struct Value_088f9e9c **slot, int value, unsigned char flag)
 {
-    FUN_08a50fbc(self);
-    void *source = DAT_08bf7304->source;
+    FUN_08a50fbc();
+    void *source = DAT_08bf7304->unk_24c;
     if (!*slot) {
         struct Value_088f9e9c *temp;
         FUN_08a2fea0(&temp, source);

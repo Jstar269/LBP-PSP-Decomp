@@ -25,8 +25,12 @@ struct PendingRequest : LockedRef {
     void notify();
 };
 struct CompletionQueue { void *next, *prev; };
+struct QueuedRequest : CompletionQueue { PendingRequest *request; };
 struct CompletionRegistry : TbRegistry {
-    char unk_124[88];
+    char unk_124[64];
+    CompletionQueue file_tasks;     /* +0x164 */
+    char unk_16c[8];
+    CompletionQueue immediate;
     CompletionQueue ready[7];
     RbTree pending[8];
     CompletionQueue success, failure;

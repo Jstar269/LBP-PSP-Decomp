@@ -1,0 +1,30 @@
+#ifndef LBP_SELECTION_SCREEN_0880F278_H
+#define LBP_SELECTION_SCREEN_0880F278_H
+/* The screen a selection opens to edit its objects, and the calls that make one and fill it. */
+#include "lbp/selection_0880ae20.h"
+
+struct App;
+struct SelectionScreen {
+    char unk_00[108];
+    bool unk_6c;
+    char unk_6d[555];
+    bool unk_298;
+    char unk_299[30];
+    bool unk_2b7;
+    char unk_2b8[232];
+
+    SelectionScreen();
+    bool ready() const { return unk_298 && !unk_6c && !unk_2b7; }
+};
+extern "C" {
+    App *FUN_089ecaa8();
+    void FUN_0882c310(SelectionScreen *screen, App *app);
+    void FUN_088276c4(SelectionScreen *screen, int);
+    void FUN_088276bc(SelectionScreen *screen, int);
+    void FUN_0882a780(SelectionScreen *screen, int);
+    void FUN_0882ce68(SelectionScreen *screen, int *value);
+    void FUN_0882c01c(SelectionScreen *screen);
+    void FUN_089757c0(int sound);
+}
+
+#endif

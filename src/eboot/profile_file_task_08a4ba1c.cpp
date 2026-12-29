@@ -8,13 +8,7 @@ extern "C" void FUN_08a4ba1c(ProfileSaveOwner *self)
 {
   FileTaskRef task;
   FUN_0883b1bc(&task);
-  FileTask *pathTask = task.p;
-  PathKey key;
-  void *path = self->path[3];
-  int tag = FUN_08a9b8a4(&key, path);
-  key.path = path;
-  key.tag = tag;
-  FUN_089211a8(pathTask, &key);
+  FUN_089211a8(task.p, TextView(self->path[3]));
   FileTask *file = task.p;
   ProfileEntry *entry = self->entry;
   int firstValue = entry->unk_34;

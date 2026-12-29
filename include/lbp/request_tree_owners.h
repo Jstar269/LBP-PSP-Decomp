@@ -88,12 +88,26 @@ struct OwnedMessage {
     ~OwnedMessage() { releaseMessage(item); }
 };
 extern "C" void FUN_08a9e0c4(void *);
+extern "C" void FUN_0887e580(void *connection);   /* aborts its HTTP request */
+/* A request that another request has started. */
+struct StartedRequest : PostedRef {
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void abort();
+};
 template<class Job> struct TransferQueue : Base_088794c4 {
     unsigned unk_c8;
     OwnedMessage owner;
     unsigned key[2];
-    Job request;
-    char unk_dc[204];
+    Job request;   /* 208 bytes in all, of which Job declares the first */
+    char unk_dc[208 - sizeof(Job)];
     ResponseJob response;
     RequestHandle source;
     PostedRef *job;
@@ -112,6 +126,13 @@ template<class Job> struct TransferQueue : Base_088794c4 {
     virtual ~TransferQueue() {
         if (storage) FUN_08a9e0c4(storage);
         if (job) job->destroy();
+    }
+    /* Aborts what the request has started and marks it done. */
+    virtual void t3() {
+        FUN_0887e580(&request);
+        static_cast<StartedRequest *>(source.p)->abort();
+        FUN_0887e580(&response);
+        finish();
     }
 };
 extern "C" void FUN_08851cd0(RequestIndex *, RbNode *);

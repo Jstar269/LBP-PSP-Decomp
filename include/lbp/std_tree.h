@@ -4,12 +4,12 @@
 /* The insertion members of std::_Rb_tree as libstdc++ (GCC 4.0) instantiates them for std::map and std::set.
    Only the key is compared, so Key stands for the whole value here. Members names the tree's own out-of-line
    functions: insert (_M_insert) and insert_unique. */
+#include "lbp/game_heap.h"
 #include "lbp/rd1c_rbtree.h"
 #include "lbp/sys_heap.h"
 
 /* The heap pointers are inline functions' statics: the game heap (0x08be84a0) and the system heap (0x08be84ac), used
    under its own lock. */
-inline void *&game_heap() { static void *heap; return heap; }
 inline SysHeap *&sys_heap() { static SysHeap *heap; return heap; }
 
 extern "C" {
@@ -47,6 +47,55 @@ struct TreeNode : RbNode {
 template <class Key>
 struct KeyLess {
     bool operator()(const Key &a, const Key &b) const { return a < b; }
+};
+
+/* std::_Rb_tree::find. The result is a pointer to the node with its key: set from the bound before the key is compared,
+   it keeps the test for the end a branch, as the game has it. */
+template <class Key>
+struct KeyTree : RbTree {
+    typedef TreeNode<Key> Node;
+
+    static const Key &key_of(const RbNode *node) { return static_cast<const Node *>(node)->key; }
+    Node *first() { return static_cast<Node *>(header.parent); }
+    Node *last() { return static_cast<Node *>(&header); }
+    TreeIterator end() { return TreeIterator(last()); }
+
+    static RbNode *lower_bound(RbNode *x, RbNode *y, const Key &key)
+    {
+        KeyLess<Key> less;
+        while (x != 0)
+            if (!less(key_of(x), key)) {
+                y = x;
+                x = x->left;
+            } else
+                x = x->right;
+        return y;
+    }
+
+    Node *find(const Key &key)
+    {
+        KeyLess<Key> less;
+        RbNode *bound = lower_bound(header.parent, &header, key);
+        Node *found = static_cast<Node *>(bound);
+        if (bound == &header || less(key, key_of(found)))
+            found = static_cast<Node *>(&header);
+        return found;
+    }
+
+    /* The same member with an iterator as its result: the test for the end selects without a branch. */
+    TreeIterator find_iterator(const Key &key)
+    {
+        KeyLess<Key> less;
+        Node *x = first();
+        Node *y = last();
+        while (x != 0)
+            if (!less(key_of(x), key))
+                y = x, x = static_cast<Node *>(x->left);
+            else
+                x = static_cast<Node *>(x->right);
+        TreeIterator bound = TreeIterator(y);
+        return (bound == end() || less(key, key_of(bound.node))) ? end() : bound;
+    }
 };
 
 template <class Key, class Members>
@@ -114,7 +163,10 @@ struct UniqueTree : RbTree {
     }
 };
 
+#ifndef LBP_PLACEMENT_NEW
+#define LBP_PLACEMENT_NEW
 inline void *operator new(unsigned, void *at) throw() { return at; }
+#endif
 
 /* Node allocators: the game heap, and the system heap under its lock. */
 struct GameNodes {

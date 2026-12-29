@@ -544,6 +544,14 @@ class SymbolAndClosureTests(unittest.TestCase):
             self.assertEqual(res["headers"], [["include/helper.h", P.file_sha256(root / "include" / "helper.h")]])
             self.assertEqual(res["unresolved_includes"], ["missing.h"])
 
+            # "x" is looked for beside the including file first, also from a header; <x> only in include/
+            (root / "src" / "helper.h").write_text('#include "part.h"\n#include <beside.h>\n', encoding="utf-8")
+            for name in ("part.h", "beside.h"):
+                (root / "src" / name).write_text("int p;\n", encoding="utf-8")
+            res = P.include_closure(src_file, root)
+            self.assertEqual([name for name, _sha in res["headers"]], ["src/helper.h", "src/part.h"])
+            self.assertEqual(res["unresolved_includes"], ["beside.h", "missing.h"])
+
 
 class LbpSpecificTests(unittest.TestCase):
     """What the LBP port adds to hst-decomp's design."""

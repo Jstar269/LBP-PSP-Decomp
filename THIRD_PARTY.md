@@ -30,13 +30,15 @@ texts are in the executable, and the functions from 0x08842ef4 on fit its classe
 functions, fields). The exact release is not known. The class `TiXmlPrinter` is there, which 2.4.3 does not have, and
 it escapes text, which 2.5.3 and 2.6.0 do and 2.5.1 and 2.5.2 do not.
 
-110 sources in `src/` and the header `include/lbp/tinyxml.h` reconstruct such functions; the TinyXML block in
+123 sources in `src/` and the header `include/lbp/tinyxml.h` reconstruct such functions; the TinyXML block in
 `REUSE.toml` lists them. None of them is an original file of TinyXML: they were written from the game's disassembly or
 its pseudocode, or cloned from another source here, as their notes say, and most names and types in them are the
 project's. The header and the sources that include it take the names of TinyXML's classes, methods and fields and
-follow its code as far as the disassembly bears it out. They are under the zlib licence. 32 more files (21 sources,
-seven near misses in `wip/` and four headers) hold the game's own code with TinyXML's document destructor compiled
-into it; they keep their licence and are under the zlib licence as well. `LICENSES/Zlib.txt` holds TinyXML's notice: "Original code
+follow its code as far as the disassembly bears it out; five parser sources follow the statements of its
+`tinyxmlparser.cpp` closely, and their notes say so. They are under the zlib licence. 31 more files (22 sources,
+five near misses in `wip/` and four headers) hold the game's own code with a member of TinyXML compiled into it (the
+document destructor, in one source the string's `c_str()`); they keep their licence and are under the zlib licence
+as well. `LICENSES/Zlib.txt` holds TinyXML's notice: "Original code
 (2.0 and earlier )copyright (c) 2000-2006 Lee Thomason (www.grinninglizard.com)", and for its string class "Original
 file by Yves Berquin." Its readme names Lee Thomason, Yves Berquin and Andrew Ellerton as authors. Four of the sources
 are clones of two of the project's own destructors and are under CC0-1.0 and the zlib licence. The files published
@@ -52,6 +54,16 @@ under GPL-3.0-or-later, which that licence permits. They derive from GPL code, s
 dedication: the project's own contribution to them stays GPL-3.0-or-later. The headers in `include/lbp/` that
 describe libstdc++-style layouts (the red-black tree node, the copy-on-write string) were written from the game's
 machine code and hold no libstdc++ text: they are the project's own work, under CC0-1.0 (owner decision 2026-11-23).
+
+Since 2026-12-28 the region also has sources that are not reconstructions: 170 files in `src/eboot/`, the near misses in
+`wip/gnu/` and the headers in `include/lbp/gnu/` are GCC 4.0.4's own text (`gcc-4.0.4.tar.bz2`), preprocessed and cut
+down to one function each. Their notes begin with "Library source:" and the library's name. They come from `libstdc++-v3/`, from libiberty's `cp-demangle.c`, and from libgcc (class `libgcc`: `gcc/libgcc2.c`,
+`gcc/config/fp-bit.c`, `gcc/unwind-dw2.c`, `gcc/unwind-dw2-fde.c` and the headers they include). Each file names its
+upstream file and copyright line; `third_party/gcc/NOTICES.md` holds the notices themselves and `third_party/gcc/COPYING`
+the licence. The text is Copyright (C) Free Software Foundation, Inc., GPL-2.0-or-later, nearly all of it with an
+exception for linking, and is distributed here under GPL-3.0-or-later; the parts that come from the Standard Template
+Library are also Copyright (c) 1994 Hewlett-Packard Company and 1996,1997 Silicon Graphics Computer Systems, Inc. The
+thread layer (`include/lbp/gnu/gthr.h`) is the project's reconstruction.
 
 The game's own code also contains members of that library's container templates (`std::vector`, `std::map`,
 `std::list`), which the compiler generated for the game's types. `include/lbp/std_vector.h` and `include/lbp/std_tree.h`

@@ -230,6 +230,25 @@ class CxxVtable(unittest.TestCase):
             self.assertEqual(prof[f"gcc404xsg-{o}"]["flags"], prof[f"gcc404xs-{o}"]["flags"] + " -Wa,-g")
             self.assertEqual(prof[f"gcc404xsg-{o}"]["driver"], prof[f"gcc404xs-{o}"]["driver"])
 
+    def test_only_the_vector_profiles_use_the_vector_build(self) -> None:
+        with patch.object(M, "_gcc_profiles", None), patch.object(M, "gcc_home", return_value="/fixture/gcc"), \
+             patch.object(M, "gcc4_home", return_value="/fixture/gcc4"):
+            prof = M.gcc_profiles()
+        for o in ("O2", "Os"):
+            self.assertEqual(prof[f"gcc404u-{o}"]["flags"], prof[f"gcc404xsg-{o}"]["flags"] + " -mvfpu -Wuninitialized")
+        self.assertEqual({n for n, p in prof.items() if "psp-gcc-4.0.4u/" in p["driver"] or "-mvfpu" in p["flags"]},
+                         {"gcc404u-O2", "gcc404u-Os"})
+
+    def test_a_variable_that_is_never_set_is_named(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "compile.log"
+            self.assertEqual(M.uninitialised(log), [])
+            line = "/s/f.cpp:6: warning: 'u' is used uninitialized in this function"
+            log.write_text(f"/s/f.cpp: In function 'V4 f(V4)':\n{line}\n"
+                           "include/lbp/vfpu.h:23: warning: 'u' is used uninitialized in this function\n"
+                           "/s/f.cpp:9: warning: unused\n", encoding="utf-8")
+            self.assertEqual(M.uninitialised(log), [line])
+
     def test_the_earlier_primary_builds_keep_their_own_profiles(self) -> None:
         with patch.object(M, "_gcc_profiles", None), patch.object(M, "gcc_home", return_value="/fixture/gcc"), \
              patch.object(M, "gcc4_home", return_value="/fixture/gcc4"):
@@ -330,7 +349,7 @@ class HeaderShellSafety(unittest.TestCase):
                 script.write_text("\n".join(["#!/bin/sh"] + ([f"export N={native}"] if native else []) + lines) + "\n")
                 return subprocess.run(["sh", str(script)], capture_output=True).returncode
 
-            env = {"LBPMATCH_BUILD_ROOT": str(tmp / "build"), "LBP_GCC_HOME": str(tmp / "none"),
+            env = {"LBPMATCH_BUILD_ROOT": str(tmp / "build"), "LBP_IN_MEMORY": "0", "LBP_GCC_HOME": str(tmp / "none"),
                    "LBP_GCC4_HOME": str(tmp / "none"), "LBP_MWCC_NATIVE": str(tmp / "none")}
             for p in srcs:
                 with self.subTest(source=p.parent.name), patch.dict(os.environ, env), \
@@ -372,7 +391,7 @@ class HeaderShellSafety(unittest.TestCase):
                 raise LinkSeen
 
             with patch.dict(os.environ, {"LBP_GCC_HOME": "/fixture/gcc", "LBP_GCC4_HOME": "/fixture/gcc4",
-                                         "LBPMATCH_BUILD_ROOT": str(build_root)}), \
+                                         "LBPMATCH_BUILD_ROOT": str(build_root), "LBP_IN_MEMORY": "0"}), \
                     patch.object(M, "_gcc_profiles", None), patch.object(M, "ROOT", tmp), \
                     patch.object(M, "pspdev_bin", return_value="/fixture/pspdev"), \
                     patch.object(M, "run_wsl", side_effect=fake_run_wsl), \

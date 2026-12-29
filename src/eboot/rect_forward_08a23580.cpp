@@ -6,8 +6,8 @@ struct Rect {
   int w;
   int h;
 };
-extern "C" void *DAT_08bdc188;
-extern "C" void FUN_08a234e8(void *target, int x, int y, int w, int h);
+#include "lbp/rd4a_gecmd.h"
+extern "C" void FUN_08a234e8(CmdList *list, int x, int y, int w, int h);
 
 extern "C" void FUN_08a23580(Rect *rect)
 {

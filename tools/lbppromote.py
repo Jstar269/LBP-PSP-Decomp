@@ -72,6 +72,9 @@ compiler error is never retried. The retry's call may itself be repeated after a
 SNC, which runs natively, is covered in part: a crash word in its log of step 2 gets the retry; in step 3 it gets none,
 and a crash there is refused by its exit status; a crash in step 2 that leaves no such word goes unnoticed there, but the
 object must still equal the one of a step 3 compile that exited with 0.
+IN MEMORY. The matcher and step 3 first run in Linux memory (lbpmatch.py, run_in_memory), which returns every file of a
+call or none, so a call that WSL drops there has measured nothing. The same work then runs the plain way, on the Windows
+share, and everything above is about that.
 The toolchain is hashed through WSL as well (lbpproof.read_toolchain): a reading that is not the locked core is made
 again, and a difference is believed only when two readings in a row agree on it; it is then drift, and refused outside a
 migration. When a reading was wrong, all of them are recorded in `toolchain_readings` of the proofs of the run and of
@@ -125,6 +128,7 @@ from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
@@ -136,7 +140,7 @@ import lbpproof as P  # noqa: E402
 from lbpproof import ProofError, hx, unhx  # noqa: E402
 
 ROOT = P.ROOT
-CMDLINE_BUDGET = 24000  # characters of source paths per lbpmatch.py call (Windows limits a command line to 32767)
+SOURCES_A_CALL = 400    # per lbpmatch.py call and per batch of this tool's own compile in Linux memory
 OWN_STATUS = "compile.status"   # exit status of the compiler in one job of this tool's own compile
 PLACED = ("rodata", "data", "sdata")
 NOBITS_PLACED = ("bss", "sbss")
@@ -248,6 +252,10 @@ class Candidate:
     sha: str = ""
     header: dict | None = None
 
+    @cached_property
+    def key(self) -> str:
+        return M.build_key(self.path)
+
 
 def candidates_for(rels, tree: dict[str, Path]) -> list[Candidate]:
     return [Candidate(tree[r], r) for r in sorted(rels) if r in tree]
@@ -352,7 +360,7 @@ class Run:
         c.header = h
 
     def build_dir(self, c: Candidate) -> Path:
-        return self.match_root.get(c.rel, self.dir / "match") / c.header["module"] / M.build_key(c.path)
+        return self.match_root.get(c.rel, self.dir / "match") / c.header["module"] / c.key
 
     # -- compiler crashes (module docstring)
     def crash_in(self, d: Path) -> bool:
@@ -402,7 +410,7 @@ class Run:
         others, so theirs are finished in every state."""
         started, wsl = 0, 0
         for c in cands:
-            d = root / c.header["module"] / M.build_key(c.path)
+            d = root / c.header["module"] / c.key
             obj, log, link = d / "obj.o", d / "compile.log", d / "link.log"
             if link.exists() and link.stat().st_size:
                 return "result"
@@ -431,15 +439,7 @@ class Run:
     # -- 2. the matcher
     def run_matcher(self, cands: list[Candidate]) -> dict[str, dict]:
         rows: dict[str, dict] = {}
-        chunks: list[list[Candidate]] = [[]]
-        used = 0
-        for c in cands:
-            n = len(str(c.path)) + 3
-            if chunks[-1] and used + n > CMDLINE_BUDGET:
-                chunks.append([])
-                used = 0
-            chunks[-1].append(c)
-            used += n
+        chunks = [cands[i:i + SOURCES_A_CALL] for i in range(0, len(cands), SOURCES_A_CALL)]
         for k, chunk in enumerate(chunks):
             step = f"matcher {k + 1}/{len(chunks)}"
             rows.update(self.match_call(f"match-{k:03d}", "match", step, chunk))
@@ -470,8 +470,10 @@ class Run:
                 root = self.dir / f"{base}{suffix}"
             self.match_root.update({c.rel: root for c in chunk})
             out, log = self.dir / f"{name}{suffix}.json", self.dir / f"{name}{suffix}.log"
+            paths = self.dir / f"{name}{suffix}.paths"       # a file, because a Windows command line is short
+            paths.write_text("".join(f"{c.path}\n" for c in chunk), encoding="utf-8", newline="\n")
             cmd = [sys.executable, str(self.root / "tools" / "lbpmatch.py"), "--quiet", "--parallel", str(self.parallel),
-                   "--json", str(out)] + [str(c.path) for c in chunk]
+                   "--json", str(out), "--paths-from", str(paths)]
             with log.open("wb") as fh:
                 r = subprocess.run(cmd, cwd=self.root, env={**os.environ, "LBPMATCH_BUILD_ROOT": str(root)}, stdout=fh,
                                    stderr=subprocess.STDOUT, check=False)
@@ -530,8 +532,18 @@ class Run:
         d.mkdir(parents=True, exist_ok=True)
         return d
 
+    def own_command(self, c: Candidate, status: str) -> str:
+        """The GCC compile of `c`, run beside a copy of it and ./include; the exit status goes to `status`."""
+        prof = self.profiles[self.cc(c.header)]
+        lang = "-x c++" if c.header["lang"] == "c++" else "-x c"
+        home = P.kit_home(prof["kit"])
+        bopt = f"-B {home}/{prof['B']} " if prof.get("B") else ""
+        merge = " -fmerge-constants" if "lits" in c.header else ""     # as tools/lbpmatch.py compiles lits=pool
+        return (f"{{ echo started > {status}; {home}/{prof['driver']} {bopt}-c {prof['flags']}{merge} {lang} -I include "
+                f"-o obj.o {q(c.path.name)}; echo $? > {status}; }}")
+
     def own_job(self, c: Candidate, d: Path) -> str:
-        """The shell job that compiles `c` into the directory `d`."""
+        """The shell job that compiles `c` into the directory `d` on the Windows share."""
         obj, log, status = q(P.to_wsl(d / "obj.o")), q(P.to_wsl(d / "compile.log")), q(P.to_wsl(d / OWN_STATUS))
         include = self.root / "include"
         prof = self.profiles[self.cc(c.header)]
@@ -540,19 +552,36 @@ class Run:
             return (f"echo started > {status}; cd {q(P.to_wsl(c.path.parent))} && MWCIncludes={q(P.to_wsl(include))} "
                     f"{native}/wibo {native}/builds/{prof['build']}/mwccpsp.exe {prof['flags']} {prof['lang_option']} "
                     f"{q(c.header['lang'])} -o {obj} {q(c.path.name)} > {log} 2>&1; s=$?; echo $s > {status}; exit $s")
-        lang = "-x c++" if c.header["lang"] == "c++" else "-x c"
-        home = P.kit_home(prof["kit"])
-        bopt = f"-B {home}/{prof['B']} " if prof.get("B") else ""
         # the i386 Sony kits cannot stat files on /mnt/c: compile a copy in a native temporary directory, with
         # ./include linked to the batch's one native copy of include/ (profile_record's include_option;
         # tools/lbpmatch.py gcc_job and gcc_batch, which say why)
-        merge = " -fmerge-constants" if "lits" in c.header else ""     # as tools/lbpmatch.py compiles lits=pool
-        return M.gcc_job(c.path, d / "compile.log", d / "obj.o",
-                         f"{{ echo started > {status}; {home}/{prof['driver']} {bopt}-c {prof['flags']}{merge} {lang} -I include "
-                         f"-o obj.o {q(c.path.name)}; echo $? > {status}; }}", "lbpproof")
+        return M.gcc_job(c.path, d / "compile.log", d / "obj.o", self.own_command(c, status), "lbpproof")
+
+    def own_in_memory(self, base: str, jobs: list[tuple[int, Candidate]], out: dict[str, Path]) -> list[tuple[int, Candidate]]:
+        """Compile the GCC jobs in Linux memory (lbpmatch.compile_in_memory), SOURCES_A_CALL at a time. Returns the jobs
+        that are still to do: MWCC's, and each batch that did not work; nothing of such a batch was written."""
+        gcc = [(i, c) for i, c in jobs if self.profiles[self.cc(c.header)]["compiler"] == "psp-gcc"]
+        done: set[int] = set()
+        for k in range(0, len(gcc), SOURCES_A_CALL):
+            batch = gcc[k:k + SOURCES_A_CALL]
+            made = M.compile_in_memory("own", [(c.path, self.own_command(c, OWN_STATUS)) for _i, c in batch], self.parallel,
+                                       self.root / "include", also=(OWN_STATUS,))
+            if made is None:
+                continue
+            dirs = [self.own_dir(base, i) for i, _c in batch]
+            M.write_results(dirs, made)
+            out.update({c.rel: d / "obj.o" for (_i, c), d in zip(batch, dirs)})
+            done.update(i for i, _c in batch)
+            if len(gcc) > SOURCES_A_CALL:
+                say(f"  own compile {k + len(batch)}/{len(gcc)}")
+        return [(i, c) for i, c in jobs if i not in done]
 
     def own_batch_with_repeats(self, base: str, step: str, jobs: list[tuple[int, Candidate]], out: dict[str, Path]) -> None:
-        """Run the jobs as one WSL batch and point `out` at their objects; repeat a batch that WSL dropped untouched."""
+        """Run the jobs and point `out` at their objects: in Linux memory, then what is left as one WSL batch on the
+        Windows share, which is repeated when WSL dropped it untouched."""
+        jobs = self.own_in_memory(base, jobs, out)
+        if not jobs:
+            return
         cands = [c for _i, c in jobs]
         error = text = ""
         dirs: list[Path] = []
@@ -906,7 +935,9 @@ class Run:
                 raise ProofError("literals", str(e)) from e
         if normal != P.normalized_object(own, "the recorded profile's object"):
             raise ProofError("object", "the matcher's object differs from the one the recorded profile produces")
-        symmap = symmaps.setdefault(h["module"], P.symbol_map(h["module"], self.root))
+        if h["module"] not in symmaps:
+            symmaps[h["module"]] = P.symbol_map(h["module"], self.root)
+        symmap = symmaps[h["module"]]
         compared, symbols, placed = self.compare(c, blobs["obj.o"], blobs["linked.elf"], blobs["syms.ld"].decode("utf-8"),
                                                  symmap)
         closure = P.include_closure(c.path, self.root)

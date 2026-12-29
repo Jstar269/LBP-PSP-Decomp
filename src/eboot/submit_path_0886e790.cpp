@@ -9,7 +9,7 @@ struct Input_0886e790 {
     char data[56];
     int error;
     unsigned unk_44;
-    PathKey key;
+    TextView key;
     char gap[32];
     const unsigned char *name;
 };
@@ -22,8 +22,8 @@ extern "C" void FUN_0886e790(const Counted<Input_0886e790> &input, PathTaskOwner
     if (!input.p->error && *held.p->name) {
         FileTaskRef task;
         FUN_0883b1bc(&task);
-        PathKey key = held.p->key;
-        FUN_089211a8(task.p, &key);
+        TextView key = held.p->key;
+        FUN_089211a8(task.p, key);
         task.p->flags |= 0x80;
         task.p->callback = FUN_0886e970;
         task.p->owner = owner;

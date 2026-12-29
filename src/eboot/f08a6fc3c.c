@@ -1,5 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a6fc3c end=0x08a6fc98 symbol=FUN_08a6fc3c lang=c99  cc=gcc404xs-O2 */
 /* Reconstruction by an AI agent from the disassembly (lane lbp3a, Claude Sonnet 5.5); near miss, 2 word(s) differ; names and types await human review. */
+#include "lbp/dat_08be8480.h"
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;
@@ -17,12 +18,11 @@ typedef unsigned char undefined1;
 typedef unsigned short undefined2;
 typedef unsigned int undefined4;
 
-extern undefined * DAT_08be8480;
 extern void FUN_08a348ac(float param_1,int *param_2);
 
 void FUN_08a6fc3c(float param_1,int *param_2)
 {
-  if ((DAT_08be8480 == 0) || (*(uchar *)(DAT_08be8480 + 0x18) == '\0')) {
+  if ((DAT_08be8480 == 0) || (DAT_08be8480->unk_18 == '\0')) {
     (**(void (**)(int *))(*param_2 + 0x118))(param_2);
   }
   FUN_08a348ac(param_1,param_2);

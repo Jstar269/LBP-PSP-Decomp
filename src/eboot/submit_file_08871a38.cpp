@@ -13,10 +13,7 @@ extern "C" void FUN_08871a38(FileOperation *self)
     FileTaskRef handle;
     FUN_0883b1bc(&handle);
     FileTask *task = handle.p;
-    PathKey key;
-    key.tag = FUN_08a9b8a4(&key, path);
-    key.path = path;
-    FUN_089211a8(task, &key);
+    FUN_089211a8(task, TextView(path));
     FileTask *request = handle.p;
     request->callback = FUN_08871e28;
     request->onData = FUN_08870980;

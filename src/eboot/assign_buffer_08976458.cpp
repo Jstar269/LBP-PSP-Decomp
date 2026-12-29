@@ -1,10 +1,9 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08976458 end=0x0897656c symbol=FUN_08976458 lang=c++ cc=gcc404xsg-Os */
 /* Reconstruction by an AI agent from the disassembly (lane lbp22uc, GPT-6.3 Astra), after src/eboot/queue_dtor_0886ad58.cpp; exact match verified; names and types await human review. */
-#include "lbp/locked_message_ref.h"
+#include "lbp/counted_text_08976458.h"
 #include "lbp/locked_tree_heap.h"
 extern "C" void FUN_08adb8a4(void *);
 
-struct Count_08976458 { int refs; };
 struct Buffer_08976458 {
     void *data;
     Count_08976458 *count;

@@ -1,13 +1,12 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cf3f8 end=0x088cf434 symbol=FUN_088cf3f8 lang=c99 */
 /* Reconstruction by an AI agent from the disassembly (lane agy1224s1, Sonnet 5.6); exact match verified; names and types await human review. */
-extern int FUN_088d7f9c(void);
-extern void FUN_088f73dc(int);
-extern void FUN_088e4020(void *, int, int);
-struct Manager_088cf3f8 { char unk_00[452]; int unk_1c4; };
-extern struct Manager_088cf3f8 *DAT_08beed14;
-extern void *DAT_08beed8c;
+#include "lbp/dat_08beed8c.h"
+#include "lbp/screen_08beee0c.h"
+#include "lbp/selection_manager.h"
+extern void FUN_088f73dc(struct Page_088f7950 *);
+extern void FUN_088e4020(struct Dat08beed8c *, const struct TextKey20 *, int);
 void FUN_088cf3f8(void)
 {
     FUN_088f73dc(FUN_088d7f9c());
-    FUN_088e4020(DAT_08beed8c, DAT_08beed14->unk_1c4, 1);
+    FUN_088e4020(DAT_08beed8c, &DAT_08beed14->unk_1c4->name, 1);
 }

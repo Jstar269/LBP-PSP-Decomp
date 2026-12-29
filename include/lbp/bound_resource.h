@@ -8,14 +8,21 @@ struct BoundServiceMethods {
     int (*query)(struct BoundService *);
 };
 struct BoundService { struct BoundServiceMethods *vt; };
+struct BoundResource;
+struct ResourceRange { int first, second; };
+struct BoundResourceMethods {
+    void *unk_00[6];
+    int (*load)(struct BoundResource *, const struct ResourceRange *, const int *, void *, int);
+};
 struct BoundResource {
-    int unk_00[2], count, unk_0c[2], lock;
+    const struct BoundResourceMethods *vt;
+    int unk_04, count, unk_0c[2], lock;
     char unk_18[144];
     struct BoundService *service;
 };
 extern void *DAT_08be84a8;
-extern void FUN_08ad3088(void *);
-extern void FUN_08ad2810(void *);
+extern int FUN_08ad3088(void *);
+extern int FUN_08ad2810(void *);
 extern void FUN_088050b8(void *);
 static inline void retainResource(struct BoundResource *p)
 {

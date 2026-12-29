@@ -1,5 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f9fa8 end=0x088fa108 symbol=FUN_088f9fa8 lang=c99 */
 /* Reconstruction by an AI agent from the disassembly (lane lbp-timers-misc, Claude Code); exact match verified; names and types await human review. */
+#include "lbp/dat_08bf7304.h"
+#include "lbp/global_08a50fbc.h"
 struct Counted;
 
 struct CountedVtbl {
@@ -21,14 +23,8 @@ struct Holder {
   struct Counted *second;                  /* +0x10 */
 };
 
-struct Globals {
-  char pad_00[0x24c];
-  int key;                                 /* +0x24c */
-};
 
-extern struct Globals *DAT_08bf7304;
-extern void FUN_08a50fbc(void);
-extern void FUN_08a2f740(struct Counted **out, int key);
+extern void FUN_08a2f740(struct Counted **out, void *key);
 
 static inline void Release(struct Counted *p)
 {
@@ -53,10 +49,10 @@ int FUN_088f9fa8(void *unused, struct Holder **holderp, struct Counted **a, stru
 {
   struct Holder *holder;
   struct Counted *tmp;
-  int key;
+  void *key;
 
   FUN_08a50fbc();
-  key = DAT_08bf7304->key;
+  key = DAT_08bf7304->unk_24c;
   if (*holderp == 0) {
     FUN_08a2f740(&tmp, key);
     Assign((struct Counted **)holderp, tmp);

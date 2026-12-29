@@ -3,12 +3,8 @@
 
 /* Posted message types and queue layout. */
 #include "lbp/locked_message_ref.h"
+#include "lbp/posted_ref.h"
 
-struct PostedRef {
-    virtual void v0();
-    virtual void destroy();
-    int refs;
-};
 struct PostedMessage : PostedRef {
     PostedRef *target;
     unsigned kind;

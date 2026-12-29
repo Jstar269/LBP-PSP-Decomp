@@ -3,17 +3,27 @@
 /* Item group and child builder interface. */
 #include "lbp/rd4d_intpair.h"
 
-struct ItemGroupChild;
+struct ItemGroup;
+struct GroupRef;
+struct ItemGroupChild {
+    int unk_00[2];
+    struct ItemGroup *group;
+    int index;                    /* in the group's children */
+    int unk_10[7];
+    struct GroupRef *ref;
+    int unk_30, unk_34;
+};
 struct ItemGroup {
     const void *vtable;
-    unsigned char unk_04[8];
+    int unk_04[2];
     int type;
     int unk_10;
     int option;
     struct ItemGroupChild **children;
     int count;
     struct ItemGroupChild *first;
-    unsigned char unk_24[0x30 - 0x24];
+    int unk_24;
+    struct GroupRef *unk_28, *unk_2c;
 };
 
 struct GroupSource {
@@ -22,9 +32,8 @@ struct GroupSource {
     int resources;
 };
 
-struct GroupRef;
 struct GroupRefVTable {
-    const void *unk_00;
+    void (*finish)(struct GroupRef *);    /* destroys the object, the caller frees the block */
     void (*destroy)(struct GroupRef *);
 };
 struct GroupRef {

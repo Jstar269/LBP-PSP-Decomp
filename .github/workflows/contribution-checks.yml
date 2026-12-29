@@ -22,9 +22,8 @@ jobs:
       - name: Check out the base branch's tools
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
-          git worktree add --detach "$RUNNER_TEMP/base" "origin/${BASE_REF}"
+        # The checkout above has every branch (fetch-depth 0). Another fetch would need a login in a private repository.
+        run: git worktree add --detach "$RUNNER_TEMP/base" "origin/${BASE_REF}"
       - name: What the pull request adds (no game data, no private material, append-only symbols, headers, gate)
         env:
           BASE_REF: ${{ github.base_ref }}

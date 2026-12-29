@@ -5,9 +5,9 @@
 
 typedef struct Obj180 {
   char pad_000[0x180];
-  unsigned int unk_180;
-  unsigned int unk_184;
-  unsigned int unk_188;
+  void *unk_180;           /* three pointers: 0x08a3898c tests them as GCC tests pointers, not ints */
+  void *unk_184;
+  void *unk_188;
   unsigned int unk_18c;
   int *unk_190;
   char pad_194[8];

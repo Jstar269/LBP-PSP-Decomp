@@ -18,8 +18,6 @@ struct SpriteBlock {
   uint restore;
 };
 
-extern struct CmdList *DAT_08bdc188;
-
 static inline uint baseCommand(const void *address)
 {
   return 0x10000000u | ((((uint)address >> 24) & 0xf) << 16);

@@ -1,35 +1,35 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d469c end=0x088d47b4 symbol=FUN_088d469c lang=c99 cc=gcc402x-Os */
 /* Mechanical translation of Ghidra pseudocode (lbpgen.py tag g9); exact match verified; names and types await human review.; readability pass (lane rd1a, Claude Sonnet) */
 
-#include "lbp/tagged_rec.h"
+#include "lbp/selection_manager.h"
 
-/* Resets a TaggedRec to its initial state: tag and defaults set, everything else zero, byte table 0xff. */
+/* Resets a SelectionItem to its initial state: tag and defaults set, everything else zero, byte table 0xff. */
 extern void *memset(void *dst, int value, unsigned int count);
 
-void FUN_088d469c(struct TaggedRec *rec)
+void FUN_088d469c(struct SelectionItem *rec)
 {
-  struct TaggedRecEntry *entry;
+  struct ItemRank *entry;
   int remaining;
 
   rec->tag = 0x31324546;
   remaining = 10;
-  rec->mode = 3;
-  rec->unk_38 = 0xffff;
-  rec->unk_7c = 0xffff;
+  rec->kind = 3;
+  rec->id = 0xffff;
+  rec->slot = 0xffff;
   rec->unk_82 = 0xff;
-  rec->unk_00 = 0;
+  rec->flags = 0;
   rec->unk_04 = 0;
-  rec->unk_08 = 0;
+  rec->level = 0;
   rec->unk_0c = 0;
   rec->unk_10 = 0;
   rec->unk_14 = 0;
-  rec->unk_16 = 0;
-  rec->unk_18 = 0;
+  rec->count = 0;
+  rec->capacity = 0;
   rec->unk_1a = 0;
-  rec->unk_20 = 0;
-  rec->unk_24 = 0;
-  rec->unk_64 = 0;
-  rec->unk_68 = 0;
+  rec->key.unk_00 = 0;
+  rec->key.unk_04 = 0;
+  rec->resource = 0;
+  rec->other = 0;
   rec->unk_6c = 0;
   rec->unk_70 = 0;
   rec->unk_74 = 0;
@@ -38,20 +38,20 @@ void FUN_088d469c(struct TaggedRec *rec)
   rec->unk_80 = 0;
   rec->unk_8e = 0;
   rec->unk_8f = 0;
-  entry = rec->entries;
+  entry = rec->ranks;
   do {
     remaining = remaining + -1;
-    entry->byte0 = 0;
-    entry->byte1 = 0;
-    entry->half2 = 0;
-    entry->word4 = 0;
+    entry->place = 0;
+    entry->unk_01 = 0;
+    entry->unk_02 = 0;
+    entry->level = 0;
     entry = entry + 1;
   } while (remaining != 0);
-  rec->unk_2c = 0;
-  rec->unk_30 = 0;
-  rec->unk_34 = 0;
-  memset(rec->bytes_84, 0xff, 10);
-  memset(rec->entries, 0, 0x50);
-  memset(rec->block_3c, 0, 0x14);
-  memset(rec->block_50, 0, 0x14);
+  rec->texts[0].text = 0;
+  rec->texts[1].text = 0;
+  rec->texts[2].text = 0;
+  memset(rec->unk_84, 0xff, 10);
+  memset(rec->ranks, 0, 0x50);
+  memset(&rec->owner, 0, 0x14);
+  memset(rec->unk_50, 0, 0x14);
 }

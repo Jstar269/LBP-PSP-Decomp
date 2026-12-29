@@ -21,6 +21,7 @@ instruction pasted as text is the thing to find):
                     (line splices themselves are applied before every check, as the compiler applies them)
   asm-paste         a `##` (or `%:%:`) in a #define whose two sides could join into `asm`, `_asm`, `__asm` or
                     `__asm__`, such as `CAT(as, m)`: the pasted keyword never appears in the text
+  vfpu-asm-operands an inline VFPU statement of a cc=gcc404u-* source that hides what it reads or writes from the compiler
 
 Unit files (include/lbp/units/*.h): the functions of one original source file that the compiler only reproduces together,
 written once, in address order. The line before each function names it, `/* 0x089336e0 */`, or, while it is not exact,
@@ -50,6 +51,8 @@ Tagged but allowed:
                          assembly (the PSP compilers emit few VFPU instructions themselves), so such code is
                          reconstructed as the inline asm it was. Any non-VFPU instruction in the template, or a missing
                          header key or reason, keeps it a refusal (asm-emit). hst-decomp's rule is unchanged.
+                         With a vector profile (cc=gcc404u-*) the compiler keeps values in the VFPU's registers, so the
+                         statement must also tell it everything it touches (vfpu-asm-operands, see asm_operand_fault).
 
 Reported only (a warning): pragma-unknown, a #pragma that is not on the list of the compiler controls this project uses.
 Every refusal and idiom is a finding with a line number; `refusals(findings)` is what the callers act on.
@@ -60,6 +63,7 @@ import argparse
 import re
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -137,6 +141,9 @@ class Finding:
         return f"{self.severity}:{self.kind}:{self.line}: {self.text.strip()[:100]}"
 
 
+# Results that depend on the text alone are kept: many sources of one run include the same headers. The files themselves
+# are read again every time.
+@lru_cache(maxsize=512)
 def strip_comments(text: str) -> str:
     """The text with /* */ and // comments blanked out (newlines kept, so line numbers survive); strings are kept."""
     out: list[str] = []
@@ -343,6 +350,134 @@ def vfpu_only(template: str) -> bool:
     return seen
 
 
+def _lane_statements() -> frozenset[tuple]:
+    """(template, outputs, inputs) of the lane functions every vector source copies: a move of one lane, one or zero in one
+    lane, a comparison with its answer, and the lane whose bit is set in a mask."""
+    out = {("mtvc %2, $131\n" + "\n".join(f"vcmovt.s %x0, %{c}1, {i}" for i, c in enumerate("xyzw")), ("=&v",), ("v", "d"))}
+    for c in "xyzw":
+        out |= {(f"vmov.s %{c}0, %x2", ("=v",), ("0", "v")), (f"vmov.s %{c}0, %{c}2", ("=v",), ("0", "v")),
+                (f"vone.s %{c}0", ("=v",), ("0",)), (f"vzero.s %{c}0", ("=v",), ("0",))}
+    for c in "yzw":
+        out |= {(f"vmov.s %x0, %{c}1", ("=v",), ("v",)), (f"vmov.s %x0, %{c}0", ("+v",), ())}
+    for c in ("LT", "GT", "GE", "LE", "EQ", "NE"):
+        out.add((f"vcmp.s {c}, %x1, %x2\nvnop\nmfvc %0, $131", ("=d",), ("v", "v")))
+    return frozenset(out)
+
+
+LANE_STATEMENTS = _lane_statements()
+ASM_OPERAND = re.compile(r"%([a-zA-Z]?)(\d+|\[\w+\])(?:\.[spqt])?")
+NAMED_REGISTER = re.compile(r"(?<![\w.])[SCRME]\d{3}\b|\$\w+", re.I)
+CONDITION_READER = re.compile(r"^(?:vcmov[tf]|mfvc|bv[tf])", re.I)
+CONDITION_WRITER = re.compile(r"^(?:vcmp|mtvc)", re.I)
+VFPU_MEMORY = re.compile(r"^(?:u?lv|u?sv)", re.I)
+MEMORY_CONSTRAINT = re.compile(r"[moVQRST]")
+
+
+def asm_operands(code: str, pos: int) -> tuple[list[str], list[str], list[str]] | None:
+    """(outputs, inputs, names) of the asm statement whose keyword is at pos: the constraint of each operand in order, and
+    the symbolic name of each (`[x]`, or "" when it has none). None when a constraint is not one plain string literal."""
+    i = code.find("(", pos)
+    parts: list[list[str]] = [[], []]
+    names: list[str] = []
+    depth, section, name, j = 0, 0, "", i
+    while j < len(code):
+        ch = code[j]
+        if ch in "([{":
+            if ch == "[" and depth == 1 and section in (1, 2):
+                k = code.find("]", j)
+                name, j = "[" + code[j + 1:k].strip() + "]", k + 1
+                continue
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0:
+                break
+        elif ch in "\"'":
+            k = j + 1
+            while k < len(code) and code[k] != ch:
+                k += 2 if code[k] == BACKSLASH else 1
+            if depth == 1 and section in (1, 2):
+                if len(parts[section - 1]) and code[:j].rstrip().endswith('"'):
+                    return None                     # a constraint in two pieces
+                parts[section - 1].append(code[j + 1:k])
+                names.append(name)
+                name = ""
+            j = k
+        elif depth == 1:
+            if ch == ":":
+                section += 1
+            elif section in (1, 2) and ch != "," and not ch.isspace():
+                return None                         # a macro where a constraint belongs
+        j += 1
+    return parts[0], parts[1], names
+
+
+def asm_operand_fault(template: str, outputs: list[str], inputs: list[str], names: list[str]) -> str | None:
+    """What an inline VFPU statement hides from a compiler that keeps values in the VFPU's registers, or None. The lane
+    functions (LANE_STATEMENTS) are right as they are, and a single lane is moved or set only by one of them. In any other
+    statement every register is an operand, memory is an operand with a memory constraint, the condition bits are set and
+    read inside the statement, a write to one of the lanes y, z and w has the old value as an input, no input is written,
+    and an output that is written before the last input is read is an early clobber."""
+    text = decode_template(template) or ""
+    lines = [" ".join(p.split()) for p in re.split(r"[\n;]", text)]
+    lines = [p for p in lines if p and not p.endswith(":")]
+    if ("\n".join(lines), tuple(outputs), tuple(inputs)) in LANE_STATEMENTS:
+        return None
+    constraints = outputs + inputs
+
+    def operand(ref: re.Match) -> int:
+        return names.index(ref[2]) if ref[2] in names else int(ref[2]) if ref[2].isdigit() else len(constraints)
+
+    written: set[int] = set()
+    condition = False                               # the condition bits are set and nothing has read them yet
+    known = False                                   # they were set inside this statement
+    for n, line in enumerate(lines):
+        op, _, rest = line.partition(" ")
+        args = [a.strip() for a in re.split(r",(?![^\[]*\])", rest)]
+        bare = ASM_OPERAND.sub("", rest)
+        if re.match(r"m[ft]vc$", op, re.I):
+            bare = re.sub(r"\$131\b", "", bare)     # VFPU_CC, the condition bits: followed below
+        if named := NAMED_REGISTER.search(bare):
+            return f"names the register {named[0]}"
+        tokens = [operand(t) for t in ASM_OPERAND.finditer(rest)]
+        if any(t >= len(constraints) for t in tokens):
+            return "uses an operand that it does not declare"
+        if re.match(r"(?:vmov|vone|vzero)\.s$", op, re.I) and len(lines) == 1:
+            return "moves one lane, but is not one of the lane functions (LANE_STATEMENTS)"
+        if op.lower().startswith("vpfx") and all(x.lower().startswith("vpfx") for x in lines[n:]):
+            return "ends in a prefix, which changes the next instruction of the compiler"
+        if CONDITION_READER.match(op):
+            if not known:
+                return f"has {op} without the instruction that sets the condition bits"
+            condition = False
+        if CONDITION_WRITER.match(op):
+            condition = known = True
+        if VFPU_MEMORY.match(op):
+            address = args[1] if len(args) > 1 else ""
+            m = ASM_OPERAND.fullmatch(address)
+            if not m or not MEMORY_CONSTRAINT.search(constraints[operand(m)]):
+                return f"has {op} on memory that is not an operand"
+            if "sv" in op.lower() and operand(m) >= len(outputs):
+                return f"has {op} to memory that is not an output"
+        target = args[1] if re.match(r"mtv$", op, re.I) and len(args) > 1 else args[0]
+        no_result = VFPU_MEMORY.match(op) and "sv" in op.lower() or CONDITION_WRITER.match(op) or op.lower().startswith("vpfx")
+        dest = None if no_result else ASM_OPERAND.fullmatch(target)
+        d = operand(dest) if dest else None
+        if d is not None and d >= len(outputs):
+            return "writes an operand that it declares as an input"
+        tied = {int(c) for c in inputs if c.isdigit()}
+        if dest and dest[1] in tuple("yzw") and outputs[d].startswith("=") and d not in tied:
+            return "sets one lane and does not say that the others stay"
+        reads = {t for t in tokens if t >= len(outputs)}
+        if any(outputs[w].startswith("=") and "&" not in outputs[w] for w in written) and reads:
+            return "writes an output before the last input is read, without an early clobber (&)"
+        if d is not None:
+            written.add(d)
+    if condition:
+        return "sets the condition bits and does not read them"
+    return None
+
+
 REGISTER_BINDING = re.compile(r"""^\s*(?:static\s+|volatile\s+|const\s+)*register\b[^;{}]*?(?<![\w$])(?:__asm__|__asm|asm)\s*\(\s*["']\$?\w+["']\s*\)\s*(?:=[^;]*)?;?\s*$""", re.S)
 EMPTY_ASM = re.compile(r"""(?:__asm__|__asm|asm)\s*(?:__volatile__|volatile)?\s*\(\s*(?:""\s*)+(?:[:)]|$)""")
 
@@ -366,7 +501,12 @@ def check_text(text: str, header: dict | None = None, tree: str = "src") -> list
             findings.append(Finding("empty-asm-barrier", IDIOM, ln, shown))
         elif (header is not None and header.get("asm") == "vfpu" and VFPU_REASON.search(text)
               and (tpl := asm_template(code, m.start())) is not None and vfpu_only(tpl)):
-            findings.append(Finding("vfpu-inline-asm", IDIOM, ln, shown))
+            fault = None
+            if str(header.get("cc", "")).startswith("gcc404u"):
+                parts = asm_operands(code, m.start())
+                fault = asm_operand_fault(tpl, *parts) if parts else "has a constraint that is not a plain string"
+            findings.append(Finding("vfpu-asm-operands", REFUSE, ln, f"the statement {fault}: {shown.strip()}") if fault else
+                            Finding("vfpu-inline-asm", IDIOM, ln, shown))
         else:
             findings.append(Finding("asm-emit", REFUSE, ln, shown))
     for m in LOOSE_SPLICE.finditer(text):
@@ -398,9 +538,14 @@ def check_text(text: str, header: dict | None = None, tree: str = "src") -> list
     return sorted(findings, key=lambda f: (f.line, f.kind))
 
 
+@lru_cache(maxsize=4096)        # slow on Windows, and asked for the same few headers for every source
+def _resolved(path: Path) -> Path:
+    return path.resolve()
+
+
 def tree_of(path: Path, root: Path = ROOT) -> str:
     try:
-        rel = path.resolve().relative_to(root.resolve())
+        rel = _resolved(path).relative_to(_resolved(root))
     except ValueError:
         return "other"
     return rel.parts[0] if rel.parts else "other"
@@ -423,14 +568,14 @@ def included_findings(path: Path, root: Path = ROOT, seen: set | None = None,
             continue
         name = nm.group(1) or nm.group(2)
         options = ([path.parent / name, *(d / name for d in dirs)] if nm.group(1) else []) + [root / "include" / name]
-        hit = next((c.resolve() for c in options if c.is_file()), None)
-        if hit is None or hit in seen or not hit.is_relative_to(root.resolve()):
+        hit = next((_resolved(c) for c in options if c.is_file()), None)
+        if hit is None or hit in seen or not hit.is_relative_to(_resolved(root)):
             continue
         seen.add(hit)
-        inner = refusals(_check_header(hit.read_text(encoding="utf-8", errors="replace"), root))
+        inner = refusals(list(_check_header(hit.read_text(encoding="utf-8", errors="replace"))))
         inner += included_findings(hit, root, seen, dirs)
         ln = _line_of(code, m.start())
-        rel = hit.relative_to(root.resolve()).as_posix()
+        rel = hit.relative_to(_resolved(root)).as_posix()
         out += [Finding(f.kind, REFUSE, ln, f"{rel}:{f.line}: {f.text.strip()}") for f in inner]
     return out
 
@@ -473,6 +618,8 @@ def span_of(header: dict | None) -> tuple[int, int]:
 def unit_findings(code: str, header: dict | None, used: set[Path], tree: str, root: Path) -> list[Finding]:
     """The unit-file rules (module docstring) for one source: `code` is its text without comments, `used` every
     repository file it includes, directly or not."""
+    if not any(p.is_relative_to(_resolved(root) / UNIT_DIR) for p in used):
+        return []
     units = unit_files(root)
     mine = [name for name in units if (root / name).resolve() in used]
     if not mine:
@@ -543,9 +690,10 @@ def check_file(path: Path, root: Path = ROOT) -> list[Finding]:
     return sorted(found, key=lambda f: (f.line, f.kind))
 
 
-def _check_header(text: str, root: Path) -> list[Finding]:
+@lru_cache(maxsize=512)
+def _check_header(text: str) -> tuple[Finding, ...]:
     """A header: no LBPMATCH header, so no VFPU allowance and no extra= key."""
-    return check_text(text, None, "include")
+    return tuple(check_text(text, None, "include"))
 
 
 def refusals(findings: list[Finding]) -> list[Finding]:

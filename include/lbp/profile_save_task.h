@@ -8,6 +8,8 @@
 
 /* Reference-counted task; the count at +4 is changed under the global lock (DAT_08bef8f4), the object is released
    through vtable slot 2. */
+#include "lbp/path_hash.h"
+
 struct ProfileSaveOwner;
 struct ProfileEntry;
 
@@ -28,11 +30,14 @@ struct FileTask {
   virtual void v1();
   virtual void destroy();   /* vtable slot 2 (+8) */
   int refs;                 /* +4 */
-  char unk_08[0x20];
-  int unk_28;
-  int unk_2c;
-  int unk_30;
-  char unk_34[8];
+  char unk_08[8];
+  TextView path;            /* +0x10: the name FUN_089211a8 gave it */
+  char unk_18[0x10];
+  int unk_28;               /* the size of its data */
+  int unk_2c;               /* the address of its data */
+  int unk_30;               /* a time, valid with flag 4 */
+  int error;                /* +0x34: zero when the file was read or written */
+  int status;               /* +0x38 */
   unsigned short flags;     /* +0x3c; the code sets 0x80, and 0x0c with it when unk_30 is set */
   char unk_3e[2];
   void (*callback)();       /* +0x40 */
@@ -43,6 +48,11 @@ struct FileTask {
   void (*onFinish)();      /* +0x5c */
   char unk_60[8];
   void *context;           /* +0x68 */
+  int buffer;              /* +0x6c: the address of the data, without flag 1 */
+  int unk_70[2];
+  int buffer_size;         /* +0x78 */
+  char unk_7c[0x10];
+  int priority;            /* +0x8c */
 };
 
 /* The record the owner points at (+0x1e4): words read when a FileTask is set up. */
@@ -65,10 +75,6 @@ struct ProfileSaveOwner {
   int unk_218;
 };
 
-struct PathKey {      /* built by FUN_08a9b8a4 from a path; passed by address to FUN_08942958 */
-  void *path;
-  int tag;
-};
 
 extern "C" int FUN_08ad3088(void *lock);   /* lock the global mutex: its status result is not used */
 extern "C" int FUN_08ad2810(void *lock);   /* unlock */
@@ -81,6 +87,14 @@ template <class T>
 struct Counted {
   T *p;
   Counted() {}
+  explicit Counted(T *t) {
+    p = t;
+    if (t) {
+      FUN_08ad3088(&DAT_08bef8f4);
+      t->refs++;
+      FUN_08ad2810(&DAT_08bef8f4);
+    }
+  }
   Counted(const Counted &o) {
     T *t = o.p;
     p = t;
@@ -104,11 +118,10 @@ typedef Counted<AsyncTask> TaskRef;
 typedef Counted<FileTask> FileTaskRef;
 
 extern "C" void FUN_088ea950(TaskRef *out);                     /* makes a task */
-extern "C" int FUN_08a9b8a4(PathKey *out, void *path);          /* returns the second word of the key */
-extern "C" void FUN_08942958(AsyncTask *task, PathKey *key);
+extern "C" void FUN_08942958(AsyncTask *task, const TextView &path);
 extern "C" void FUN_0892edf4(void *mgr, const TaskRef &task, int priority, int flags);
 extern "C" void FUN_0883b1bc(FileTaskRef *out);                 /* makes a task */
-extern "C" void FUN_089211a8(FileTask *task, PathKey *key);
+extern "C" void FUN_089211a8(FileTask *task, const TextView &path);
 extern "C" void FUN_0893773c(FileTaskRef *task);                /* submits it */
 
 #endif

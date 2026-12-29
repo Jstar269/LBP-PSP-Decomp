@@ -1,12 +1,10 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088d036c end=0x088d0438 symbol=FUN_088d036c lang=c99 */
 /* Reconstruction by an AI agent from the disassembly (lane lbp6a, Claude Sonnet 5.5); exact match verified; names and types await human review. */
-struct Obj { char pad[0xd0]; unsigned int low : 6; unsigned int bit6 : 1; unsigned int rest : 25; };
-struct Src { char pad[0x1fc]; unsigned int flags; };
-extern struct Obj *DAT_08beee0c;
-extern struct Src *DAT_08beed14;
+#include "lbp/screen_08beee0c.h"
+#include "lbp/selection_manager.h"
 extern void FUN_088d0208(void);
-extern void FUN_088e68a0(struct Obj *, int, int);
-extern int FUN_088f6650(struct Obj *, void (*)(void));
+extern void FUN_088e68a0(struct Screen_088ebf44 *, int, int);
+extern int FUN_088f6650(struct Screen_088ebf44 *, void (*)(void));
 void FUN_088d036c(void)
 {
   FUN_088e68a0(DAT_08beee0c, 0, 26);
@@ -19,6 +17,6 @@ void FUN_088d036c(void)
     return;
   }
   FUN_088e68a0(DAT_08beee0c, 0, 40);
-  DAT_08beee0c->bit6 = (DAT_08beed14->flags & 7) >> 2;
+  DAT_08beee0c->unk_d0_6 = DAT_08beed14->lists.flags.unk_2;
   FUN_088d0208();
 }

@@ -2,15 +2,25 @@
 #define LBP_SOUND_OWNER_H
 /* Sound handle, retained resource and teardown shared by both destructors. */
 #include "lbp/resource_slot.h"
+typedef struct SoundName { char text[80]; } SoundName;
 struct SoundOwner {
     void **vtable;
     char base[584];
     int handle;
-    int unk_250;
+    unsigned char unk_250;
+    char pad_251[3];
     SlotResource *source;
     void *buffer;
-    char unk_25c[24];
+    int unk_25c;
+    int unk_260;
+    unsigned char unk_264;
+    unsigned char unk_265;
+    float unk_268;
+    unsigned short cue;
+    int unk_270;
     int mode;
+    SoundName name;
+    unsigned char unk_2c8;
 };
 extern void *DAT_08bc3e60[];
 extern void FUN_08a322a4(struct SoundOwner *, int);

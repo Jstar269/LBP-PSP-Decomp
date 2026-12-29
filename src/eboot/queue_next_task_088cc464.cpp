@@ -14,7 +14,7 @@ struct Owner_088cc464 {
     unsigned index;
 };
 
-extern void *DAT_08bdb31c[];
+extern const char *DAT_08bdb31c[];
 extern "C" void FUN_08875020(TaskRef *out);
 extern "C" void FUN_088cba7c();
 
@@ -22,15 +22,10 @@ extern "C" void FUN_088cba7c();
 extern "C" void FUN_088cc464(Result_088cc464 **result, Owner_088cc464 *owner)
 {
     if (!(*result)->failed) {
-        void *path = DAT_08bdb31c[owner->index];
+        const char *path = DAT_08bdb31c[owner->index];
         TaskRef task;
         FUN_08875020(&task);
-        AsyncTask *t0 = task.p;
-        PathKey key;
-        int tag = FUN_08a9b8a4(&key, path);
-        key.path = path;
-        key.tag = tag;
-        FUN_08942958(t0, &key);
+        FUN_08942958(task.p, TextView(path));
         task.p->callback = FUN_088cba7c;
         task.p->owner = owner;
         void *mgr = DAT_08bedb18;

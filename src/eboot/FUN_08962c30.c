@@ -1,15 +1,11 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08962c30 end=0x08962ca0 symbol=FUN_08962c30 lang=c99 cc=gcc410-Os */
 /* Mechanical translation of Ghidra pseudocode (lbpgen.py tag g4); exact match verified; names and types await human review.; readability pass (lane rd4d, Claude Sonnet) */
-struct Flagged {
-  char unk_00[4];
-  unsigned char unk_04;
-};
 
-extern struct Flagged *DAT_08be8480;
+#include "lbp/dat_08be8480.h"
+#include "lbp/rd4b_dat08bf03b8.h"
 extern int DAT_08befcac;
-extern int DAT_08bf03b8;
 extern void FUN_0895cce4();
-extern int FUN_0896f064();
+extern int FUN_0896f064(struct Dat08bf03b8 *);
 extern void FUN_08998604();
 extern void FUN_08998858();
 

@@ -3,8 +3,14 @@
 
 /* File submission callback owner and path formatting helpers. */
 #include "lbp/profile_save_task.h"
+#include "lbp/text_stream_0885b0f4.h"
+struct LoadId_088b1f78 {
+    int unk_00, unk_04;
+};
 struct FileCallbackResult {
-    char data[40];
+    char data[16];
+    LoadId_088b1f78 id;
+    char unk_18[16];
     int unk_28, unk_2c, unk_30, error;
     unsigned unk_38;
     unsigned short flags;
@@ -18,16 +24,6 @@ struct PathDigest {
     int digest[6];
 
     PathDigest();
-};
-
-/* A text copied into a memory stream (constructor FUN_088736d8). */
-struct TextStream {
-    virtual void v0();
-    virtual void destroy();
-    int refs;
-    int unk_08[15];
-
-    TextStream(unsigned length, const char *text);
 };
 
 struct PathVector {

@@ -1,13 +1,28 @@
 #ifndef LBP_RD4D_GLOBALS_H
 #define LBP_RD4D_GLOBALS_H
+#ifdef __cplusplus
+#include "lbp/screen_owner_088b340c.h"
+#endif
 
 /* Object returned by FUN_089ecaa8(); only the members the callers touch are named. */
 struct Rd4dGlobals {
-  char unk_000[0x197];
+  char unk_000[0x9c];
+#ifdef __cplusplus
+  ScreenOwner_088b340c screens;   /* +0x9c */
+#else
+  void *screens;
+#endif
+  char unk_0a0[0x17c - 0xa0];
+  int frame;               /* +0x17c, counted up by FUN_089ea9d0 */
+  char unk_180[0x195 - 0x180];
+  unsigned char unk_195;   /* 0x088f2774 starts no task while it is set */
+  unsigned char unk_196;
   unsigned char unk_197;
   unsigned char unk_198;
-  char unk_199[0x1b4 - 0x199];
+  unsigned char unk_199;
+  char unk_19a[0x1b4 - 0x19a];
   int *unk_1b4;
+  int region;              /* +0x1b8, 0 to 3: FUN_089eaa7c turns it into a rating code */
 };
 
 #endif

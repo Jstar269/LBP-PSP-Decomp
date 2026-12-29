@@ -12,9 +12,25 @@ extern void *DAT_08be84a8;
 }
 #endif
 typedef struct SlotResource SlotResource;
+#ifdef SLOT_RESOURCE_VIRTUAL
+#include "lbp/path_hash.h"
+#endif
 struct SlotResource {
+#if defined(__cplusplus) && defined(SLOT_RESOURCE_VIRTUAL)   /* for sources that call the resource's virtual functions */
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void *allocate(unsigned size);
+    virtual void release(void *data);
+    virtual void load(const TextView &name, void **data, unsigned size, bool ok);
+#else
     void *vtable;
-    int unk_04, refs, unk_0c, unk_10, lock;
+#endif
+    int unk_04, refs, unk_0c;
+    unsigned char ready;
+    char unk_11[3];
+    int lock;
     char unk_18[144];
     void *payload;
 #ifdef __cplusplus
@@ -38,16 +54,28 @@ static inline void assignResource(SlotResource **slot, SlotResource *ptr) {
     *slot = ptr;
     if (old) FUN_088050b8(old);
 }
+static inline void dropResource(SlotResource **slot) {
+    SlotResource *old = *slot;
+    *slot = 0;
+    if (old) FUN_088050b8(old);
+}
 #ifdef __cplusplus
 struct ResourceSlot {
     SlotResource *ptr;
     ResourceSlot(SlotResource *p = 0) : ptr(p) { if (ptr) ptr->retain(); }
+    ResourceSlot(const ResourceSlot &other) : ptr(other.ptr) { if (ptr) ptr->retain(); }
     ResourceSlot &operator=(const ResourceSlot &other) {
-        if (other.ptr) other.ptr->retain();
+        SlotResource *added = other.ptr;
+        if (added) added->retain();
         SlotResource *old = ptr;
-        ptr = other.ptr;
+        ptr = added;
         if (old) FUN_088050b8(old);
         return *this;
+    }
+    void reset() {
+        SlotResource *old = ptr;
+        ptr = 0;
+        if (old) FUN_088050b8(old);
     }
     ~ResourceSlot() { if (ptr) FUN_088050b8(ptr); }
 };

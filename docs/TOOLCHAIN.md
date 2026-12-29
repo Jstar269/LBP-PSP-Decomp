@@ -276,6 +276,89 @@ claimed: they are other functions' addresses (and the typeinfo pointer, null in 
 Exemplars: `src/eboot/obj_dtor_thunk_0886c11c.cpp`, `obj_deldtor_thunk_0886c1b8.cpp`,
 `obj_deldtor_thunk_08aa6da0.cpp`, `obj_dtor_thunk_08aa6e04.cpp` (docs/LANE-NOTES.md 2026-11-21 has the recipe).
 
+## The GNU runtime (2026-12-28)
+
+0x08b88058 to 0x08b9c99c is the C++ runtime of GCC 4.0.4 as its public sources have it: libstdc++ and libsupc++ (with
+libiberty's `cp-demangle.c`), then libgcc (`fp-bit.c`, the 64-bit helpers of `libgcc2.c`, `unwind-dw2.c`,
+`unwind-dw2-fde.c`). `data/gnu-runtime.json` names 367 functions in it.
+
+- **How it was found.** The public files, built with `psp-gcc-4.0.4d` at `-O2` with a section per function, give for each
+  of the 178 functions of the region that `src/` already matches with a comparable profile the same instructions as our
+  matched source. The open ones lie between them in the public link order, and 180 of the 184 with a source in
+  `wip/gnu/` had the public function's size. This was worked out without the retail code.
+- **Compared with the game (2026-12-28, `tools/lbplibrary.py`).** 174 of the 184 sources are EXACT, so the flags and the
+  thread layer below are right. 170 are in `src/`; four wait for the boundary list (below). Eight differ
+  outside relocations (words of ours for retail's, words that differ): `d_type` (308 for 308, 10), `__unpack_f` (54 for
+  54, 1), `__unpack_d` (75 for 75, 1), `__exchange_and_add` (22 for 22, 13) and the four "test cases" below.
+  `__cxa_guard_acquire` and `__cxa_guard_release` followed on 2026-12-29, when the map had the right name for the mutex
+  function they call at 0x08b8df10, `static_mutex::unlock()`. The other two were second candidates: 0x08b8a0cc and
+  0x08b8a174 are `find`, not `find_first_of`.
+- **Flags.** The files of libstdc++ and libsupc++: `gcc404x-O2` (with exceptions). `fp-bit.c`, the unwinder and the demangler: the
+  code of `gcc404xs-O2`. The four 64-bit division helpers: `-O2 -fexceptions -fnon-call-exceptions`, as GCC's own
+  build has it (`LIB2_DIVMOD_FUNCS`); without the second flag `__divdi3`, `__moddi3` and `__umoddi3` miss their
+  sizes (1676, 1808 and 1636 bytes with it).
+- **Threads.** Sony wrote the thread layer (`gthr`), and `include/lbp/gnu/gthr.h` holds what the code shows of it: a
+  once flag is `{done, started}` and is set between `sceKernelCpuSuspendIntr` and `sceKernelCpuResumeIntr`, and a second
+  thread waits with `sceKernelDelayThread(100)`; a mutex is the saved interrupt state; `key_create` fails, so the
+  exception globals are one static object; a recursive mutex holds a kernel mutex and a link of the list that
+  0x08b8dd54 deletes at exit.
+- **306 registers.** `init_dwarf_reg_size_table` (0x08b9803c) sets 306 register sizes, so Sony's compiler numbers 306
+  hard registers: the 176 of our build and 130 more, which fits the vector unit. Our build's
+  `__builtin_init_dwarf_reg_size_table` writes 176 and gives 1416 bytes in place of 2456. The header writes the 306 out
+  (`INIT_REG_SIZES`), and both functions then have the retail size. No other function of the runtime shows the number.
+- **Test cases for the compiler.** Four functions have a known public source and another size than our build gives, so
+  they show a difference between the compilers and none between the sources (retail, ours): 0x08b8e2d4
+  `__si_class_type_info::__do_find_public_src` (56, 52), 0x08b9674c `_fpadd_parts` (832, 836), 0x08b97614 `__pack_d`
+  (740, 736), 0x08b97b48 `__pack_f` (392, 388). `__udivdi3` (0x08b95a90: 1552, 1528) is a fifth, under the flags above.
+- **Left out.** The division helpers (6,672 bytes) have no source in `wip/gnu/`: `longlong.h` multiplies with an
+  `__asm__ ("multu")`, which `lbpgate.py` refuses, and the forms in plain C differ by 4 to 8 bytes; and no profile has
+  `-fnon-call-exceptions`. Both are decisions for the maintainers.
+- **Boundaries.** `data/functions-EBOOT.BIN.txt` joins three functions at 0x08b97e14: `read_encoded_value_with_base` (to
+  0x08b97f50), `_Unwind_GetGR` (to 0x08b97fa0) and `_Unwind_GetCFA` (to 0x08b97fa8). It cuts one in two at 0x08b9189c:
+  `d_print_comp` runs from 0x08b91810 to 0x08b93a48.
+- `__exchange_and_add` (0x08b8cbbc) has the retail size with `*mem = result + val` in place of the public file's
+  `*mem += val`.
+
+## Vector code (profiles `gcc404u-O2` and `gcc404u-Os`, 2026-12-29)
+
+The game keeps its vectors in VFPU registers: a vector is a `float vector_size(16)` value that is passed in C000, C010 ... and returned in
+C000. `include/lbp/vfpu.h` has the types and `VFPU(op)`, the name of the compiler's own operation. The profiles are `gcc404xsg-*` (4.0.4,
+assembler with `-g`) with the build `psp-gcc-4.0.4u` and `-mvfpu`. Only a source with vector instructions uses them; the other profiles
+keep the build 4.0.4d.
+
+What decides a match, measured on the machine code of the game's vector functions:
+
+- **Two kinds of vector code.** Loads, stores, constants and arithmetic are scheduled like compiler instructions: of the 4,484 `sv.q` in the
+  game's own functions 839 stand in a delay slot, of the 5,455 `lv.q` 217. Moves of one lane almost never do: 17 of all 3,132 `vmov.s`
+  between lanes, and none of the 588 that put another lane into lane x of another register, of the 366 inside one register, of the 146
+  `vone.s` and `vzero.s` on the lanes y, z and w, of the 133 `mfvc` and of the 251 `vcmovt`; 89 lane moves stand directly before a jump
+  whose slot is empty. (The totals count instructions, not delay slots.) They behave like inline assembly: no cost, and here never in a delay
+  slot. So these are inline functions with one VFPU instruction in the source (`asm=vfpu`), and the rest are built-ins.
+  A float load into lane x (`lv.s` with `mfv`) is written as asm too, although 8 of the game's 1,605 stand in slots (for example 0x08818928 and
+  0x08a288bc). A trial compiler that let `lv.s` be an ordinary instruction and fill slots made 136 of 476 lane sources EXACT in place of 147
+  (13 lost, 2 gained: 0x089ecf24, 0x089fc080). In 0x089cce8c, one of the lost, another instruction then moved ahead of the `lv.s` and took the
+  slot that the game fills with a load. So it stays asm. This can only keep a function from matching; it cannot make a false match.
+- **Latencies**: `lv.q` 3, `vmov.q` and constants 3, `mtv` and `mfv` 3, arithmetic 5, `vdot`, `vrsq`, `vhtfm4`, `vcrsp` and `vdiv` 7. With them
+  3.8 % of the scheduling decisions in the game's vector blocks of 3 to 60 instructions are not what GCC's list scheduler would do (8.8 % with
+  4.0.4v's values; 1.3 % in scalar code, which is the error of the method). An independent recount with another program gives 4.4 %, 9.4 %
+  and 1.4 %. The long blocks have most of the errors: up to 15 instructions it is 2.6 %.
+- **The assembler ran with `-g`**: a function that ends in a lane move has an empty slot after `jr ra`.
+- Built-ins stay in source order among each other. A two-operand operation on the lanes x and y (`vadd_p`, `vscl_p` ...),
+  `vdiv_lanes_p` and `unless_gt` change one register in place, their first argument; the `vmov.q` some instructions before is the compiler's
+  copy of a value that is used again. The three-lane operations (`_t`), `vneg_p` and its kind and `vdot_p` do not: their result may go to any
+  register (in about 82 of the game's 307 three-lane instructions it is none of the sources), and lane w of a `_t` result is undefined in C.
+  In the machine code it is what that register held before, also where a source stores it (0x08824dc8, 0x08824de8, 0x088b64c8).
+
+Lane functions cannot be in the header: `tools/lbpgate.py` allows VFPU assembly only in a source that gives its reason. With these profiles
+the gate also refuses a statement that hides something from the compiler (`vfpu-asm-operands`): a register named in the template, memory that
+is no operand, condition bits set or read by another statement, a lane write without the old value, or a lane move that is not one of the
+lane functions. EXACT alone does not find these: in a small function a lane write that forgets the old value gives the same bytes.
+
+Two more things EXACT does not see. An argument that is only passed on in its own register leaves no trace, so read what the callee reads
+before you declare a function (six of the first 38 sources were wrong in this way). And `V4 u;` that is never set gives the bytes of a
+function with a vector parameter; `lbpmatch.py` and the harvest print the compiler's warning about it, and a person reads each case. The build's
+patches, their origin and the checks are in `toolchain/gcc4/VFPU.md`.
+
 ## Adopting a compiler change (owner decision 2026-11-10)
 
 Each compiler change is checked on a holdout sample before adoption, in addition to the full regression. Draw the
@@ -311,3 +394,7 @@ Append one dated line per verified finding, naming the function address and the 
 - 2026-12-23 (same study): of 4,184 accepted sources of the gcc404x profiles 4,147 stay EXACT as they are. The other 37 were written around the old compiler, and their natural form is EXACT: 33 `std::map::find` read the key without libstdc++'s `_KeyOfValue` object (sorted stack variables: `qsort`), 0x088755c4 and 0x08875664 reserved `len + 9` bytes in place of `len + 1` (alignment), 0x088d536c wrote one inlined call out by hand (`qsort`), 0x088d314c takes entry i + 1 of a table at +128 in place of entry i of a table at +136 (alignment; the bytes do not decide between the ways to split the offset, so it is MATCH-PENDING).
 - 2026-12-23 (same study, OPEN): 0x08b47240, 0x08b2d290, 0x08af0204, 0x08893d40, 0x08b47140 and 0x088d5108 test the alignment by hand in our sources and still do not match with one plain copy; multiplication by a constant is right for 0x088d8960, 0x088d94e0 and 0x089ab6c8 but not yet for 0x08a9af1c, 0x089abb34 and 0x0899a6e8.
 - 2026-12-23 (same study): the binary hashes of a kit build depend on the host's gcc package. Ubuntu's 13.3.0-6ubuntu2~24.04.2 gives other hashes than ~24.04.1 for 4.0.4h and 4.0.4c, and the same fingerprints.
+- 2026-12-28 (near misses against their notes; proposal, not adopted): the `-O2` code of the game fits `-O2 -fgcse-after-reload`, one of the three flags that -O3 adds. All 572 matched sources of `gcc404xs-O2`, `gcc404xsg-O2` and `gcc404x-O2` keep their code with it. At plain -O3 two of them change (0x08a4da5c and 0x08a4dfd8, recursive functions that `-finline-functions` unrolls). 0x08a4d64c was EXACT at -O3 only (its note), and `-O2 -fgcse-after-reload` gives the same code; 0x08a23430 gets the retail length (46 words) with it. Of the 60 open near misses at -O2 it changes those two and 0x088cf7dc. Not for -Os: 15 of 1,641 matched sources change there.
+- 2026-12-28 (same, OPEN): 0x08825f20 and 0x08825e34 miss by the same registers. GCC 4.0.4's `coalesce_phi_operands` gives every PHI copy the same cost, so the order decides; with a higher cost on critical edges, as GCC 4.1 has it, one natural `clamp(); round();` gives the code both notes describe. The change also alters accepted sources (3 of 973 at -Os, 21 of 654 at -O2), so it is not the answer as it stands.
+- 2026-12-28 (same): a pair of loads or stores that no statement order swaps is decided by a type. `docs/NEAR-MISS-RULES.md` collects these cures; `lbpperm.py` tries them before its random rounds.
+- 2026-12-29 (vector study, profiles added, build 4.0.4u, adopted after an independent review the same day): 38 vector functions EXACT with `gcc404u-*` (7 to 56 words). From a random sample of 30 open ones of 60 to 800 bytes (seed `lbp-vfpu 2026-12-29`, drawn after the first of the lane changes and before the others, so later than the rule above asks) 19 were tried and 7 are EXACT: 6 of the 10 that also taught the compiler rules, 1 of the 9 tried after the compiler was frozen. The full migration reverified 9,104 accepted proofs and lost none. The holdout is therefore small, and it is the sample to finish. Without `-mvfpu` 4.0.4u has the fingerprint of 4.0.4d. OPEN: functions that build a matrix from rows keep a dead 64-byte frame and put an uninitialised vector in C000 where retail has C120 (0x08811284, 0x088d76bc, 0x0895f278, 0x08a118dc); records of vectors that live in registers bring them closer in an experiment (2 to 7 words), not to a match.

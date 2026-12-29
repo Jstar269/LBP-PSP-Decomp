@@ -1,0 +1,354 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+lbp-decomp change for GCC 4.0.4, build psp-gcc-4.0.4v: the machine description of the VFPU operations, a new file. Applies after
+lbp-vfpu-registers-4.0.4.diff. Origin of each part: toolchain/gcc4/VFPU.md.
+--- a/gcc/config/mips/vfpu.md
++++ b/gcc/config/mips/vfpu.md
+@@ -0,0 +1,348 @@
++;; VFPU support of the Allegrex (Sony PSP) for GCC 4.0.4.
++;; Copyright (C) 2026 Jstar269 and contributors
++;; SPDX-License-Identifier: GPL-3.0-or-later
++;; Part of lbp-decomp's psp-gcc build kit; it extends GCC, GPL-2.0-or-later.
++
++;; VFPU columns (-mvfpu).  A V4SF value lives in one of the 32 columns;
++;; a scalar is a column of which only the first lane matters.
++
++(define_expand "movv4sf"
++  [(set (match_operand:V4SF 0 "")
++	(match_operand:V4SF 1 ""))]
++  "TARGET_VFPU"
++{
++  if (mips_expand_movv4sf (V4SFmode, operands))
++    DONE;
++})
++
++(define_insn "*movv4sf_vfpu"
++  [(set (match_operand:V4SF 0 "nonimmediate_operand" "=v,v,v,m")
++	(match_operand:V4SF 1 "general_operand" "v,G,m,v"))]
++  "TARGET_VFPU
++   && (register_operand (operands[0], V4SFmode)
++       || register_operand (operands[1], V4SFmode))"
++  "@
++   vmov.q\t%0.q,%1.q
++   vzero.q\t%0.q
++   lv.q\t%0.q,%1
++   sv.q\t%1.q,%0"
++  [(set_attr "type" "vmove,vconst,vload,vstore")
++   (set_attr "length" "4,4,*,*")])
++
++(define_insn "addv4sf3"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(plus:V4SF (match_operand:V4SF 1 "register_operand" "%v")
++		   (match_operand:V4SF 2 "register_operand" "v")))]
++  "TARGET_VFPU"
++  "vadd.q\t%0.q,%1.q,%2.q"
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++(define_insn "subv4sf3"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(minus:V4SF (match_operand:V4SF 1 "register_operand" "v")
++		    (match_operand:V4SF 2 "register_operand" "v")))]
++  "TARGET_VFPU"
++  "vsub.q\t%0.q,%1.q,%2.q"
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++(define_insn "mulv4sf3"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(mult:V4SF (match_operand:V4SF 1 "register_operand" "%v")
++		   (match_operand:V4SF 2 "register_operand" "v")))]
++  "TARGET_VFPU"
++  "vmul.q\t%0.q,%1.q,%2.q"
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++;; Operations by number: the table mips_vfpu_ops in mips.c holds the
++;; assembler text.
++(define_insn "vfpu_op0"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(unspec:V4SF [(match_operand 1 "const_int_operand" "")] UNSPEC_VFPU))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, INTVAL (operands[1])); }
++  [(set_attr "type" "vconst") (set_attr "length" "4")])
++
++(define_insn "vfpu_op1"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand 2 "const_int_operand" "")
++		      (match_operand 3 "const_int_operand" "")] UNSPEC_VFPU))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, INTVAL (operands[2])); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++(define_insn "vfpu_prefix"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand 2 "const_int_operand" "")] UNSPEC_VFPU))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, INTVAL (operands[2])); }
++  [(set_attr "type" "varith") (set_attr "length" "8")])
++
++(define_insn "vfpu_op2"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand:V4SF 2 "register_operand" "v")
++		      (match_operand 3 "const_int_operand" "")] UNSPEC_VFPU))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, INTVAL (operands[3])); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++(define_insn "vfpu_op2c"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "%v")
++		      (match_operand:V4SF 2 "register_operand" "v")
++		      (match_operand 3 "const_int_operand" "")] UNSPEC_VFPU_COMM))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, INTVAL (operands[3])); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++;; An operation whose destination may not be one of its sources.
++(define_insn "vfpu_op1e"
++  [(set (match_operand:V4SF 0 "register_operand" "=&v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand 2 "const_int_operand" "")] UNSPEC_VFPU_EARLY))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, INTVAL (operands[2])); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++(define_insn "vfpu_op2e"
++  [(set (match_operand:V4SF 0 "register_operand" "=&v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand:V4SF 2 "register_operand" "v")
++		      (match_operand 3 "const_int_operand" "")] UNSPEC_VFPU_EARLY))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, INTVAL (operands[3])); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++;; An operation that keeps some lanes of its destination changes a register in
++;; place (match_dup 0); the expander copies the old value there first.  In the retail code that copy is an
++;; instruction of its own, scheduled apart from the operation.
++(define_insn "vfpu_op3"
++  [(set (match_operand:V4SF 0 "register_operand" "+&v")
++	(unspec:V4SF [(match_dup 0)
++		      (match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand:V4SF 2 "register_operand" "v")
++		      (match_operand 3 "const_int_operand" "")] UNSPEC_VFPU))]
++  "TARGET_VFPU && !rtx_equal_p (operands[0], operands[1])
++   && !rtx_equal_p (operands[0], operands[2])"
++  { return mips_output_vfpu (operands, INTVAL (operands[3])); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++;; One lane read or written.  A move from one column to another rarely fills
++;; a delay slot in the retail code.
++(define_insn "vfpu_extract"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand 2 "const_int_operand" "")]
++		     UNSPEC_VFPU_LANE))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, -1); }
++  [(set_attr "type" "vlane") (set_attr "length" "4") (set_attr "can_delay" "no")])
++
++(define_insn "vfpu_insert"
++  [(set (match_operand:V4SF 0 "register_operand" "+v")
++	(unspec:V4SF [(match_dup 0)
++		      (match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand 2 "const_int_operand" "")
++		      (match_operand 3 "const_int_operand" "")]
++		     UNSPEC_VFPU_LANE))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, -2); }
++  [(set_attr "type" "vlane") (set_attr "length" "4")
++   (set (attr "can_delay")
++	(if_then_else (ne (symbol_ref "REGNO (operands[0]) == REGNO (operands[1])") (const_int 0))
++		      (const_string "yes") (const_string "no")))])
++
++;; Zero or one into one lane; operand 1 is true for one.
++(define_insn "vfpu_lane_const"
++  [(set (match_operand:V4SF 0 "register_operand" "+v")
++	(unspec:V4SF [(match_dup 0)
++		      (match_operand 1 "const_int_operand" "")
++		      (match_operand 2 "const_int_operand" "")]
++		     UNSPEC_VFPU_LANE))]
++  "TARGET_VFPU"
++{
++  static char text[24];
++  int r = REGNO (operands[0]) - VFP_REG_FIRST;
++  sprintf (text, "%s.s\tS%d%d%d.s", INTVAL (operands[1]) ? "vone" : "vzero",
++	   r / 4, r % 4, (int) INTVAL (operands[2]));
++  return text;
++}
++  [(set_attr "type" "vlane") (set_attr "length" "4") (set_attr "can_delay" "no")])
++
++;; The lane whose bit is set in operand 2 (1, 2, 4 or 8).
++(define_insn "vfpu_lane_select"
++  [(set (match_operand:V4SF 0 "register_operand" "=&v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand:SI 2 "register_operand" "d")]
++		     UNSPEC_VFPU_LANE))]
++  "TARGET_VFPU"
++{
++  output_asm_insn ("mtvc\t%2,$131", operands);
++  return mips_output_vfpu_matrix (operands, "vcmovt.s\t@s0,@00,0\n\tvcmovt.s\t@s0,@10,1\n\tvcmovt.s\t@s0,@20,2\n\tvcmovt.s\t@s0,@30,3");
++}
++  [(set_attr "type" "varith") (set_attr "length" "20")])
++
++;; The old value, or operand 1 when operand 2 is not greater than operand 3.
++(define_insn "vfpu_op4"
++  [(set (match_operand:V4SF 0 "register_operand" "+&v")
++	(unspec:V4SF [(match_dup 0)
++		      (match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand:V4SF 2 "register_operand" "v")
++		      (match_operand:V4SF 3 "register_operand" "v")
++		      (match_operand 4 "const_int_operand" "")] UNSPEC_VFPU))]
++  "TARGET_VFPU && !rtx_equal_p (operands[0], operands[1])
++   && !rtx_equal_p (operands[0], operands[2])"
++  { return mips_output_vfpu (operands, INTVAL (operands[4])); }
++  [(set_attr "type" "varith") (set_attr "length" "8")])
++
++;; An operation written as one instruction for each lane.
++(define_insn "vfpu_op2n"
++  [(set (match_operand:V4SF 0 "register_operand" "=v")
++	(unspec:V4SF [(match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand:V4SF 2 "register_operand" "v")
++		      (match_operand 3 "const_int_operand" "")] UNSPEC_VFPU_LANES))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu (operands, INTVAL (operands[3])); }
++  [(set_attr "type" "varith") (set_attr "length" "16")])
++
++(define_insn "vfpu_op3n"
++  [(set (match_operand:V4SF 0 "register_operand" "+&v")
++	(unspec:V4SF [(match_dup 0)
++		      (match_operand:V4SF 1 "register_operand" "v")
++		      (match_operand:V4SF 2 "register_operand" "v")
++		      (match_operand 3 "const_int_operand" "")] UNSPEC_VFPU_LANES))]
++  "TARGET_VFPU && !rtx_equal_p (operands[0], operands[1])
++   && !rtx_equal_p (operands[0], operands[2])"
++  { return mips_output_vfpu (operands, INTVAL (operands[3])); }
++  [(set_attr "type" "varith") (set_attr "length" "8")])
++
++;; An integer into one lane.
++(define_insn "vfpu_seti"
++  [(set (match_operand:V4SF 0 "register_operand" "+v")
++	(unspec:V4SF [(match_dup 0)
++		      (match_operand:SI 1 "reg_or_0_operand" "dJ")
++		      (match_operand 2 "const_int_operand" "")]
++		     UNSPEC_VFPU_INSERT))]
++  "TARGET_VFPU"
++{
++  static char text[24];
++  int r = REGNO (operands[0]) - VFP_REG_FIRST;
++  sprintf (text, "mtv\t%%z1,S%d%d%d.s", r / 4, r % 4, (int) INTVAL (operands[2]));
++  return text;
++}
++  [(set_attr "type" "vmtv") (set_attr "length" "4")])
++
++;; A float into one lane, from memory or a general register.
++(define_insn "vfpu_set"
++  [(set (match_operand:V4SF 0 "register_operand" "+v,v")
++	(unspec:V4SF [(match_dup 0)
++		      (match_operand:SF 1 "general_operand" "dG,m")
++		      (match_operand 2 "const_int_operand" "")]
++		     UNSPEC_VFPU_INSERT))]
++  "TARGET_VFPU"
++{
++  static char text[40];
++  int r = REGNO (operands[0]) - VFP_REG_FIRST;
++  sprintf (text, "%s,S%d%d%d.s%s", which_alternative ? "lv.s\t" : "mtv\t%z1",
++	   r / 4, r % 4, (int) INTVAL (operands[2]),
++	   which_alternative ? ",%1" : "");
++  if (which_alternative)
++    sprintf (text, "lv.s\tS%d%d%d.s,%%1", r / 4, r % 4, (int) INTVAL (operands[2]));
++  return text;
++}
++  [(set_attr "type" "vmtv,vload")
++   (set_attr_alternative "length" [(const_int 4)
++     (symbol_ref "mips_fetch_insns (operands[1]) * 4")])])
++
++(define_insn "vfpu_get"
++  [(set (match_operand:SF 0 "nonimmediate_operand" "=d,m")
++	(unspec:SF [(match_operand:V4SF 1 "register_operand" "v,v")
++		    (match_operand 2 "const_int_operand" "")]
++		   UNSPEC_VFPU_GET))]
++  "TARGET_VFPU"
++{
++  static char text[40];
++  int r = REGNO (operands[1]) - VFP_REG_FIRST;
++  sprintf (text, which_alternative ? "sv.s\tS%d%d%d.s,%%0" : "mfv\t%%0,S%d%d%d.s",
++	   r / 4, r % 4, (int) INTVAL (operands[2]));
++  return text;
++}
++  [(set_attr "type" "vmfv,vstore")
++   (set_attr_alternative "length" [(const_int 4)
++     (symbol_ref "mips_fetch_insns (operands[0]) * 4")])])
++
++(define_insn "vfpu_cmp"
++  [(set (match_operand:SI 0 "register_operand" "=d")
++	(unspec:SI [(match_operand:V4SF 1 "register_operand" "v")
++		    (match_operand:V4SF 2 "register_operand" "v")
++		    (match_operand 3 "const_int_operand" "")]
++		   UNSPEC_VFPU_CMP))]
++  "TARGET_VFPU"
++{
++  output_asm_insn (mips_output_vfpu (operands, INTVAL (operands[3])), operands);
++  return "vnop\;mfvc\t%0,$131";
++}
++  [(set_attr "type" "multi") (set_attr "length" "12")])
++
++;; A matrix: four columns that start at Cn00.  Memory moves go by columns
++;; from the start, so that each column is scheduled on its own.
++(define_expand "movv16sf"
++  [(set (match_operand:V16SF 0 "")
++	(match_operand:V16SF 1 ""))]
++  "TARGET_VFPU"
++{
++  if (mips_expand_movv16sf (operands))
++    DONE;
++})
++
++(define_insn_and_split "*movv16sf_vfpu"
++  [(set (match_operand:V16SF 0 "nonimmediate_operand" "=v,v,v,m")
++	(match_operand:V16SF 1 "general_operand" "v,G,m,v"))]
++  "TARGET_VFPU
++   && (register_operand (operands[0], V16SFmode)
++       || register_operand (operands[1], V16SFmode))"
++  { return mips_output_movv16sf (operands, which_alternative); }
++  "&& reload_completed && (MEM_P (operands[0]) || MEM_P (operands[1]))"
++  [(const_int 0)]
++{
++  mips_split_movv16sf (operands);
++  DONE;
++}
++  [(set_attr "type" "vmove,vmove,multi,multi")
++   (set_attr "length" "4,4,16,16")])
++
++(define_insn "vfpu_midt"
++  [(set (match_operand:V16SF 0 "register_operand" "=v")
++	(unspec:V16SF [(const_int 0)] UNSPEC_VFPU))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu_matrix (operands, "vmidt.q\t@M0"); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++(define_insn "vfpu_mmul"
++  [(set (match_operand:V16SF 0 "register_operand" "=&v")
++	(unspec:V16SF [(match_operand:V16SF 1 "register_operand" "v")
++		       (match_operand:V16SF 2 "register_operand" "v")]
++		      UNSPEC_VFPU))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu_matrix (operands, "vmmul.q\t@E0,@E1,@E2"); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++(define_insn "vfpu_tfm"
++  [(set (match_operand:V4SF 0 "register_operand" "=&v")
++	(unspec:V4SF [(match_operand:V16SF 1 "register_operand" "v")
++		      (match_operand:V4SF 2 "register_operand" "v")]
++		     UNSPEC_VFPU))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu_matrix (operands, "vtfm4.q\t@q0,@E1,@q2"); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])
++
++(define_insn "vfpu_htfm"
++  [(set (match_operand:V4SF 0 "register_operand" "=&v")
++	(unspec:V4SF [(match_operand:V16SF 1 "register_operand" "v")
++		      (match_operand:V4SF 2 "register_operand" "v")]
++		     UNSPEC_VFPU_LANE))]
++  "TARGET_VFPU"
++  { return mips_output_vfpu_matrix (operands, "vhtfm4.q\t@q0,@E1,@q2"); }
++  [(set_attr "type" "varith") (set_attr "length" "4")])

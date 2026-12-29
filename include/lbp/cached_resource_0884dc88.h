@@ -5,7 +5,8 @@
 #include "lbp/rd1c_rbtree.h"
 
 struct CacheEntry {
-    char unk_00[8];
+    int unk_00;
+    bool unk_04;
     int state;
     RequestHandle handle;
 };
@@ -23,7 +24,9 @@ struct CacheLoader;
 
 template <class Key>
 struct ResourceCache {
-    char unk_00[12];
+    int unk_00;
+    void (*dropped)(RequestHandle *, void *);   /* told of the entry that is put out */
+    void *context;
     CacheLoader *loader;
     CacheMap<Key> map;
 };

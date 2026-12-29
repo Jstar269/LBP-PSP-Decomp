@@ -1,0 +1,10 @@
+/* LBPMATCH module=EBOOT.BIN start=0x088d4084 end=0x088d40a4 symbol=FUN_088d4084 lang=c++ cc=gcc404xs-Os */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-s04, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+#include "lbp/selection_items_088d2940.h"
+extern "C" void FUN_088d4084(SelectionItem *self, bool on)
+{
+    if (on)
+        self->flags |= 0xc;
+    else
+        self->flags &= ~8;
+}

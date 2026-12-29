@@ -8,6 +8,8 @@ binaries. Run everything inside Linux (WSL Ubuntu 24.04 is what the recorded bui
 | Build | Made from | Used by profiles (`cc=` in `src/`, counts at commit time) |
 | --- | --- | --- |
 | `psp-gcc-4.0.4d` | GCC 4.0.4 + pspdev patch 65aaa94632 + changes 1-16 | `gcc404xs-Os` (**PRIMARY** since 2026-12-23), `gcc404xs-O2`, every `gcc404x*` profile |
+| `psp-gcc-4.0.4u` | 4.0.4d + the VFPU's registers and instructions behind `-mvfpu` (`VFPU.md`) | `gcc404u-Os`, `gcc404u-O2`: functions with vector code |
+| `psp-gcc-4.0.4v` | the first form of that change | none: its patches are the base of 4.0.4u |
 | `psp-gcc-4.0.4c` | GCC 4.0.4 + pspdev patch 65aaa94632 + project changes 1-6 | `gcc404c*`/`gcc404cs*`: the primary build from 2026-11-09 to 2026-12-23, kept to undo the migration and re-run any proof under it |
 | `psp-gcc-4.0.4x` | GCC 4.0.4 + pspdev patch 65aaa94632 + project changes 1-5 | `gcc404p*`/`gcc404ps*`: the primary build until 2026-11-09, kept to undo the migration and re-run any proof under it |
 | `psp-gcc-4.0.2x` | GCC 4.0.2 + pspdev patch 65aaa94632 + the three tuning changes (no ins-from-zero) | `gcc402x-Os` (989), `gcc402x-O2` (151), `gcc402x-O1` (104) |
@@ -117,7 +119,7 @@ rebuild, whose binaries equal the recorded ones); `build.sh` checks them before 
 ```sh
 export PSPDEV_BIN=/path/to/pspdev/bin            # required
 export LBP_GCC4_ROOT=$HOME/lbp-gcc4              # the prefix (this is the default); lbp-config.json gcc4_home
-sh toolchain/gcc4/build.sh all                   # or any of: 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.1.0s
+sh toolchain/gcc4/build.sh all                   # or any of: 4.0.2h 4.0.2x 4.0.4h 4.0.4x 4.0.4c 4.0.4d 4.0.4v 4.0.4u 4.1.0s
 sh toolchain/gcc4/check.sh                       # compare with the recorded builds
 ```
 
@@ -150,7 +152,7 @@ Settings: see the head of `build.sh` (`LBP_GCC4_WORK`, `LBP_GCC4_AS`, `JOBS` def
 `check.sh [build...]` does two comparisons:
 
 1. **Binaries**: every installed program against `expected-sha256.txt`, the recorded installs (the hashes
-   `data/toolchain-manifest.json` pins; all 36 non-link files there are in it).
+   `data/toolchain-manifest.json` pins).
 2. **Code generation**: `fingerprint.sh` compiles the 671 GCC 4.0.4 C torture compile tests (from the verified
    tarball; no game material) with the installed `psp-gcc -S -Os ...`, once as C and once as C++, and hashes all the
    assembly (about 1,000 of the 1,342 compiles succeed; the rest fail the same way every time); the result must equal
@@ -213,8 +215,9 @@ patch and these files. The Sony assembler and the pspdev binutils are not part o
 terms from the sources named above.
 
 `allegrex-sched-4.0.4d.md` also holds three lines (`alg_hilo`) of the Monster Hunter Freedom Unite decompilation
-(YggdrasziI, CC0-1.0). The five `invizimals-*.diff` files are the work of the Invizimals decompilation (YggdrasziI), taken unchanged under the
-GPL-3.0-or-later they carry; `allegrex-sched-4.0.4d.md` holds its latencies too. The `qsort` in
+(YggdrasziI, CC0-1.0). The five `invizimals-*.diff` files are the work of the Invizimals decompilation (YggdrasziI), taken unchanged
+under the GPL-3.0-or-later they carry; `allegrex-sched-4.0.4d.md` holds its latencies too. `allegrex-sched-4.0.4v.md` and
+`allegrex-sched-4.0.4u.md` begin with the lines of the 4.0.4d file, so both statements hold for them; their VFPU part is ours. The `qsort` in
 `invizimals-host-qsort-4.0.4.diff` is the 4.4BSD algorithm, BSD-3-Clause (The Regents of the University of California),
 which may be combined with GPL code.
 

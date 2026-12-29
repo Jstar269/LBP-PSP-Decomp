@@ -16,7 +16,7 @@ struct TextView {
         text = from;
         length = size;
     }
-    long long measure(const char *from);
+    long long measure(const char *from);   /* 64 bits: the calls in 0x089efc90 leave no register pair free after it */
 };
 
 extern "C" int FUN_08a9d790(const TextView &text);

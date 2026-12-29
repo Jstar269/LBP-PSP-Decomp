@@ -6,17 +6,12 @@
 
 extern "C" int memcmp(const void *, const void *, unsigned);
 
-/* The message of a content key carries the hash of its record. */
-struct HashedMessage : LockedRef {
-    int unk_08;
-    unsigned char hash[20];
-};
-
 struct ContentKey : IndexedMessage {
     ContentKey(const ContentKey &other) { FUN_0884d5f4(this, &other); }
     bool operator<(const ContentKey &other) const
     {
-        if (id != 0 || other.id != 0)
+        bool by_id = id != 0 || other.id != 0;
+        if (by_id)
             return id - other.id < 0;
         return memcmp(hash(), other.hash(), 20) < 0;
     }

@@ -1,15 +1,18 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08962884 end=0x08962908 symbol=FUN_08962884 lang=c99 */
 /* Reconstruction by an AI agent from the disassembly (lane lbp6b, Claude Sonnet 5.5); exact match verified; names and types await human review. */
-typedef struct Obj { int pad; unsigned flags; } Obj;
-typedef struct G { char pad[0x84]; Obj *obj; unsigned char busy; } G;
-extern G *DAT_08bf03b8;
-extern void FUN_0896270c(int a, Obj *o);
+/* The object at +0x84 of DAT_08bf03b8. */
+struct Obj_08962884 {
+int unk_00;
+unsigned flags;
+};
+#include "lbp/rd4b_dat08bf03b8.h"
+extern void FUN_0896270c(int a, struct Obj_08962884 *o);
 extern void FUN_089757c0(int id);
-extern void FUN_08961c74(int a, Obj *o);
+extern void FUN_08961c74(int a, struct Obj_08962884 *o);
 void FUN_08962884(int a)
 {
-  if (DAT_08bf03b8->busy == 0) {
-    Obj *o = DAT_08bf03b8->obj;
+  if (DAT_08bf03b8->unk_88 == 0) {
+    struct Obj_08962884 *o = DAT_08bf03b8->unk_84;
     unsigned f;
     FUN_0896270c(a, o);
     f = o->flags;

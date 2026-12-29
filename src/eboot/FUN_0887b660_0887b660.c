@@ -1,52 +1,39 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0887b660 end=0x0887b744 symbol=FUN_0887b660 lang=c99 */
-/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); MATCH-PENDING matching idiom: the two pointers are kept as int; exact match verified; names and types await human review. */
 
-extern int DAT_08bb0858;
-extern int DAT_08bb0868;
+#include "lbp/hash_request_0887a0fc.h"
+
+extern const char DAT_08bb0868[];
 extern int DAT_08bef8f4;
-
 extern void FUN_08ad3088(int *);
 extern void FUN_08ad2810(int *);
 extern void FUN_0894a260(void *);
 
-struct Ref {
-    void (**vt)(struct Ref *);
-    int count;
-};
-
-struct Obj {
-    void *vt;
-    unsigned char pad1[24];
-    struct Ref *r1;
-    int pad2;
-    struct Ref *r2;
-};
-
-void FUN_0887b660(struct Obj *self)
+void FUN_0887b660(struct HashRequest_0887a0fc *self)
 {
-    struct Ref *r;
+    struct CountedObject_0887a0fc *r;
 
-    r = self->r2;
-    self->vt = &DAT_08bb0858;
+    r = (struct CountedObject_0887a0fc *)self->unk_20.unk_04;
+    self->vtable = DAT_08bb0858;
     if (r != 0) {
         int c;
         FUN_08ad3088(&DAT_08bef8f4);
         c = --r->count;
         FUN_08ad2810(&DAT_08bef8f4);
         if (c == 0) {
-            r->vt[2](r);
+            r->vtable->unk_08(r);
         }
     }
-    r = self->r1;
+    r = (struct CountedObject_0887a0fc *)self->unk_1c;
     if (r != 0) {
         int c;
         FUN_08ad3088(&DAT_08bef8f4);
         c = --r->count;
         FUN_08ad2810(&DAT_08bef8f4);
         if (c == 0) {
-            r->vt[1](r);
+            r->vtable->unk_04(r);
         }
     }
-    self->vt = &DAT_08bb0868;
+    self->vtable = DAT_08bb0868;
     FUN_0894a260(self);
 }

@@ -10,7 +10,8 @@ adds or changes:
   binary          a binary file (git sees it as binary, or it holds a NUL byte), or a name the ignore rules keep
                   out for that reason (retail modules, objects, images of discs, archives, compilers, key files)
   place           a path that is never versioned: build/, try/, keys/, inputs/, campaign/, Ghidra projects and caches, lbp-config.json,
-                  the disc-derived files tools/lbppublish.py keeps private (DISC_DERIVED); also a change to the
+                  the disc-derived files tools/lbppublish.py keeps private (DISC_DERIVED) where the base does not
+                  version them, which is the case in the public repository; also a change to the
                   published function boundary list (FUNCTION_LISTS: the maintainers decide boundaries) or the
                   translation-unit map (UNIT_MAPS, tools/lbptu.py), or a change to or the deletion of the record
                   of figure corrections (data/figure-corrections.json: only the maintainer approves a correction and
@@ -42,6 +43,8 @@ adds or changes:
                   although the note itself names a lane or an AI tool, or the commit that wrote those words has an
                   Assisted-by line (CONTRIBUTING.md: the words mean a person did it). A Contributed-by line in that
                   commit names the contributor whose own source an agent applied
+  wip             a source the change adds to src/ while a near miss of the same function stays in wip/ (tools/lbplint.py
+                  finished_near_misses): the function is done, so the near miss is no lead any more
   gate            a unit file (include/lbp/units/) that is not in order, or a function of one that has a second
                   definition anywhere in the tree (tools/lbpgate.py unit_tree_findings);
                   a source the fake-match gate refuses (tools/lbpgate.py: asm that emits instructions, data
@@ -293,7 +296,8 @@ def check(repo: Path, base: str) -> list[str]:
         if Path(path).suffix.lower() in BINARY_SUFFIXES or path in binaries:
             refusals.append(f"binary   {path}: binary files and game data are never added")
             continue
-        if any(p.search(path) for p in NEVER) or path in lbppublish.DISC_DERIVED:
+        # the maintainers' tree versions its ledger and manifests, and every harvest writes them; the public one has none
+        if any(p.search(path) for p in NEVER) or (path in lbppublish.DISC_DERIVED and status == "A"):
             refusals.append(f"place    {path}: this path is never versioned")
             continue
         if path in ignored:
@@ -319,7 +323,7 @@ def check(repo: Path, base: str) -> list[str]:
             problems = report_problems(data) or report_differences(repo)
             if problems:
                 refusals.append(f"report   {path}: {problems[0]}")
-        elif len(data) > MAX_BYTES:
+        elif len(data) > MAX_BYTES and path not in lbppublish.DISC_DERIVED:     # the ledger grows with every proof
             refusals.append(f"size     {path}: {len(data):,} bytes (limit {MAX_BYTES:,})")
             continue
         if b"\0" in data:
@@ -362,6 +366,11 @@ def check(repo: Path, base: str) -> list[str]:
             found = lbpgate.refusals(lbpgate.check_file(file, repo))
             if found:
                 refusals.append(f"gate     {path}: " + "; ".join(str(f) for f in found)[:200])
+    # a match ends its near misses; one that an earlier change left is not this change's to answer for (lbplint.py lists it)
+    new = {path for status, path in changed if status == "A" and path.startswith("src/")}
+    refusals += [f"wip      {f}: a near miss of the function {src} matches; delete it in the same change"
+                 for f, sources in sorted(lbplint.finished_near_misses(repo).items()) if new.intersection(sources)
+                 for src in sources[:1]]
     # the unit files against the whole tree: a source the pull request leaves alone may define the same function
     refusals += [f"gate     {name}: {f}" for name, f in lbpgate.unit_tree_findings(repo)]
     return refusals

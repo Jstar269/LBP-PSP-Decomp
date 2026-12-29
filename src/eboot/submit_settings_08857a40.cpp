@@ -31,10 +31,7 @@ extern "C" void FUN_08857a40(Owner_08857a40 *owner)
     FileTaskRef task;
     FUN_0883b1bc(&task);
     FileTask *value = task.p;
-    PathKey key;
-    key.tag = FUN_08a9b8a4(&key, path);
-    key.path = path;
-    FUN_089211a8(value, &key);
+    FUN_089211a8(value, TextView(path));
     value = task.p;
     value->flags |= 0x80;
     value->unk_2c = owner->settings->first();

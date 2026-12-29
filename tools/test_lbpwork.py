@@ -2,6 +2,9 @@
 """lbpwork.py without a compiler or the retail module: every byte and source here is synthetic."""
 from __future__ import annotations
 
+import contextlib
+import io
+import pickle
 import sys
 import tempfile
 import types
@@ -33,6 +36,17 @@ class Listing(unittest.TestCase):
                 (0x08804008, "addiu v0,v0,1", "", False), (0x0880400C, "jr ra", "", True), (0x08804010, "nop", "", False)]
         self.assertEqual(W.compact(rows).splitlines(),
                          ["beqz a0,L04010; mv v0,0", "ai v0,v0,1", "L0400c:; jr ra; nop"])
+
+
+    def test_an_inventory_from_before_the_votes_had_their_name_is_made_again(self):
+        made = {"rows": {0x08804000: {"cc_votes": 3}}}
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.multiple(W, INV=Path(tmp) / "inv.pkl", build_inventory=lambda: made):
+            self.assertIs(W.inventory(), made)      # none saved yet
+            W.INV.write_bytes(pickle.dumps({"rows": {0x08804000: {}}}))
+            self.assertIs(W.inventory(), made)
+            W.INV.write_bytes(pickle.dumps({"rows": {0x08804000: {"cc_votes": 2}}}))
+            self.assertEqual(W.inventory()["rows"][0x08804000]["cc_votes"], 2)
 
 
 class Drafts(unittest.TestCase):
@@ -203,6 +217,44 @@ class Ship(unittest.TestCase):
             self.ship()
         self.assertEqual(list(self.dest.iterdir()), [])
         self.assertEqual(self.said[-1][:2], ("restore", "--staged"))
+
+    def near_misses(self):
+        wip = self.root / "wip"
+        wip.mkdir()
+        near, other = wip / "near.c", wip / "other.c"
+        near.write_bytes(f"/* LBPMATCH module={W.MODULE} start=0x08804100 end=0x08804108 symbol=f */\r\nint f;\n".encode())
+        other.write_text(f"/* LBPMATCH module={W.MODULE} start=0x08804200 end=0x08804208 symbol=g */\n", encoding="utf-8")
+        p = mock.patch.object(W.lbplint, "removable", lambda root, finished: (sorted(finished), {}))
+        p.start()
+        self.addCleanup(p.stop)
+        return near, other, near.read_bytes()
+
+    def test_a_near_miss_that_git_does_not_have_stays(self):
+        near, _other, was = self.near_misses()
+        with mock.patch.object(W.lbplint, "removable", lambda root, finished: ([], {f: "not committed" for f in finished})):
+            self.assertEqual(self.ship(), 0)
+        self.assertEqual(near.read_bytes(), was)
+        self.assertFalse([a for a in self.said if a[0] == "rm"])
+
+    def test_a_shipped_function_takes_its_near_miss_along(self):
+        near, other, _ = self.near_misses()
+        self.assertEqual(self.ship(), 0)
+        self.assertEqual((near.exists(), other.exists()), (False, True))
+        self.assertIn(("rm", "-q", "--cached", "--ignore-unmatch", "--", str(near)), self.said)
+
+    def test_a_refused_commit_brings_the_near_miss_back(self):
+        near, other, was = self.near_misses()
+
+        def git(*args):
+            self.said.append(args)
+            if args[0] == "commit":
+                raise SystemExit("REFUSED by a hook")
+            return ""
+        with mock.patch.object(W, "git", git), self.assertRaisesRegex(SystemExit, "by a hook"):
+            self.ship()
+        self.assertEqual(list(self.dest.iterdir()), [])
+        self.assertEqual(near.read_bytes(), was)
+        self.assertIn(str(near), next(a for a in self.said if a[0] == "restore"))
 
     def test_staged_files_of_others(self):
         self.staged = "include/lbp/x.h\n"

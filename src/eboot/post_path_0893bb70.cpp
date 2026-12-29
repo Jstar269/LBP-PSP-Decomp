@@ -4,18 +4,18 @@
 struct Owner_0893bb70 {
     char unk_00[644];
     int active;
-    PathKey key;
+    TextView key;
 };
 extern "C" void FUN_08875020(TaskRef *);
-extern "C" void FUN_08a9c6b0(PathKey *, int);
+extern "C" void FUN_08a9c6b0(TextView *, int);
 
 extern "C" void FUN_0893bb70(Owner_0893bb70 *owner)
 {
     if (owner->active) {
         TaskRef task;
         FUN_08875020(&task);
-        PathKey key = owner->key;
-        FUN_08942958(task.p, &key);
+        TextView key = owner->key;
+        FUN_08942958(task.p, key);
         FUN_0892edf4(DAT_08bedb18, TaskRef(task), 13, 12);
     }
     owner->active = 0;

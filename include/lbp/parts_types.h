@@ -7,7 +7,10 @@ struct PackedWords {
 };
 struct ExpandedParts {
   unsigned int n;
-  unsigned sign, rest[4];
+  unsigned sign;
+  int normal_exp;
+  unsigned pad_0c;
+  unsigned long long fraction;
 };
 extern void FUN_08b978f8(struct PackedWords *in, struct ExpandedParts *out);
 

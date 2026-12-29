@@ -128,7 +128,7 @@ extern "C" void FUN_0886e970(FileCallbackResult **result, PathTaskOwner *owner)
         FUN_08ba0868(path, sizeof(path), "%s/grsnp%d%s", DAT_08bdbdd0, owner->index, DAT_08bdbe1c);
         FileTaskRef task;
         FUN_0883b1bc(&task);
-        PathKey key;
+        TextView key;
         FUN_089211a8(task.p, (key.tag = FUN_08a9b8a4(&key, path), key.path = path, &key));
         task.p->callback = FUN_0886ed7c;
         task.p->unk_50 = FUN_0886dba8;

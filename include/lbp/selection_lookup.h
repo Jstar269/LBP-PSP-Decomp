@@ -6,7 +6,7 @@ inline SelectionSlot *selectionSlot(SelectionManager *manager, int handle)
 {
     return handle == 0xffff ? 0 : &manager->slots[handle & 0xffff];
 }
-inline void *selectedItem(SelectionManager *manager)
+inline SelectionItem *selectedItem(SelectionManager *manager)
 {
     SelectionSlot *slot = selectionSlot(manager, manager->index);
     return slot ? slot->item : 0;

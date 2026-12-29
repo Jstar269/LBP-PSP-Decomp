@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089db74c end=0x089db868 symbol=FUN_089db74c lang=c99 cc=gcc404xs-Os */
-/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/FUN_08974660.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22tb, GPT-6.3 Astra), after src/eboot/event_dispatch_08974660.cpp; exact match verified; names and types await human review. */
 #include "lbp/events_types.h"
 struct Selector_089db74c {
     char unk_00[8];

@@ -11,7 +11,8 @@ struct ChainNode {
 };
 
 struct ChainOwner {
-  char pad[0xc];
+  const void *vt;
+  char unk_04[8];
   struct ChainNode head;     /* +0xc: sentinel */
 };
 

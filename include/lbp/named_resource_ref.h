@@ -16,12 +16,21 @@ extern "C" {
 }
 extern void *DAT_08be84a8;
 
+/* The service of a resource (BoundService in bound_resource.h, for C); only the slot at +28 is known here. */
+struct ResourceService {
+    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4();
+    virtual void s5(); virtual void s6();
+    virtual void bind(void (*callback)(), void *owner, int, int);
+};
+
 struct NamedResource {
     NamedResourceOps *ops;
     unsigned key;
     unsigned refs;
     unsigned unk_0c[2];
     unsigned lock;
+    char unk_18[144];
+    ResourceService *service;
 
     void retain() {
         FUN_08ad3088(&lock);

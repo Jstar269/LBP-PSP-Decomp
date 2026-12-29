@@ -1,6 +1,8 @@
 #ifndef LBP_CAPTION_SLOTS_H
 #define LBP_CAPTION_SLOTS_H
-/* Caption slots and menu construction helpers. */
+/* Caption slots and menu construction helpers, for C sources. CaptionResources and CaptionInit are LabelContext and
+   LabelText of screen_layout.h, which is C++. */
+#include "lbp/caption_menu.h"
 struct MenuItem;
 struct MenuGroup;
 struct ScreenLabel;
@@ -9,18 +11,15 @@ struct LabelStyle;
 struct CaptionResources {
     unsigned unk_00;
     struct LabelStyle *style;
+    struct LabelStyle *screen_style;
 };
 
-struct CaptionSlots {
-    struct ScreenLabel **data;
-    short first;
-    short count;
+/* A caption and a second text; FUN_089af2dc makes one menu item of each pair. */
+struct TextPair {
+    const unsigned short *first;
+    const unsigned short *second;
 };
-
-struct CaptionMenu {
-    unsigned char unk_00[0x30];
-    struct CaptionSlots slots;
-};
+extern struct MenuGroup *FUN_089af2dc(const struct TextPair *const *pairs, int count, struct MenuGroup *group);
 
 struct CaptionRef {
     void *object;
@@ -35,6 +34,7 @@ struct CaptionInit {
 
 extern struct CaptionResources *DAT_08be85fc;
 extern void *FUN_08a9e838(unsigned);
+extern const unsigned short *FUN_08970dbc(struct CaptionResources *, int);
 extern void FUN_089d2804(struct ScreenLabel *, struct LabelStyle *, int, int);
 extern void FUN_0897633c(struct CaptionInit *, const unsigned short *);
 extern void FUN_089d1dfc(struct ScreenLabel *, const struct CaptionInit *, unsigned char);

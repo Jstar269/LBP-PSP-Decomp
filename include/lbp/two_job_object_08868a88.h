@@ -16,13 +16,15 @@ struct Job_08868a94 : Mid_08849d04 {
 };
 struct Obj_08868a94 : Base_088794c4 {
     Job_08868a94 first;
-    char unk_1b0[4];
+    int state;
     Job_08868a94 second;
     TiXmlDocument document;
-    PostedRef *job;
+    TiXmlNode *list;
+    char started;
+    int unk_2ec;
     virtual bool s2();
     virtual ~Obj_08868a94() {
-        if (job) job->destroy();
+        delete list;
     }
 };
 #endif

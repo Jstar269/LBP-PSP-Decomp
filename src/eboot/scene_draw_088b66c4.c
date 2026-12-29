@@ -1,10 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088b66c4 end=0x088b67f0 symbol=FUN_088b66c4 lang=c99 */
 /* Reconstruction by an AI agent from the disassembly (lane lbp-gameplay-state, Claude Sonnet); exact match verified; names and types await human review. */
-struct Pool {
-  int *begin;
-  int *end;
-  int capacity;
-};
+#include "lbp/rd4a_gecmd.h"
 struct Scope {
   int words[56];
 };
@@ -19,7 +15,6 @@ struct Globals {
   unsigned char flag_199;
 };
 
-extern struct Pool *DAT_08bdc188;
 extern void *DAT_08bf5e44;
 extern void *DAT_08bf7304;
 
@@ -42,13 +37,8 @@ extern void FUN_089ea93c(struct Scope *);
 void FUN_088b66c4(struct Hud *self)
 {
   struct Scope scope;
-  int capacity = DAT_08bdc188->capacity;
-  int used = 0;
 
-  if (DAT_08bdc188->end != 0) {
-    used = (char *)DAT_08bdc188->end - (char *)DAT_08bdc188->begin;
-  }
-  if (0x6000 < capacity - used) {
+  if ((int)DAT_08bdc188->size - cmdListUsed(DAT_08bdc188) > 0x6000) {
     void *item;
 
     FUN_089ea928(&scope);

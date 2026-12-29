@@ -356,10 +356,12 @@ if os.environ.get("FAKE_WSL_PLAN"):
 #   diednone  the same without an object
 #   broken    the same as died with an ordinary error in the log and status 1
 #   status0 to status3  the batch runs, then the first exit status is gone, unreadable, empty or 1; the call succeeds
+#             (the in-memory form of a step returns its files in one stream: died changes them there, and no other mode
+#             that touches files fits it)
 #   misread   the toolchain hashing runs, the hash of the first psp-ld comes back wrong; the call succeeds
 #   misreads  the same, wrong in a different way each time
 FAKE_WSL = r"""
-import json, os, pathlib, re, subprocess, sys
+import io, json, os, pathlib, re, subprocess, sys, tarfile
 plan = json.loads(os.environ["FAKE_WSL_PLAN"])
 calls = pathlib.Path(os.environ["FAKE_WSL_CALLS"])
 pending = calls.with_name("pending.json")
@@ -403,6 +405,16 @@ if mode.startswith("misread"):
     r = subprocess.run(["wsl.exe", *args], capture_output=True)
     digit = b"%x" % (len(steps) if mode == "misreads" else 0)
     sys.stdout.buffer.write(re.sub(rb"(?m)^(F \S+ )[0-9a-f]{8}(\w+  .*psp-ld)$", rb"\g<1>" + digit * 8 + rb"\g<2>", r.stdout, count=1))
+    sys.exit(r.returncode)
+if mode == "died" and name.endswith(".memory.sh"):
+    r = subprocess.run(["wsl.exe", *args], capture_output=True)
+    crash = {"0/compile.log": lambda d: b"Aborted (core dumped)\n", "0/compile.status": lambda d: b"134\n",
+             "0/obj.o": lambda d: d + b"left by the crash"}
+    with tarfile.open(fileobj=io.BytesIO(r.stdout)) as t, tarfile.open(fileobj=sys.stdout.buffer, mode="w|") as out:
+        for m in t:
+            data = crash.get(m.name, lambda d: d)(t.extractfile(m).read())
+            m.size = len(data)
+            out.addfile(m, io.BytesIO(data))
     sys.exit(r.returncode)
 if mode == "include":
     sys.stderr.write("cannot copy include/ into WSL\n")
@@ -448,11 +460,12 @@ os._exit(-1)
 
 
 class WslOutages(GateCase):
-    """A step is repeated only when wsl.exe failed and measured nothing (lbppromote.py, WSL OUTAGES)."""
+    """A step is repeated only when wsl.exe failed and measured nothing (lbppromote.py, WSL OUTAGES). The steps run the plain
+    way, whose jobs leave files as they go; the tests named in_memory look at the other form, which leaves all or nothing."""
     outages_are_faked = True
 
     def outage(self, step: str, times: int, mode: str = "timeout", *rels: str,
-               command: tuple = ()) -> subprocess.CompletedProcess:
+               command: tuple = (), in_memory: bool = False) -> subprocess.CompletedProcess:
         rels = rels or (NEW, NEW_BIG)
         self.copy(*(r for r in rels if not (self.dir / r).exists()))
         hook = self.dir / "try" / "hook"
@@ -463,7 +476,7 @@ class WslOutages(GateCase):
         self.log.unlink(missing_ok=True)
         (hook / "pending.json").unlink(missing_ok=True)
         return self.sb.gate(*(command or ("promote", *rels)), env={
-            "PYTHONPATH": str(hook), "FAKE_WSL": str(hook / "fake_wsl.py"), "FAKE_WSL_CALLS": str(self.log),
+            "LBP_IN_MEMORY": str(int(in_memory)), "PYTHONPATH": str(hook), "FAKE_WSL": str(hook / "fake_wsl.py"), "FAKE_WSL_CALLS": str(self.log),
             "FAKE_WSL_PLAN": json.dumps({"step": step, "times": times, "mode": mode})})
 
     def calls(self, step: str) -> int:
@@ -484,6 +497,25 @@ class WslOutages(GateCase):
     def test_no_outage_records_nothing(self) -> None:
         self.assertPromoted(self.outage("link", 0))
         self.assertEqual((self.calls("link"), self.calls("probe"), self.retries(NEW)), (1, 0, []))
+
+    def test_a_step_that_fails_in_memory_runs_the_plain_way(self) -> None:
+        r = self.outage(r"\w+\.\d+\.memory", 3, in_memory=True)
+        self.assertPromoted(r)
+        self.assertEqual([self.calls(s) for s in ("compile", "link", "own", "probe")], [2, 2, 2, 0])
+        self.assertEqual(self.retries(NEW), [])         # nothing was dropped: the plain way measured it
+
+    def test_an_outage_that_goes_on_after_the_in_memory_step_is_repeated(self) -> None:
+        self.assertPromoted(self.outage("link", 2, in_memory=True))
+        self.assertEqual((self.calls("link"), self.calls("probe")), (3, 1))
+        self.assertEqual(self.retries(NEW), [("matcher 1/1", 1, "Wsl/Service/WSAETIMEDOUT")])
+
+    def test_a_compiler_crash_in_memory_is_retried_once(self) -> None:
+        for step, stage in (("compile", "matcher"), ("own", "own-compile")):
+            with self.subTest(step=step):
+                self.sb.git("checkout", "-q", "--", "data")
+                self.assertPromoted(self.outage(step, 1, "died", in_memory=True))
+                self.assertEqual((self.calls(step), self.calls("probe")), (2, 0))
+                self.assertEqual(self.crashes(NEW), [(stage, "Aborted", True)])
 
     def test_link_step_fails_once(self) -> None:
         self.assertPromoted(self.outage("link", 1))

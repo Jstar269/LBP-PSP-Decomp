@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08896dd0 end=0x08896f84 symbol=_ZN10UniqueTreeI12Key_08896dd016Members_08896dd0E11insert_hintE12TreeIteratorRKS0_ lang=c++ cc=gcc404xs-Os */
-/* Clone of src/eboot/tree_name_hint_0887a564.cpp (lbpclone.py tag a1224b): addresses substituted; exact match verified; names and types await human review. */
+/* Clone of src/eboot/tree_name_hint_0887a564.cpp (lbpclone.py tag a1224b): addresses substituted; exact match verified; MATCH-PENDING matching idiom: strcmp is called by its address, so that GCC does not treat it as pure; names and types await human review. */
 /* Reconstruction by an AI agent from the disassembly (lane lbp22gb, GPT-6.3 Astra); exact match verified; names and types await human review. */
 #include "lbp/std_tree.h"
 

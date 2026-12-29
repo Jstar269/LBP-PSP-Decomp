@@ -169,7 +169,8 @@ A source that started from a generated candidate names the generator tag.
   `Mechanical translation of the disassembly (m2c <commit>, lbpm2c.py tag X)`,
   `Clone of src/... (lbpclone.py tag X)`, `Clone of hst-decomp src/... (lbpxclone.py tag X)` and
   `Library source: newlib <release> <dir>/<file>.c function <name>, ...`; the zlib sources name their release first
-  (`zlib 1.2.3 (zlib.net, <archive> md5 <digest>), <file>.c; ...`). `Template instance of src/... (...)` marks the static
+  (`zlib 1.2.3 (zlib.net, <archive> md5 <digest>), <file>.c; ...`), and those of the GNU runtime name the library
+  (`Library source: libgcc (GCC 4.0.4) gcc/unwind-dw2.c function <name>, ...`, also `libstdc++` and `libiberty`). `Template instance of src/... (...)` marks the static
   initialisers that a script of ours wrote from a matched one.
 
 A one-line pointer comment may sit between the header and the note; nothing else may. `python tools/lbplint.py` and
@@ -222,6 +223,8 @@ To see whether a near miss already computes what retail computes, run `python to
 `python tools/lbpcheck.py <file>`, and put its verdict in the trailing comments. `SAME_RESULTS` ("behaves like the
 original on N states") is a lead, not a match, and `SAME_TO_CALL` a weaker one (the same up to a call): only EXACT
 counts (docs/GUIDE.md, "Behavioural check of a near miss").
+
+Look the difference up in [docs/NEAR-MISS-RULES.md](docs/NEAR-MISS-RULES.md) first: it lists what cured the solved ones.
 
 ## Compiler notes
 

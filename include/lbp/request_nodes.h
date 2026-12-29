@@ -4,7 +4,10 @@
 #include "lbp/request_handle.h"
 #include "lbp/locked_tree_heap.h"
 #include "lbp/rd3b_list.h"
+#ifndef LBP_PLACEMENT_NEW
+#define LBP_PLACEMENT_NEW
 inline void *operator new(unsigned, void *p) throw() { return p; }
+#endif
 extern "C" void *FUN_08adbb84(SysHeap *, unsigned);
 extern "C" void FUN_08b88fac(void *, void *);
 template<class Node> inline Node *allocateRequestNode() {

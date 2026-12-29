@@ -2,6 +2,10 @@
 #define LBP_GRID_CELL_CLEANUP_H
 /* Destructor cleanup for grid list types. */
 #include "lbp/grid_list_types.h"
+#ifdef __cplusplus
+extern "C"
+#endif
+void FUN_089df2b8(struct TbGrid *);     /* the destructor of the grid's base (ChildGrid in lbp/grid_child_cleanup.h) */
 
 inline void destroyGridCells(struct TbGrid *grid)
 {

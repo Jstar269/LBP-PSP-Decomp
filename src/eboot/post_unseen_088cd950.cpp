@@ -1,5 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cd950 end=0x088cda1c symbol=FUN_088cd950 lang=c++ cc=gcc404xs-Os */
 /* Reconstruction by an AI agent from the disassembly (lane ad1227-m03, Claude Code, Claude Sonnet 5.6); exact match verified; names and types await human review. */
+#include "lbp/screen_08beee0c.h"
 struct Node_088cd950 {
     Node_088cd950 *next;
     Node_088cd950 *prev;
@@ -29,9 +30,7 @@ struct Event_088cd950 {
     unsigned char flag;
     char unk_05[27];
 };
-struct Editor_088cd950;
-extern Editor_088cd950 *DAT_08beee0c;
-extern "C" void FUN_088e666c(Editor_088cd950 *editor, int kind, Event_088cd950 *event);
+extern "C" void FUN_088e666c(Screen_088ebf44 *screen, int kind, Event_088cd950 *event);
 
 extern "C" unsigned int FUN_088cd950(Seen_088cd950 *self, List_088cd950 *list, unsigned int limit)
 {

@@ -11,12 +11,7 @@ extern "C" void FUN_08a4c794(ProfileSaveOwner *self)
   FUN_088ea950(&task);
   AsyncTask *t0 = task.p;
   if (t0) {
-    PathKey key;
-    void *path = self->path[1];
-    int tag = FUN_08a9b8a4(&key, path);
-    key.path = path;
-    key.tag = tag;
-    FUN_08942958(t0, &key);
+    FUN_08942958(t0, TextView(self->path[1]));
     task.p->callback = FUN_08a4d090;
     task.p->owner = self;
     void *mgr = DAT_08bedb18;

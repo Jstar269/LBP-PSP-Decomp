@@ -444,7 +444,7 @@ def figures(kept_sources: set[str], classes: dict[str, str], regions: dict, inve
 
 PROGRESS_BADGE, PLATFORM_BADGE, PLATFORM = "docs/progress-badge.svg", "docs/platform-badge.svg", "UCUS98744"
 REPO = "https://github.com/Jstar269/lbp-psp-decomp"
-CHECKS = f"{REPO}/actions/workflows/github-code-scanning/codeql"
+CHECKS = f"{REPO}/actions/workflows/codeql.yml"
 
 
 def headline(figs: dict) -> tuple[str, str]:

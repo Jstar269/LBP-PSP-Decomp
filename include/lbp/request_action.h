@@ -1,21 +1,14 @@
 #ifndef LBP_REQUEST_ACTION_H
 #define LBP_REQUEST_ACTION_H
-/* A request created from an argument and started through virtual slot seven. */
+/* A memory stream of the given size, kept in a slot; its buffer is asked for at once. */
 #include "lbp/request_handle.h"
-struct RequestAction : PostedRef {
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void start();
-};
+#include "lbp/text_stream_0885b0f4.h"
 extern "C" void FUN_0887367c(void *, void *);
 inline void startRequestAction(void *arg, RequestHandle &slot)
 {
     PostedRef *task = FUN_08a9e838(68);
     FUN_0887367c(task, arg);
     slot = RequestHandle(task);
-    static_cast<RequestAction *>(task)->start();
+    static_cast<TextStream *>(task)->data();
 }
 #endif

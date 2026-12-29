@@ -15,8 +15,14 @@ struct VisualHandle { int unk_00; struct VisualData *data; };
 struct VisualContext {
     char unk_00[24];
     struct BoundResource *ref;
-    char unk_1c[656];
+    char unk_1c[56];
+    struct BoundResource *icon;     /* +0x54 */
+    char unk_58[580];
+    int region;
+    char unk_2a0[12];
     struct VisualHandle *primary, *secondary;
+    struct MenuPanelStyle *panelStyle; /* lbp/menu_resources_089b3d84.h */
+    struct MenuBoxStyle *boxStyle;
 };
 extern struct VisualContext *DAT_08be85fc;
 extern void *FUN_08a9e838(int);

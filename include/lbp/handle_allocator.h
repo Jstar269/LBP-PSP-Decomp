@@ -4,7 +4,8 @@
 #include "lbp/rd2a_refobj.h"
 
 struct HandleAllocator {};
-extern "C" void FUN_08974408(RefCounted **, int, const HandleAllocator &);
-extern "C" void *FUN_089c7cf4(void *, int, RefCounted **);
+struct MessageHandle;
+extern "C" MessageHandle FUN_08974408(int, const HandleAllocator &);   /* makes a message */
+extern "C" void *FUN_089c7cf4(void *, int, const MessageHandle &);
 extern "C" void FUN_08970b6c(RefCounted *);
 #endif

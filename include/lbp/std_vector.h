@@ -8,13 +8,17 @@ extern char DAT_08bb1b40[];   /* "vector::reserve" */
 extern char DAT_08bac178[];   /* "vector::_M_fill_insert" */
 extern "C" {
     void FUN_08b886b0(const char *) __attribute__((noreturn));      /* std::__throw_length_error */
+    void FUN_08b887b0(const char *) __attribute__((noreturn));      /* std::__throw_out_of_range */
     void FUN_08b8829c() __attribute__((noreturn));                  /* std::__throw_bad_alloc */
     void *FUN_08a9e838(unsigned size);                              /* operator new */
     void FUN_08a9e0cc(void *p);                                     /* operator delete */
     void *FUN_08b9e8cc(void *to, const void *from, unsigned size);  /* memmove */
 }
 
+#ifndef LBP_PLACEMENT_NEW
+#define LBP_PLACEMENT_NEW
 inline void *operator new(unsigned, void *at) throw() { return at; }
+#endif
 
 inline const unsigned &larger(const unsigned &a, const unsigned &b) { return a < b ? b : a; }
 

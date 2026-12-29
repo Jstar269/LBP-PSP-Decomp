@@ -1,5 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088fa108 end=0x088fa28c symbol=FUN_088fa108 lang=c99 cc=gcc404xs-Os */
 /* Reconstruction by an AI agent from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/assign_counted_pair_088f9fa8.c; exact match verified; names and types await human review. */
+#include "lbp/dat_08bf7304.h"
+#include "lbp/global_08a50fbc.h"
 struct Counted_088fa108;
 
 struct CountedVtbl_088fa108 {
@@ -27,14 +29,8 @@ struct Holder_088fa108 {
     unsigned char flag;
 };
 
-struct Globals_088fa108 {
-    char pad_00[0x24c];
-    int key;
-};
 
-extern struct Globals_088fa108 *DAT_08bf7304;
-extern void FUN_08a50fbc(void);
-extern void FUN_08a2f570(struct Counted_088fa108 **out, int key);
+extern void FUN_08a2f570(struct Counted_088fa108 **out, void *key);
 
 static inline void Release(struct Counted_088fa108 *p)
 {
@@ -59,10 +55,10 @@ int FUN_088fa108(void *unused, struct Holder_088fa108 **holderp, struct Counted_
 {
     struct Holder_088fa108 *holder;
     struct Counted_088fa108 *tmp;
-    int key;
+    void *key;
 
     FUN_08a50fbc();
-    key = DAT_08bf7304->key;
+    key = DAT_08bf7304->unk_24c;
     if (*holderp == 0) {
         FUN_08a2f570(&tmp, key);
         Assign((struct Counted_088fa108 **)holderp, tmp);

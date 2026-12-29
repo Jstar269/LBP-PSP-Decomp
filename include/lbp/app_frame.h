@@ -107,6 +107,8 @@ struct AppViewport {
   AppViewport(int x, int y, const AppDisplayMode &m) { FUN_08a22ce8(this, x, y, m.width, m.height); }
 };
 
+struct PathTarget;
+
 struct App {
   unsigned char unk_00;         /* +0x000 */
   unsigned char unk_01;
@@ -120,7 +122,7 @@ struct App {
   int unk_148;                  /* +0x148 */
   AppDisplayMode mode;          /* +0x14c */
   AppViewport viewport;         /* +0x168 */
-  int unk_178;                  /* +0x178 */
+  void *unk_178;                /* +0x178: freed at the end */
   int unk_17c;                  /* +0x17c */
   float lastTime;               /* +0x180: milliseconds, previous frame */
   float time;                   /* +0x184: milliseconds, this frame */
@@ -135,7 +137,7 @@ struct App {
   unsigned char unk_199;
   char unk_19a[2];
   AppMap map;                   /* +0x19c: tree header at +0x1a0, root +0x1a4, count +0x1b0 */
-  char unk_1b4[4];
+  struct PathTarget *unk_1b4;   /* +0x1b4: takes three paths (0x0883f838) */
   int region;                   /* +0x1b8 */
   App();
   ~App() { map.Clear(); }

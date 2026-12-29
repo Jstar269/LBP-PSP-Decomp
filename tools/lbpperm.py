@@ -2,14 +2,16 @@
 """Random-mutation search ("permuter") for near-miss sources.
 
     python tools/lbpperm.py --tag p1 [--max-diff 8] [--rounds 12] [--mutants 16] [--parallel 2] [--limit N]
-                            [--wip] [--no-profiles] [--sideways 0.02] [--restart 0.15] [wip/file ...]
+                            [--wip] [--no-types] [--no-profiles] [--sideways 0.02] [--restart 0.15] [wip/file ...]
 
 Weighted score idea and penalty constants from simonlindholm/decomp-permuter (MIT); no code copied.
 
 Seeds: each unmatched function's few best MISMATCH candidates from try/gen-*/summary-*.json; with --wip also every
 top-level wip/ near miss (header on the first line after lbplane.wip_text, no extra= or helpers=, a known cc=; the
 words left of try/nearmiss-report.json, when tools/lbpnearmiss.py wrote one, is its pre-score for --pre-diff); with
-files named, only those files (any words left). Every seed is recompiled under a unique name and scored.
+files named, only those files (any words left). No seed is a starter
+function of data/starter-issues.json, and a named file of one is refused. Every seed is recompiled under a unique name
+and scored.
 
 Score (the search objective): our linked function words against the retail words, aligned on the register-masked
 words (tools/lbpnearmiss.regmask): an aligned pair that differs only in register fields costs REGALLOC (5); a word
@@ -34,6 +36,12 @@ Unit files (include/lbp/units/, tools/lbpgate.py): a near miss that holds only i
 unit file is searched in the text of that file. Only the function below the address line of the header's start is changed;
 one that is a template instantiation has no body there and is not searched. An exact variant is proposed as the whole
 unit file (`<near miss>.<unit file>`), whose other functions stand as they were.
+
+Type phase (before the rounds; --no-types skips it): every variant of a seed that changes ONE type of the file's own
+declarations (type_variants: the return type of a declared function, a struct member to a pointer, an enum or bool, a
+global to const), then the same from the best one, up to TYPE_TURNS times. A few of the mutations of the rounds
+(TYPE_RATE) change a type too. The types found this way are a lead for the real ones: give an enum or a pointer that
+settles a function its proper name and declaration.
 
 Profile phase (the GCC analogue of hstnearperm.py's MWCC pragma phase; --no-profiles skips it): after the rounds, the
 best text of every open seed is compiled once under each other LOCKED compiler profile of
@@ -78,6 +86,7 @@ SIGN = {"int": "uint", "uint": "int", "char": "uchar", "uchar": "char", "short":
 REGALLOC, REORDER, INDEL = 5, 60, 100
 FAILED = 1_000_000          # weighted score of a variant that did not reach the comparison
 FAILED_WORDS = 10_000
+TYPE_RATE, TYPE_TURNS = 0.15, 4
 SIDEWAYS = 0.02             # chance of accepting an equal-score variant
 RESTART = 0.15              # chance of building a variant from the best text instead of the current one
 
@@ -674,6 +683,75 @@ MUTATIONS = [
 ] + NEW_MUTATIONS
 
 
+# ---- types: what the compiler's order of loads, stores and calls depends on ----
+# GCC orders two memory accesses by the types of the objects (type-based aliasing), and a call by whether it returns a
+# value, so a pair that stays swapped in every statement order often has one wrong type. Found on 56 near misses
+# (docs/NEAR-MISS-RULES.md, "Types decide the order of loads and stores").
+_WORD = r"(?:unsigned int|unsigned|signed int|int|uint|undefined4|long|[su]32)"
+_BYTE = r"(?:unsigned char|signed char|char|uchar|undefined1|undefined|byte|[su]8)"
+RECORD = re.compile(r"\b(?:struct|class|union)\b[^;{}()]*\{")
+FIELD = re.compile(rf"(?:(?<=[;{{}}:])|(?<=\*/))(\s*)({_WORD}|{_BYTE}|(?:const\s+)?(?:struct\s+)?\w+\s*\*)\s*(\w+(?:\s*,\s*\w+)*)\s*;")
+PROTO = re.compile(rf'^([ \t]*(?:extern\s+(?:"C"\s+)?)?)(void\s*\*|void|{_WORD}|bool|_Bool)(\s*)(\w+\s*\([^;{{}}]*\)\s*;)', re.M)
+GLOBAL = re.compile(r'^([ \t]*extern\s+(?:"C"\s+)?)(const\s+)?(\w[\w \t]*?)(\s*\**\s*)(const\s+)?(\w+(?:\[[^\]\n]*\])*\s*;)', re.M)
+
+
+def record_spans(text: str) -> list[tuple[int, int]]:
+    """(from, to) of the text between the braces of every struct, class and union, outermost ones only."""
+    out, pos = [], 0
+    while m := RECORD.search(text, pos):
+        depth, k = 1, m.end()
+        while k < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[k], 0)
+            k += 1
+        out.append((m.end(), k - 1))
+        pos = k
+    return out
+
+
+def type_variants(text: str, symbol: str | None = None) -> list[str]:
+    """Every text that differs from this one in one type: what a declared function returns (nothing, int, a pointer, bool),
+    what a word of a struct holds (int, a pointer, an enum) or a byte (bool), and whether a global is const. Only the file's
+    own declarations above the function; none for a unit file, whose types other functions share."""
+    if UNIT_OPENED.search(text):
+        return []
+    try:
+        top = body_range(text, symbol)[0]
+    except StopIteration:
+        return []
+    end = len("\n".join(text.split("\n")[:top - 1]))
+    truth = "bool" if re.search(r"\blang=c\+\+", text.split("\n", 1)[0]) else "_Bool"
+    out = []
+
+    def put(m: re.Match, new: str) -> None:
+        out.append(text[:m.start()] + new + text[m.end():])
+
+    for m in PROTO.finditer(text, 0, end):
+        own = re.sub(r"\s+", "", m[2])
+        for new in ("void", "int", "void *", truth):
+            if new.replace(" ", "") != own:
+                put(m, f"{m[1]}{new}{'' if new.endswith('*') else ' '}{m[4]}")
+    for m in GLOBAL.finditer(text, 0, end):
+        if m[3].split()[0] not in ("struct", "class", "union", "enum", "void") or "*" in m[4] or m[6].startswith("DAT"):
+            pointer = "*" in m[4]
+            const = m[5] if pointer else m[2]
+            put(m, f"{m[1]}{m[2] or '' if pointer else '' if const else 'const '}{m[3]}{m[4]}"
+                   f"{('' if const else 'const ') if pointer else ''}{m[6]}")
+    for lo, hi in record_spans(text[:end]):
+        for m in FIELD.finditer(text, lo, hi):
+            names = [n.strip() for n in m[3].split(",")]
+            for k, name in enumerate(names):
+                if "*" in m[2]:
+                    news = [f"int {name}"]
+                elif re.fullmatch(_BYTE, m[2]):
+                    news = [f"{truth} {name}"]
+                else:
+                    news = [f"void *{name}", f"enum {{ {name}_0 }} {name}"]
+                for new in news:
+                    put(m, m[1] + " ".join(f"{new};" if j == k else f"{m[2]}{'' if m[2].endswith('*') else ' '}{n};"
+                                           for j, n in enumerate(names)))
+    return [t for t in dict.fromkeys(out) if t != text]
+
+
 # ---- where to mutate: the header symbol's definition ----
 _STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 _SIG_PREFIX = re.compile(r'^[\w\s\*&:<>,~"]*$')
@@ -805,6 +883,10 @@ def body_range(text: str, symbol: str | None = None) -> tuple[int, int]:
 
 
 def mutate(text: str, rng: random.Random, symbol: str | None = None) -> str | None:
+    if rng.random() < TYPE_RATE:
+        texts = type_variants(text, symbol)
+        if texts:
+            return rng.choice(texts)
     lines = text.split("\n")
     try:
         lo, hi = body_range(text, symbol)
@@ -1018,6 +1100,42 @@ def profile_variants(text: str, locked: list[str], primary: str) -> list[tuple[s
     return [(p, S.set_cc(text, p)) for p in locked if p != own]
 
 
+def type_phase(work: Path, tag: str, state: dict, keys: list, run: Runner, on_exact: Callable[[tuple, Path, str], None],
+               accepted: dict, turns: int = TYPE_TURNS) -> tuple[int, int]:
+    """Before the random rounds: every one-type variant of each open seed, then of the best of them, and so on while one
+    lowers the score. Returns (exact ones, compiles)."""
+    found = compiles = 0
+    active = [k for k in keys if k not in accepted]
+    for turn in range(turns):
+        files, owner = [], {}
+        for idx, key in enumerate(active):
+            st = state[key]
+            for k, text in enumerate(type_variants(st["text"], st["symbol"])):
+                path = work / f"types{turn}" / f"{tag}_t{idx:04d}_{key[1]:08x}_v{k:03d}{st['suffix']}"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8", newline="\n")
+                files.append(path)
+                owner[str(path.resolve())] = key
+        compiles += len(files)
+        results = run(files, work / f"types{turn}", owner) if files else {}
+        better = set()
+        for path_text, (s, w, _status) in sorted(results.items(), key=lambda r: (r[1][0], r[0])):
+            key = owner[path_text]
+            if key in accepted or s >= state[key]["score"]:
+                continue
+            take(state[key], s, w, Path(path_text).read_text(encoding="utf-8"))
+            better.add(key)
+            if s == 0:
+                accepted[key] = Path(path_text)
+                on_exact(key, Path(path_text), "")
+                found += 1
+        print(f"type phase: turn={turn} variants={len(files)} improved={len(better)} exact={found}", flush=True)
+        active = [k for k in active if k in better and k not in accepted]
+        if not active:
+            break
+    return found, compiles
+
+
 def profile_phase(work: Path, tag: str, state: dict, keys: list, accepted: dict, run: Runner,
                   locked: list[str], primary: str, on_exact: Callable[[tuple, Path, str], None]) -> tuple[dict, dict, int]:
     """The best text of every open seed under each other locked profile. Returns ({key: profile} of the exact ones,
@@ -1100,6 +1218,48 @@ def wip_seed(p: Path, covered: set, max_words: int) -> tuple[tuple[str, int], st
     return key, text
 
 
+def seed_pool(args, covered: set) -> dict[tuple[str, int], dict[str, tuple[int, str]]]:
+    """{key: {source: (pre-score, text)}} of the files named, else of try/gen-* and, with --wip, of wip/. An open good
+    first issue holds its functions for new contributors: none of them is a seed."""
+    import lbpqueue
+    starters = lbpqueue.load_starters(M.ROOT)
+    in_range = lambda key: args.start_min <= key[1] <= args.start_max  # noqa: E731
+    pool: dict[tuple[str, int], dict[str, tuple[int, str]]] = {}
+    if args.files:
+        for f in args.files:
+            p = f if f.is_absolute() else M.ROOT / f
+            got = wip_seed(p, covered, 1 << 30)
+            if got is None:
+                raise SystemExit(f"{f}: not a seed (header not on line 1, extra=/helpers=, unknown cc= or covered)")
+            if got[0] in starters:
+                raise SystemExit(f"{f}: a starter function (data/starter-issues.json), kept for new contributors")
+            pool.setdefault(got[0], {})[N.rel(p)] = (0, got[1])
+    else:
+        for summary in glob.glob(str(M.ROOT / "try" / "gen-*" / "summary-*.json")):
+            for row in json.loads(Path(summary).read_text(encoding="utf-8")):
+                key = (row["module"], int(row["start"], 16))
+                if key in covered or key in starters or row["status"] != "MISMATCH" or not in_range(key):
+                    continue
+                m = DETAIL.match(row.get("detail") or "")
+                if not m or int(m.group(2)) > args.max_words:
+                    continue
+                src = M.ROOT / row["source"]
+                if src.exists():
+                    pool.setdefault(key, {})[row["source"]] = (score(row["status"], row.get("detail", "")),
+                                                               src.read_text(encoding="utf-8"))
+        if args.wip:
+            left = nearmiss_left()
+            for p in sorted((M.ROOT / "wip").iterdir()):
+                if not (p.is_file() and p.suffix in (".c", ".cpp")):
+                    continue
+                got = wip_seed(p, covered, args.max_words)
+                if got is not None and in_range(got[0]) and got[0] not in starters:
+                    pool.setdefault(got[0], {})[N.rel(p)] = (left.get(N.rel(p), 0), got[1])
+        if args.pre_diff:  # recompiling every seed of thousands of targets takes hours
+            pool = {k: v for k, v in pool.items() if min(s for s, _t in v.values()) <= args.pre_diff}
+    return pool
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="*", type=Path, help="seed only these near-miss files (any words left)")
@@ -1118,6 +1278,7 @@ def main() -> int:
     ap.add_argument("--start-max", type=lambda s: int(s, 0), default=0xFFFFFFFF)
     ap.add_argument("--wip", action="store_true", help="also seed from the near misses in wip/")
     ap.add_argument("--no-profiles", action="store_true", help="skip the locked-profile phase after the rounds")
+    ap.add_argument("--no-types", action="store_true", help="skip the type phase before the rounds")
     ap.add_argument("--sideways", type=float, default=SIDEWAYS)
     ap.add_argument("--restart", type=float, default=RESTART)
     args = ap.parse_args()
@@ -1127,39 +1288,7 @@ def main() -> int:
     work = M.ROOT / "try" / f"perm-{args.tag}"
     if work.exists():
         raise SystemExit(f"{work} exists; use a new tag")
-    in_range = lambda key: args.start_min <= key[1] <= args.start_max  # noqa: E731
-    # pool: {key: {source: (pre-score, text)}}
-    pool: dict[tuple[str, int], dict[str, tuple[int, str]]] = {}
-    if args.files:
-        for f in args.files:
-            p = f if f.is_absolute() else M.ROOT / f
-            got = wip_seed(p, covered, 1 << 30)
-            if got is None:
-                raise SystemExit(f"{f}: not a seed (header not on line 1, extra=/helpers=, unknown cc= or covered)")
-            pool.setdefault(got[0], {})[N.rel(p)] = (0, got[1])
-    else:
-        for summary in glob.glob(str(M.ROOT / "try" / "gen-*" / "summary-*.json")):
-            for row in json.loads(Path(summary).read_text(encoding="utf-8")):
-                key = (row["module"], int(row["start"], 16))
-                if key in covered or row["status"] != "MISMATCH" or not in_range(key):
-                    continue
-                m = DETAIL.match(row.get("detail") or "")
-                if not m or int(m.group(2)) > args.max_words:
-                    continue
-                src = M.ROOT / row["source"]
-                if src.exists():
-                    pool.setdefault(key, {})[row["source"]] = (score(row["status"], row.get("detail", "")),
-                                                               src.read_text(encoding="utf-8"))
-        if args.wip:
-            left = nearmiss_left()
-            for p in sorted((M.ROOT / "wip").iterdir()):
-                if not (p.is_file() and p.suffix in (".c", ".cpp")):
-                    continue
-                got = wip_seed(p, covered, args.max_words)
-                if got is not None and in_range(got[0]):
-                    pool.setdefault(got[0], {})[N.rel(p)] = (left.get(N.rel(p), 0), got[1])
-        if args.pre_diff:  # recompiling every seed of thousands of targets takes hours
-            pool = {k: v for k, v in pool.items() if min(s for s, _t in v.values()) <= args.pre_diff}
+    pool = seed_pool(args, covered)
     seed_files, owner, ends, origin, symbols = [], {}, {}, {}, {}
     for idx, key in enumerate(sorted(pool)):
         seen_text: set = set()
@@ -1208,6 +1337,8 @@ def main() -> int:
         keys = keys[:args.limit]
     print(f"targets={len(keys)} by_words=" + json.dumps(dict(sorted(Counter(state[k]['words'] for k in keys).items()))),
           flush=True)
+    if not args.no_types:
+        compiles += type_phase(work, args.tag, state, keys, run, on_exact, accepted)[1]
     _acc, n = search(work, args.tag, state, keys, args.rounds, args.mutants, rng, run, on_exact, args.sideways,
                      args.restart, accepted)
     compiles += n

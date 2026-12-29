@@ -469,6 +469,11 @@ class PublishTests(unittest.TestCase):
             (tree / "README.md").write_text(good, encoding="utf-8")
             self.assertEqual(P.audit(tree), 0)
 
+    def test_the_scan_badge_names_a_workflow_of_this_repository(self) -> None:
+        """GitHub shows an empty badge for a workflow that isn't there."""
+        name = P.CHECKS.rsplit("/", 1)[1]
+        self.assertTrue((Path(P.__file__).resolve().parents[1] / ".github" / "workflows" / name).is_file(), name)
+
     def test_table_badge_and_text_alternative_say_the_same_and_the_gate_finds_a_difference(self) -> None:
         import xml.etree.ElementTree as ET
         figs = {"A": {"t1_bytes": 1, "code_bytes": 4, "t1_functions": 1, "functions": 3},

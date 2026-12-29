@@ -32,7 +32,7 @@ inline void releaseRequestIndex(RequestIndex *index)
 inline void releaseTableMembers(RequestTable *self)
 {
     self->primary = DAT_08baebc8;
-    self->secondary = DAT_08baec10;
+    self->secondary.vtable = DAT_08baec10;
     FUN_0888b898(self->job);
     FUN_088874d8(self->buffer);
     FUN_0888f6b0(self->sync);

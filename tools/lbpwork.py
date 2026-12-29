@@ -11,7 +11,8 @@
     python tools/lbpwork.py alias FILE                   GCC's count of aliased operands per function; from 500 on it
                                                          groups the aliases, and loops and reloads change shape
     python tools/lbpwork.py port FILE ADDR               a draft for ADDR from the exact source of a similar function
-    python tools/lbpwork.py ship "message" FILE...       install, EXACT, gate, casts, clones, commit
+    python tools/lbpwork.py ship "message" FILE...       install, EXACT, gate, casts, clones, drop their near misses in
+                                                         wip/, commit
 
 Drafts live in `try/w/` (never committed). Nothing here decides a match: lbpmatch.py does, and `ship` refuses anything
 it does not call EXACT. No command promotes or pushes. While a hold file exists nothing is compiled: the file named by the
@@ -181,7 +182,7 @@ def build_inventory() -> dict:
         pool = by_unit.get(unit_of.get(a, "-")) or []
         close = sorted(pool, key=lambda x: abs(x[0] - a))[:8]
         cc = Counter(x[1] for x in close).most_common(1)[0][0] if close else M.PRIMARY_PROFILE
-        rows[a] = dict(a=a, size=4 * len(ws), cls=cls, unit=unit_of.get(a, "-"), cc=cc, ccn=len(close),
+        rows[a] = dict(a=a, size=4 * len(ws), cls=cls, unit=unit_of.get(a, "-"), cc=cc, cc_votes=len(close),
                        fam=[b for b in member[a] if b != a], near=[x for x in best if x[2]][:3],
                        near_open=[x for x in best if not x[2]][:3],
                        floats=len({to for op, to in loads if op == 49 and not mod.code[0] <= to < mod.code[1]}),
@@ -198,10 +199,13 @@ def build_inventory() -> dict:
 
 
 def inventory() -> dict:
-    if not INV.exists():
-        print("(building the inventory first)", flush=True)
-        return build_inventory()
-    return pickle.loads(INV.read_bytes())
+    if INV.exists():
+        saved: dict = pickle.loads(INV.read_bytes())
+        # One saved before 2026-12-29 has another name for cc_votes and is made again.
+        if all("cc_votes" in row for row in saved["rows"].values()):
+            return saved
+    print("(building the inventory first)", flush=True)
+    return build_inventory()
 
 
 def cmd_inv(_args) -> int:
@@ -384,7 +388,7 @@ def cmd_ctx(args) -> int:
         r = inv["rows"].get(a)
         print(f"== {a:08x} {mod.ends[a] - a} bytes; {mod.sources.get(a) or 'open'}")
         if r:
-            print(f"  compiler of the {r['ccn']} nearest matched functions of its unit ({r['unit']}): {r['cc']}; "
+            print(f"  compiler of the {r['cc_votes']} nearest matched functions of its unit ({r['unit']}): {r['cc']}; "
                   f"called {r['callers']} times" + ("; STARTER: do not match" if r["starter"] else ""))
             if r["fam"]:
                 print("  identical but for addresses:", " ".join(f"{b:08x}" for b in r["fam"]))
@@ -739,6 +743,7 @@ def cmd_ship(args) -> int:
     mod, inv = Module(), inventory()
     staged_paths: list[str] = []
     appended = None
+    near: dict[Path, bytes] = {}        # the near misses of the functions shipped: gone with the commit, back on a refusal
     try:
         for f in args.files:
             h, text = M.parse_header(f), f.read_text(encoding="utf-8")
@@ -787,8 +792,18 @@ def cmd_ship(args) -> int:
         heads = [M.parse_header(f) for f in made]
         size = sum(h["end"] - h["start"] for h in heads)
         paths = [*(str(f) for f in made), "include", "symbols"]
+        shipped = {f.relative_to(ROOT).as_posix() for f in made}
+        go, stay = lbplint.removable(ROOT, {name: sources for name, sources in lbplint.finished_near_misses(ROOT).items()
+                                            if shipped.intersection(sources)})
+        for name in go:
+            near[ROOT / name] = (ROOT / name).read_bytes()
+            (ROOT / name).unlink()
+        for name, why in stay.items():
+            print(f"kept {name}: {why}")
         git("add", "--", *paths)
-        staged_paths = paths
+        staged_paths = [*paths, *(str(f) for f in near)]
+        if near:
+            git("rm", "-q", "--cached", "--ignore-unmatch", "--", *(str(f) for f in near))
         git("commit", "-q", "-m", args.message, "-m", f"{len(made)} functions, {size:,} bytes.", "-m", args.trailer)
     except BaseException:
         for f in made:
@@ -807,10 +822,13 @@ def cmd_ship(args) -> int:
                     stream.seek(offset)
                     stream.writelines(tail)
                     stream.truncate()
+        for f, data in near.items():
+            f.write_bytes(data)
         if staged_paths:
             git("restore", "--staged", "--", *staged_paths)
         raise
-    print(git("log", "--oneline", "-1").strip(), f"| {len(made)} functions, {size:,} bytes")
+    print(git("log", "--oneline", "-1").strip(), f"| {len(made)} functions, {size:,} bytes"
+          + (f", {len(near)} near miss(es) removed: read their notes in this commit" if near else ""))
     return 0
 
 

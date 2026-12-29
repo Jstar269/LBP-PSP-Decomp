@@ -30,6 +30,12 @@ class NoteKindTests(unittest.TestCase):
         for kind, note in notes.items():
             self.assertEqual(L.provenance_note(HEADER + note + "\nint x;\n"), (kind, note))
 
+        for library in ("libstdc++ (GCC 4.0.4) libstdc++-v3/src/list.cc", "libgcc (GCC 4.0.4) gcc/unwind-dw2.c",
+                        "libiberty (GCC 4.0.4) libiberty/cp-demangle.c"):
+            note = f"/* Library source: {library} function f, preprocessed. */"
+            self.assertEqual(L.provenance_note(HEADER + note + "\nint x;\n"), ("library", note))
+        self.assertIsNone(L.provenance_note(HEADER + "/* Library source: unknown */\nint x;\n")[0])
+
         for kind, note in (("agent", "/* AI-assisted reconstruction from the disassembly; exact match verified. */"),
                            ("corrected", "/* Ghidra pseudocode (lbpgen.py tag a1) corrected by an AI agent (M): a loop. */")):
             self.assertEqual(L.provenance_note(HEADER + note + "\nint x;\n")[0], kind)

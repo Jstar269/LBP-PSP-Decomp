@@ -2,12 +2,17 @@
 #define LBP_TARGET_IDS_H
 
 /* A list of target ids that stops and forgets its targets when it is destroyed, and the two classes that own one. */
+#include "lbp/dat_08be8480.h"
+#include "lbp/rd4a_clearable.h"
+#include "lbp/text_concat.h"
 #include "lbp/two_vptr_bases.h"
+#include "lbp/vector_types.h"
 
 struct ListedTarget {
     virtual void slot0();
     virtual void stop();
     virtual void set(float, int);
+    virtual void slot3(float, int);
     char unk_04[56];
     int id;
 };
@@ -16,48 +21,68 @@ extern const float DAT_08bab59c;       /* 1.0f */
 extern "C" {
     Global_08a50fbc *FUN_08a50fbc();
     ListedTarget *FUN_08a52b38(Global_08a50fbc *world, int id);
-    void FUN_08a9d390(void *text, int);
-    void FUN_08a9bff8(void *text);
     void FUN_08a9e0c4(void *);
 }
 
-struct EmptyText {
-    char data[24];
-    EmptyText() { FUN_08a9d390(this, -1); }
-    ~EmptyText() { FUN_08a9bff8(this); }
-};
-
+/* The second base (virtual table 0x08bc4450): nine pure slots, then the destructors. */
 struct PB_08bc4450 {
+    virtual void v36() = 0;     /* the name it has in the first base too */
+    virtual void w1() = 0;
+    virtual void w2() = 0;
+    virtual void w3() = 0;
+    virtual void w4() = 0;
+    virtual int getMode() = 0;
+    virtual void setMode(int mode) = 0;
+    virtual void w7() = 0;
+    virtual void w8() = 0;
     virtual ~PB_08bc4450() {}
-    virtual void w2();
 };
 
-struct PA_08a35074 {
-    virtual ~PA_08a35074();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
+/* The class at the root of PA_08a35074 (virtual table 0x08bc3f90, destructors 0x08a317e4 and 0x08a317f4). */
+struct Base_08bc3f90 {
+    virtual void v0() = 0;
+    virtual void v1() = 0;
+    virtual void v2() = 0;
+    virtual void v3() = 0;
+    virtual void v4() = 0;
+    virtual void v5() = 0;
+    virtual ~Base_08bc3f90() {}
     virtual void v8();
     virtual void v9();
     virtual void v10();
     virtual void v11();
     virtual void v12();
-    virtual void v13();
-    virtual void v14();
+    virtual void v13(const M4 *matrix, int);
+    virtual void v14(V4 position, int);
+};
+
+struct SceneMatrix;             /* scene_object_08a31c54.h */
+struct Body_08a0febc;           /* phys_world_08a12b64.h */
+struct SceneHit;
+
+/* The objects the world finds by an id (virtual table 0x08bc40d8, constructors 0x08a31c30 and 0x08a3535c). Which of the
+   fields belong to its base class is not known. */
+struct PA_08a35074 : Base_08bc3f90 {
+    explicit PA_08a35074(int type);     /* 0x08a31c30 */
+    PA_08a35074(int id, int type);      /* 0x08a3535c */
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual ~PA_08a35074();
     virtual void v15();
     virtual void v16();
     virtual void v17();
     virtual void v18();
     virtual void v19();
     virtual void v20();
-    virtual void v21();
+    virtual SceneMatrix v21();
     virtual void v22();
-    virtual void v23();
+    virtual SceneBody *v23();
     virtual void v24();
-    virtual void v25();
+    virtual int v25();
     virtual void v26();
     virtual void v27();
     virtual void v28();
@@ -65,26 +90,26 @@ struct PA_08a35074 {
     virtual void v30();
     virtual void v31();
     virtual void v32();
-    virtual void v33();
+    virtual void v33(int);
     virtual void v34();
-    virtual void v35();
+    virtual int v35(SceneHit *hit, V4 from, V4 to);
     virtual void v36();
-    virtual void v37();
+    virtual Body_08a0febc *v37();
     virtual void v38();
     virtual void v39();
     virtual void v40();
-    virtual void v41();
-    virtual void v42();
+    virtual void v41(float);
+    virtual void v42(int);
     virtual void v43();
-    virtual void v44();
-    virtual void v45();
-    virtual void v46();
-    virtual void v47();
+    virtual bool v44();
+    virtual bool v45();
+    virtual int v46();      /* 0 here; an object that answers otherwise has the slot v62 */
+    virtual int v47();      /* 0 here; an object that answers otherwise has the slot v76 */
     virtual void v48();
     virtual void v49();
     virtual void v50();
     virtual void v51();
-    virtual void v52();
+    virtual void v52(const int *id);
     virtual void v53();
     virtual void v54();
     virtual void v55();
@@ -93,16 +118,22 @@ struct PA_08a35074 {
     virtual void v58();
     virtual void v59();
     virtual void v60();
-    virtual void v61();
-    virtual void v62();
-    virtual void v63();
-    virtual void v64();
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68();
-    virtual void v69();
-    char unk_4[148];
+    int unk_04;             /* its own id */
+    V4 unk_10, unk_20;
+    float unk_30;           /* time left: v8 counts it down; at -900000000 or below the object stays */
+    bool expired;
+    bool unk_35;
+    unsigned char unk_36, unk_37;
+    char unk_38[4];
+    int target_id;          /* of the object the destructor tells */
+    int unk_40;
+    int type;               /* 6: LinkObject, 35: GroupObject (scene_object_08a31c54.h) */
+    RowMatrix matrix;       /* +0x50: the identity at first */
+    int parent_id;          /* +0x90, -1: none */
+    bool visible;           /* +0x94 */
+    bool hidden_unless_flagged;     /* +0x95: shown only while the flag in DAT_08be8480 is set */
+    bool hidden;            /* +0x96 */
+    char unk_97;
 };
 
 struct Obj_08a36760 : PA_08a6ae78, PB_08bc4450 {
@@ -114,10 +145,19 @@ struct Obj_08a36760 : PA_08a6ae78, PB_08bc4450 {
     virtual void v80();
     virtual void v81();
     virtual void v82();
-    char unk_250[132];
+    ClearableBlock unk_250;
+    int mode;               /* +0x2c4 */
+    int reversed;
+    int kind;               /* what the targets were last set to */
+    float value;
     int count;
     int *ids;
+    char unk_2dc[12];
+    int unk_2e8;            /* an object id */
+    char unk_2ec[4];
+    int unk_2f0;
 
+    Obj_08a36760(int first, int second, int third);
     ~Obj_08a36760()
     {
         if (ids) {
@@ -127,8 +167,8 @@ struct Obj_08a36760 : PA_08a6ae78, PB_08bc4450 {
                 if (target) {
                     target->set(DAT_08bab59c, 1);
                     target->stop();
-                    EmptyText();
-                    EmptyText();
+                    FUN_08a9d390(-1);
+                    FUN_08a9d390(-1);
                     target->id = -1;
                 }
             }
@@ -141,10 +181,25 @@ struct Obj_08a36760 : PA_08a6ae78, PB_08bc4450 {
 
 struct Obj_08a37e78 : PA_08a35074, PB_08bc4450 {
     virtual void v2();
-    char unk_9c[40];
+    virtual void v36();
+    virtual void w1();
+    virtual void w2();
+    virtual void w3();
+    virtual void w4();
+    virtual int getMode();
+    virtual void setMode(int mode);
+    virtual void w7();
+    virtual void w8();
+    virtual void v69(int *, int *);
+    char unk_9c[24];
+    int mode;               /* +0xb4 */
+    int unk_b8;
+    int kind;               /* +0xbc: what the targets were last set to */
+    float value;
     int count;
     int *ids;
 
+    Obj_08a37e78(int kind);
     ~Obj_08a37e78()
     {
         if (ids) {
@@ -154,8 +209,8 @@ struct Obj_08a37e78 : PA_08a35074, PB_08bc4450 {
                 if (target) {
                     target->set(DAT_08bab59c, 1);
                     target->stop();
-                    EmptyText();
-                    EmptyText();
+                    FUN_08a9d390(-1);
+                    FUN_08a9d390(-1);
                     target->id = -1;
                 }
             }

@@ -7,7 +7,6 @@ struct Sim;
 struct Tex;
 extern Sim *DAT_08bee648;
 extern Tex *DAT_08bedb50;
-extern Dat08bf03b8 *DAT_08bf03b8;
 extern "C" void FUN_08a2daf0(Sim *s);
 extern "C" void FUN_08adb8a4(void *p);
 extern "C" void FUN_088c17e8(void);

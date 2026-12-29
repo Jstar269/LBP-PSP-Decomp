@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088230a0 end=0x08823118 symbol=FUN_088230a0 lang=c99 lits=pool */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-s01, Claude Opus 5.6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-s01, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
 struct Channel_088230a0 {
   char pad_00[16];
   unsigned short level; /* +16 */

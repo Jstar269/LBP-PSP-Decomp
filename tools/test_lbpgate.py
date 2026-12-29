@@ -9,9 +9,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpgate as G
+import lbplint as L
 
 # idioms a source may carry in src/ (each named by a project rule; anything else is a new idiom to review)
 KNOWN_IDIOMS = {"vfpu-inline-asm"}   # owner decision 2026-10-27: VFPU-only inline asm under `asm=vfpu`
+LIBRARY_IDIOMS = {"empty-asm-barrier"}      # libstdc++'s own memory barriers: only in a source that is the library's own text
 
 
 def kinds(text: str, header: dict | None = None, tree: str = "src") -> set[str]:
@@ -183,6 +185,16 @@ class WiringTests(unittest.TestCase):
             self.assertEqual({f.kind for f in G.refusals(G.check_file(root / "src" / "a.c", root))}, {"extra-header"})
             self.assertEqual(G.refusals(G.check_file(root / "wip" / "a.c", root)), [])
 
+    def test_a_header_is_read_again_for_every_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "include").mkdir()
+            (root / "src").mkdir()
+            (root / "src" / "a.c").write_text('#include "a.h"\nint f;\n', encoding="utf-8")
+            for text, kinds in (("int a;\n", set()), ('asm("nop");\n', {"asm-emit"}), ("int a;\n", set())):
+                (root / "include" / "a.h").write_text(text, encoding="utf-8")
+                self.assertEqual({f.kind for f in G.refusals(G.check_file(root / "src" / "a.c", root))}, kinds)
+
     def test_the_tree_has_no_refused_source_and_only_the_known_idioms(self) -> None:
         root = G.ROOT
         refused_files, idioms = [], []
@@ -191,7 +203,8 @@ class WiringTests(unittest.TestCase):
                 found = G.check_file(p, root)
                 if G.refusals(found):
                     refused_files.append(p.name)
-                if any(f.kind not in KNOWN_IDIOMS for f in found):
+                library = L.provenance_note(p.read_text(encoding="utf-8"))[1].startswith("/* Library source: libstdc++ ")
+                if any(f.kind not in KNOWN_IDIOMS | (LIBRARY_IDIOMS if library else set()) for f in found):
                     idioms.append(p.name)
         self.assertEqual(refused_files, [])
         self.assertEqual(sorted(idioms), [])
@@ -364,6 +377,61 @@ class VfpuTemplateIsLiteralTests(unittest.TestCase):
         b = chr(92)
         self.assertEqual(self.found('void f(float *d, float *s) { __asm__("lv.q C000, %1' + b + 'n sv.s S000, %0" '
                                     ': "=m"(d[0]) : "m"(*s)); }\n'), {("vfpu-inline-asm", G.IDIOM)})
+
+
+
+class VectorAsmOperandsTest(unittest.TestCase):
+    """With cc=gcc404u-* the compiler keeps values in the VFPU's registers. A statement that hides what it touches can give
+    the right bytes in a small function and be wrong, so EXACT does not find it."""
+
+    LANE = 'static inline V4 set_y(V4 v, V4 s) { V4 r; __asm__("vmov.s %y0, %x2" : "=v"(r) : "0"(v), "v"(s)); return r; }'
+    HEADER = {"asm": "vfpu", "cc": "gcc404u-Os"}
+
+    def found(self, code: str, cc: str = "gcc404u-Os") -> set[tuple[str, str]]:
+        text = ("/* LBPMATCH module=EBOOT.BIN start=0x0 end=0x4 symbol=f lang=c++ asm=vfpu */\n"
+                "/* Original inline VFPU asm: the compiler has no operation for it. */\n" + code + "\n")
+        return {(f.kind, f.severity) for f in G.check_text(text, {**self.HEADER, "cc": cc})}
+
+    def assert_refused(self, code: str) -> None:
+        self.assertEqual(self.found(code), {("vfpu-asm-operands", G.REFUSE)}, code)
+        # the older profiles do not know the registers: there a named register is all that a statement can use
+        self.assertEqual(self.found(code, "gcc404xsg-Os"), {("vfpu-inline-asm", G.IDIOM)}, code)
+
+    def assert_allowed(self, code: str) -> None:
+        self.assertEqual(self.found(code), {("vfpu-inline-asm", G.IDIOM)}, code)
+
+    def test_the_lane_functions_are_allowed(self) -> None:
+        self.assert_allowed(self.LANE)
+        self.assert_allowed(r'int lt(V4 a, V4 b) { int r; __asm__("vcmp.s LT, %x1, %x2\n\tvnop\n\tmfvc %0, $131" '
+                            ': "=d"(r) : "v"(a), "v"(b)); return r; }')
+        self.assert_allowed('V4 get_z(V4 v) { V4 r; __asm__("vmov.s %x0, %z1" : "=v"(r) : "v"(v)); return r; }')
+
+    def test_a_lane_write_must_keep_the_other_lanes(self) -> None:
+        self.assert_refused(self.LANE.replace('%x2" : "=v"(r) : "0"(v), "v"(s)', '%x1" : "=v"(r) : "v"(s)'))
+        self.assert_refused('V4 f(V4 v, V4 s) { V4 r; __asm__("vadd.s %y0, %x1, %x1" : "=v"(r) : "v"(s)); return r; }')
+
+    def test_a_lane_move_must_be_a_lane_function(self) -> None:
+        self.assert_refused(self.LANE.replace("%y0, %x2", "%y0, %w2"))
+
+    def test_registers_and_memory_must_be_operands(self) -> None:
+        self.assert_refused('V4 f(V4 a, V4 b) { __asm__("vmov.s S001.s, S010.s"); return a; }')
+        self.assert_refused('V4 f(V4 a, V4 b) { __asm__("sv.q C000.q, 0($4)"); return a; }')
+        self.assert_refused('void f(V4 a, V4 *p) { __asm__("sv.q %0.q, 0(%1)" : : "v"(a), "r"(p)); }')
+        self.assert_refused('void f(V4 a, V4 *p) { __asm__("sv.q %0.q, %1" : : "v"(a), "m"(*p)); }')
+        self.assert_allowed('void f(V4 a, V4 *p) { __asm__("sv.q %1.q, %0" : "=m"(*p) : "v"(a)); }')
+
+    def test_the_condition_bits_stay_inside_one_statement(self) -> None:
+        self.assert_refused('void f(V4 a, V4 b) { __asm__("vcmp.s LT, %x0, %x1" : : "v"(a), "v"(b)); }')
+        self.assert_refused('V4 f(V4 a, V4 b) { __asm__("vcmovt.s %x0, %x1, 0" : "+v"(a) : "v"(b)); return a; }')
+
+    def test_an_output_written_early_must_say_so(self) -> None:
+        code = (r'V4 f(V4 v, V4 s) { V4 r; __asm__("vadd.q %0.q, %1.q, %2.q\n\tvmul.q %0.q, %0.q, %2.q" '
+                ': "=v"(r) : "v"(v), "v"(s)); return r; }')
+        self.assert_refused(code)
+        self.assert_allowed(code.replace('"=v"', '"=&v"'))
+
+    def test_an_input_is_not_written(self) -> None:
+        self.assert_refused('void f(V4 a, V4 b) { __asm__("vadd.q %0.q, %0.q, %1.q" : : "v"(a), "v"(b)); }')
 
 
 if __name__ == "__main__":

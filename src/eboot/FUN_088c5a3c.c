@@ -1,5 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088c5a3c end=0x088c5a4c symbol=FUN_088c5a3c lang=c99 cc=gcc410-Os */
 /* Mechanical translation of Ghidra pseudocode (lbpgen.py tag g2); exact match verified; names and types await human review. */
+#include "lbp/rd4b_dat08bf03b8.h"
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;
@@ -17,10 +18,9 @@ typedef unsigned char undefined1;
 typedef unsigned short undefined2;
 typedef unsigned int undefined4;
 
-extern undefined * DAT_08bf03b8;
 
 void FUN_088c5a3c(void)
 {
-  *(undefined1 *)(DAT_08bf03b8 + 0x88) = 0;
+  DAT_08bf03b8->unk_88 = 0;
   return;
 }

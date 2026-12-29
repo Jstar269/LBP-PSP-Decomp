@@ -1,5 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08902f3c end=0x08902ff4 symbol=FUN_08902f3c lang=c++ cc=gcc404xs-Os rodata=0x08bab5e8 */
 /* Reconstruction by an AI agent from the disassembly (lane lbp22sb, Gemini 4 Neon), after src/eboot/ref_call_088fcf54.cpp; exact match verified; names and types await human review. */
+#include "lbp/dat_08bf7304.h"
+#include "lbp/global_08a50fbc.h"
 struct Res_08902f3c {
     virtual void v0();
     virtual void v1();
@@ -11,10 +13,6 @@ struct Res_08902f3c {
     int rc;
 };
 
-struct World_08902f3c {
-    char pad[0x24c];
-    int cam;
-};
 
 struct Owner_08902f3c {
     char pad[0x18];
@@ -24,10 +22,8 @@ struct Owner_08902f3c {
 };
 
 extern "C" {
-    extern World_08902f3c *DAT_08bf7304;
     void FUN_0891074c(Owner_08902f3c *);
-    int FUN_08a50fbc();
-    void FUN_08a2f7f8(float, int, Res_08902f3c **, char);
+    void FUN_08a2f7f8(float, void *, Res_08902f3c **, char);
 }
 
 extern "C" void FUN_08902f3c(Owner_08902f3c *o)
@@ -35,10 +31,10 @@ extern "C" void FUN_08902f3c(Owner_08902f3c *o)
     FUN_0891074c(o);
     FUN_08a50fbc();
     o->flag = 0;
-    World_08902f3c *w = DAT_08bf7304;
+    Dat08bf7304 *w = DAT_08bf7304;
     o->res->setScale(0.0f);
     Res_08902f3c *r = o->res;
-    int cam = w->cam;
+    void *cam = w->unk_24c;
     if (r)
         r->rc++;
     FUN_08a2f7f8(0.2f, cam, &r, 0);

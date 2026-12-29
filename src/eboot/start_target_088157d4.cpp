@@ -49,6 +49,6 @@ extern "C" void FUN_088157d4(Owner_088157d4 *self)
             FUN_08a717dc(entity);
         }
     }
-    EmptyText();
+    FUN_08a9d390(-1);
     *id = -1;
 }

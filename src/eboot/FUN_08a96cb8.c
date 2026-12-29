@@ -1,31 +1,14 @@
-/* LBPMATCH module=EBOOT.BIN start=0x08a96cb8 end=0x08a96d30 symbol=FUN_08a96cb8 lang=c99 cc=gcc402x-Os */
+/* LBPMATCH module=EBOOT.BIN start=0x08a96cb8 end=0x08a96d30 symbol=FUN_08a96cb8 lang=c99 cc=gcc404u-Os */
 /* Mechanical translation of Ghidra pseudocode (lbpgen.py tag g6); exact match verified; names and types await human review.; readability pass (lane rd1b, Claude Sonnet) */
+#include "lbp/pair_object_08a94af4.h"
 
 extern void FUN_08a0af3c(float value,int self);
 extern void FUN_08a94af4();
 
-typedef struct Body {
-  char pad_00[0x18];
-  float unk_18;
-  char pad_1c[4];
-  float unk_20;
-} Body;
-
-/* An object tying two bodies together (first/second at +4/+8). */
-typedef struct PairObj {
-  char pad_00[4];
-  Body *first;
-  Body *second;
-  char pad_0c[0x58];
-  int flags;           /* bit 7 (0x80) set: take the FUN_08a0af3c path instead */
-  char pad_68[0x64];
-  float amount;
-} PairObj;
-
-void FUN_08a96cb8(PairObj *self)
+void FUN_08a96cb8(PairObject_08a94af4 *self)
 {
-  Body *first;
-  Body *second;
+  PairBody_08a94af4 *first;
+  PairBody_08a94af4 *second;
   float second_unk_18;
   float amount;
 

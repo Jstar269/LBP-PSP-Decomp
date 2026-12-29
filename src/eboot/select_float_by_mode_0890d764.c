@@ -1,5 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0890d764 end=0x0890d7a0 symbol=FUN_0890d764 lang=c99 */
 /* Ghidra pseudocode (lbpgen.py tag g14) corrected by an AI agent (lane lbp4c, Claude Sonnet 5.5): returns float (lwc1) and the two arms swapped: flag nonzero selects param_1[2]; exact match verified; names and types await human review. */
+#include "lbp/dat_08bf7304.h"
+#include "lbp/global_08a50fbc.h"
 typedef unsigned char undefined;
 typedef unsigned char byte;
 typedef unsigned short ushort;
@@ -17,13 +19,11 @@ typedef unsigned char undefined1;
 typedef unsigned short undefined2;
 typedef unsigned int undefined4;
 
-extern unsigned char * DAT_08bf7304;
-extern undefined4 FUN_08a50fbc();
 
 float FUN_0890d764(float *param_1)
 {
   FUN_08a50fbc();
-  if (DAT_08bf7304[0x6b1] != 0) {
+  if (DAT_08bf7304->unk_6b1 != 0) {
     return param_1[2];
   }
   return param_1[1];

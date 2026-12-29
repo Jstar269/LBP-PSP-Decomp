@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Tests for the permuter (lbpperm.py): the 2026-11-02 operators, the zero-test rewrite, the weighted score on
 hand-built word lists, plateau moves with a seeded RNG, mutation confined to the header symbol, the locked-profile
-variants and proposals written outside src/. No compiler runs."""
+variants, the type variants and proposals written outside src/. No compiler runs."""
 from __future__ import annotations
 
+import argparse
+import io
+import json
 import random
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lbpperm as P  # noqa: E402
@@ -211,6 +216,100 @@ class RangeTests(unittest.TestCase):
         self.assertEqual(text.split("\n")[lo:hi], ["    return a;"])
 
 
+TYPED = HDR + """
+/* a near miss */
+struct Task { int state; unsigned char on, off; struct Task *next; };
+extern struct Task *DAT_08900000;
+extern int limit;
+extern void FUN_08800100(struct Task *task, int n);
+extern int FUN_08800200();
+int FUN_08800000(struct Task *task)
+{
+    int n;
+    FUN_08800100(task, 1);
+    return n;
+}
+"""
+
+
+class TypeTests(unittest.TestCase):
+    """type_variants and the phase that tries them."""
+
+    def changed(self, text: str) -> set[str]:
+        """The changed line of each variant (every variant changes one)."""
+        out = set()
+        for v in P.type_variants(text, "FUN_08800000"):
+            lines = [(a, b) for a, b in zip(text.split("\n"), v.split("\n")) if a != b]
+            self.assertEqual((len(lines), v.count("\n")), (1, text.count("\n")))
+            out.add(lines[0][1])
+        return out
+
+    def test_each_declaration_gets_the_other_types(self) -> None:
+        self.assertEqual(self.changed(TYPED), {
+            "struct Task { void *state; unsigned char on, off; struct Task *next; };",
+            "struct Task { enum { state_0 } state; unsigned char on, off; struct Task *next; };",
+            "struct Task { int state; _Bool on; unsigned char off; struct Task *next; };",
+            "struct Task { int state; unsigned char on; _Bool off; struct Task *next; };",
+            "struct Task { int state; unsigned char on, off; int next; };",
+            "extern struct Task *const DAT_08900000;",
+            "extern const int limit;",
+            "extern int FUN_08800100(struct Task *task, int n);",
+            "extern void *FUN_08800100(struct Task *task, int n);",
+            "extern _Bool FUN_08800100(struct Task *task, int n);",
+            "extern void FUN_08800200();",
+            "extern void *FUN_08800200();",
+            "extern _Bool FUN_08800200();"})
+
+    def test_cxx_has_its_own_word_for_a_truth_value(self) -> None:
+        changed = self.changed(TYPED.replace("lang=c99", "lang=c++"))
+        self.assertIn("extern bool FUN_08800200();", changed)
+        self.assertFalse(any("_Bool" in ln for ln in changed))
+
+    def test_a_declaration_without_a_type_does_not_stop_the_phase(self) -> None:
+        self.assertIn("extern int FUN_08800100(struct Task *task, int n);", self.changed(TYPED.replace("int limit", " limit")))
+
+    def test_const_goes_away_again(self) -> None:
+        changed = self.changed(TYPED.replace("extern int limit", "extern const int limit").replace("*DAT", "*const DAT"))
+        self.assertIn("extern int limit;", changed)
+        self.assertIn("extern struct Task *DAT_08900000;", changed)
+
+    def test_the_function_and_what_follows_it_keep_their_types(self) -> None:
+        text = TYPED + "struct Late { int a; };\nextern void later(void);\n"
+        for v in P.type_variants(text, "FUN_08800000"):
+            self.assertTrue(v.endswith(text[text.index("int FUN_08800000"):]))
+
+    def test_the_types_of_a_unit_file_are_shared(self) -> None:
+        self.assertEqual(P.type_variants(UnitTests().opened(0x08800020), "FUN_08800020"), [])
+
+    def run_phase(self, want: list[str], text: str = TYPED) -> tuple:
+        """The phase with a runner that scores a text by how many of `want` it lacks."""
+        key, found = ("EBOOT.BIN", 0x08800000), []
+        score = lambda t: sum(w not in t for w in want)                                 # noqa: E731
+        state = {key: P.new_entry(text, "wip/a.c", ".c", "FUN_08800000", score(text), score(text))}
+        run = lambda files, part, owner: {str(p.resolve()): (score(p.read_text()),) * 2 + ("",) for p in files}  # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            accepted: dict = {}
+            exact, compiles = P.type_phase(Path(tmp), "t", state, [key], run, lambda k, p, _c: found.append(k), accepted)
+        return exact, compiles, state[key]["score"], found, list(accepted)
+
+    def test_the_phase_stops_at_an_exact_text(self) -> None:
+        exact, compiles, score, found, accepted = self.run_phase(["extern int FUN_08800100"])
+        self.assertEqual((exact, compiles, score, len(found), len(accepted)), (1, 13, 0, 1, 1))
+
+    def test_a_second_type_is_changed_after_the_first(self) -> None:
+        self.assertEqual(self.run_phase(["extern int FUN_08800100", "_Bool off"])[0], 1)
+
+    def test_a_turn_without_a_better_text_is_the_last(self) -> None:
+        self.assertEqual(self.run_phase(["no such text"])[:3], (0, 13, 1))
+
+    def test_some_mutations_change_a_type(self) -> None:
+        rng = random.Random(5)
+        seen = [P.mutate(TYPED, rng, "FUN_08800000") for _ in range(200)]
+        body = TYPED[TYPED.index("int FUN_08800000"):]
+        typed = sum(v is not None and v.endswith(body) for v in seen)
+        self.assertTrue(10 < typed < 60, typed)
+
+
 class UnitTests(unittest.TestCase):
     """A near miss whose function stands in a unit file (include/lbp/units/)."""
     UNIT = ("struct A { int x, y; };\n/* 0x08800010 */\nint FUN_08800010(A *a)\n{\n    a->x = 1;\n    a->y = 2;\n    return 0;\n}\n\n"
@@ -275,6 +374,44 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn("gcc404xs-Os", [p for p, _t in P.profile_variants(text, self.LOCKED, "gcc404xs-Os")])
         extra = HDR.replace(" */", ' extra="-O1" */') + "\nint f(void) { return 1; }\n"
         self.assertEqual(P.profile_variants(extra, self.LOCKED, "gcc404xs-Os"), [])
+
+
+class StarterTests(unittest.TestCase):
+    """The functions of the open good first issues are never seeds, wherever the candidate comes from."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for d in ("wip", "try/gen-a", "data"):
+            (self.root / d).mkdir(parents=True)
+        rows = []
+        for start in (0x08800000, 0x08800100):
+            text = f"/* LBPMATCH module=EBOOT.BIN start=0x{start:08x} end=0x{start + 16:08x} symbol=f lang=c99 */\nint f(void) {{ return 1; }}\n"
+            for d in ("wip", "try/gen-a"):
+                (self.root / d / f"FUN_{start:08x}.c").write_text(text, encoding="utf-8")
+            rows.append({"module": "EBOOT.BIN", "start": f"0x{start:08x}", "status": "MISMATCH",
+                         "source": f"try/gen-a/FUN_{start:08x}.c", "detail": "4/4 words; 1 differ; first at +0x0"})
+        (self.root / "try/gen-a/summary-1.json").write_text(json.dumps(rows), encoding="utf-8")
+        import lbpqueue
+        for p in (patch.object(P.M, "ROOT", self.root), patch.object(P.N, "rel", lambda f: Path(f).relative_to(self.root).as_posix()),
+                  patch.object(P, "nearmiss_left", dict),
+                  patch.object(lbpqueue, "load_starters", lambda root: {("EBOOT.BIN", 0x08800000): {}})):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def pool(self, *files: str, wip: bool = False) -> dict:
+        return P.seed_pool(argparse.Namespace(files=[Path(f) for f in files], wip=wip, start_min=0, start_max=0xFFFFFFFF,
+                                              max_words=400, pre_diff=0), set())
+
+    def test_generated_and_wip_seeds(self) -> None:
+        self.assertEqual({k: sorted(v) for k, v in self.pool(wip=True).items()},
+                         {("EBOOT.BIN", 0x08800100): ["try/gen-a/FUN_08800100.c", "wip/FUN_08800100.c"]})
+
+    def test_a_named_starter_is_refused(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "starter function"):
+            self.pool("wip/FUN_08800000.c")
+        self.assertEqual(list(self.pool("wip/FUN_08800100.c")), [("EBOOT.BIN", 0x08800100)])
 
 
 class ProposalTests(unittest.TestCase):

@@ -6,17 +6,35 @@
 #define GE_CMD_PRIM_TRIANGLE_STRIP 0x04040000
 #define GE_CMD_PRIM_SPRITES        0x04060000
 
-/* Command list being written: the word at +4 is the write cursor. */
+/* Command list being written. */
 struct CmdList {
-  unsigned int *unk_00;
+  unsigned int *start;
   unsigned int *cursor;    /* +4: next free command word */
+  unsigned int size;       /* +8: bytes the list has room for */
 };
+
+/* The list the drawing functions write to. */
+extern struct CmdList *DAT_08bdc188;
+
+/* The bytes written so far; a list without a cursor has none. */
+static inline int cmdListUsed(const struct CmdList *list)
+{
+  if (list->cursor == 0) return 0;
+  return (char *)list->cursor - (char *)list->start;
+}
+
+/* The bytes that are left in the list. */
+static inline int cmdListSpace(const struct CmdList *list) { return list->size - cmdListUsed(list); }
 
 /* A draw call holder: a command list at +0x2c and the count OR-ed into the PRIM command at +0x3c. */
 struct PrimEmitter {
   char unk_00[0x2c];
   struct CmdList *list;    /* +0x2c */
-  char unk_30[0xc];
+  char unk_30[8];
+  union {
+    unsigned int address;
+    void *data;
+  } vertices;              /* +0x38 */
   unsigned int count;      /* +0x3c: vertex count (low 16 bits of the command) */
 };
 

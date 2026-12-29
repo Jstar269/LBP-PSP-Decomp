@@ -64,6 +64,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
@@ -154,8 +155,15 @@ def utc_now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+# finding a real path is slow on Windows, and a run asks for the same ones many times
+@lru_cache(maxsize=64)
+def _resolved(root: Path) -> Path:
+    return root.resolve()
+
+
+@lru_cache(maxsize=None)
 def rel(path: Path, root: Path = ROOT) -> str:
-    return path.resolve().relative_to(root.resolve()).as_posix()
+    return path.resolve().relative_to(_resolved(root)).as_posix()
 
 
 def to_wsl(path: Path) -> str:
@@ -908,6 +916,22 @@ INCLUDE_WORDS = re.compile(r"include|import|pragma", re.I)
 HEADER_SUFFIXES = (".h", ".hpp", ".hh", ".hxx", ".inc", ".inl", ".ipp", ".tcc")
 
 
+@lru_cache(maxsize=1024)
+def included_names(raw: str) -> tuple[tuple[tuple[str, bool], ...], bool]:
+    """((name, whether it is in double quotes) for each include directive of a file's text, whether they are all)."""
+    if not INCLUDE_WORDS.search(raw):
+        return (), True         # no directive can name a file without one of these words
+    text = lbpgate.strip_comments(raw)
+    names, determinable = [], not PRAGMA_INCLUDE.search(text)
+    for m in INCLUDE_RX.finditer(text):
+        mm = re.match(r'"([^"\n]+)"|<([^>\n]+)>', m.group(2).strip())
+        if mm:
+            names.append((mm.group(1) or mm.group(2), bool(mm.group(1))))
+        else:
+            determinable = False
+    return tuple(names), determinable
+
+
 def include_closure(path: Path, root: Path = ROOT) -> dict:
     """Every repository file `path` can include, transitively (a superset: conditionals are ignored), with SHA-256s.
     `<x>` resolves in include/ (MWCIncludes, SNC's -I); `"x"` in the source's directory, then include/. A name found in
@@ -917,31 +941,26 @@ def include_closure(path: Path, root: Path = ROOT) -> dict:
     seen: dict[str, str] = {}
     unresolved: set[str] = set()
     determinable = True
-    stack = [path]
+    stack = [path.read_bytes()]
+    folders = [path.parent]
     while stack:
-        f = stack.pop()
-        raw = f.read_text(encoding="utf-8", errors="replace")
-        if not INCLUDE_WORDS.search(raw):
-            continue        # no directive can name a file without one of these words
-        text = lbpgate.strip_comments(raw)
-        if PRAGMA_INCLUDE.search(text):
-            determinable = False
-        for m in INCLUDE_RX.finditer(text):
-            arg = m.group(2).strip()
-            mm = re.match(r'"([^"\n]+)"|<([^>\n]+)>', arg)
-            if not mm:
-                determinable = False
-                continue
-            name = mm.group(1) or mm.group(2)
-            options = ([f.parent / name] if mm.group(1) else []) + [root / "include" / name]
+        # as Path.read_text(encoding="utf-8", errors="replace") gives it
+        raw = stack.pop().decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+        folder = folders.pop()
+        names, all_named = included_names(raw)
+        determinable = determinable and all_named
+        for name, quoted in names:
+            options = ([folder / name] if quoted else []) + [root / "include" / name]
             hit = next((c for c in options if c.is_file()), None)
             if hit is None:
                 unresolved.add(name)
                 continue
             key = rel(hit, root)
             if key not in seen:
-                seen[key] = file_sha256(hit)
-                stack.append(hit)
+                data = hit.read_bytes()
+                seen[key] = sha256(data)
+                stack.append(data)
+                folders.append(hit.parent)
     rec = {"headers": sorted([k, v] for k, v in seen.items()), "unresolved_includes": sorted(unresolved)}
     if not determinable:
         tree = sorted(p for p in (root / "include").rglob("*") if p.is_file())
@@ -1221,7 +1240,9 @@ def proof_problems(proof: dict, root: Path, symmaps: dict[str, dict], inventorie
     if {k: proof["deps"].get(k) for k in closure} != closure \
             or set(proof["deps"]) - set(closure) - {"source_sha256", "symbols", "placed_symbols"}:
         out.append("included headers changed")
-    symmap = symmaps.setdefault(proof["module"], symbol_map(proof["module"], root))
+    if proof["module"] not in symmaps:
+        symmaps[proof["module"]] = symbol_map(proof["module"], root)
+    symmap = symmaps[proof["module"]]
     now = current_symbols(proof, symmap)
     changed = [n for (n, a), (_n, b) in zip(proof["deps"]["symbols"], now) if a != b]
     changed += [n for n, a in proof["deps"].get("placed_symbols", [])

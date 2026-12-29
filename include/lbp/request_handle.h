@@ -15,7 +15,7 @@ struct RequestHandle {
 extern "C" void FUN_08876bd8(void *, void *);
 extern "C" void FUN_08876c60(void *, unsigned, unsigned char, int, int);
 extern "C" void FUN_0885cc04(void *, const RequestHandle &, const RequestHandle &);
-extern "C" void FUN_0885cc5c(void *);
+extern "C" int FUN_0885cc5c(void *);
 extern "C" void FUN_0885d290(void *, int, int, int);
 extern "C" void FUN_0885d244(void *, const char *);
 extern "C" const char *FUN_08887624();

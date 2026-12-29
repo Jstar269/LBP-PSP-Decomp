@@ -1,11 +1,14 @@
 #ifndef LBP_LIST_ASSIGN_088ADCB8_H
 #define LBP_LIST_ASSIGN_088ADCB8_H
 /* A linked list of small values from the game heap, with the range erase and insert its assignment uses. */
+#include "lbp/game_heap.h"
 #include "lbp/rd3b_list.h"
 
+#ifndef LBP_PLACEMENT_NEW
+#define LBP_PLACEMENT_NEW
 inline void *operator new(unsigned, void *place) throw() { return place; }
+#endif
 extern "C" {
-    extern void *DAT_08be84a0;
     void *FUN_08adbb84(void *, unsigned);
     void FUN_08adbc24(void *, void *, unsigned);
     void FUN_08b88fac(ListLink *, ListLink *);
@@ -44,7 +47,7 @@ struct List_088adcb8 {
     iterator erase(iterator pos) {
         iterator next(pos.link->next);
         FUN_08b88fc8(pos.link);
-        FUN_08adbc24(DAT_08be84a0, pos.link, sizeof(Node_088adcb8<T>));
+        FUN_08adbc24(game_heap(), pos.link, sizeof(Node_088adcb8<T>));
         return next;
     }
 
@@ -56,16 +59,21 @@ struct List_088adcb8 {
 
     Node_088adcb8<T> *createNode(const T &value) {
         Node_088adcb8<T> *node = static_cast<Node_088adcb8<T> *>(
-            FUN_08adbb84(DAT_08be84a0, sizeof(Node_088adcb8<T>)));
+            FUN_08adbb84(game_heap(), sizeof(Node_088adcb8<T>)));
         new (&node->value) T(value);
         return node;
     }
 
+    void insert(iterator pos, const T &value) {
+        Node_088adcb8<T> *node = createNode(value);
+        FUN_08b88fac(node, pos.link);
+    }
+
+    void push_back(const T &value) { insert(end(), value); }
+
     void insert(iterator pos, const_iterator first, const_iterator last) {
-        for (; first != last; ++first) {
-            Node_088adcb8<T> *node = createNode(*first);
-            FUN_08b88fac(node, pos.link);
-        }
+        for (; first != last; ++first)
+            insert(pos, *first);
     }
 };
 

@@ -1,15 +1,11 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e66e8 end=0x088e67c4 symbol=FUN_088e66e8 lang=c++ */
 /* Reconstruction by an AI agent from the disassembly (lane oc-lbp-20261121, Antigravity); exact match verified; names and types await human review. */
 
-struct Bus {
-    unsigned char pad[0x8c];
-    unsigned char f8c;
-};
 
-extern "C" Bus *DAT_08bf03b8;
-extern "C" bool FUN_0896f3c0(Bus *);
-extern "C" int FUN_0896f7d0(Bus *);
-extern "C" void FUN_0896ee90(Bus *, int, int);
+#include "lbp/rd4b_dat08bf03b8.h"
+extern "C" bool FUN_0896f3c0(Dat08bf03b8 *);
+extern "C" int FUN_0896f7d0(Dat08bf03b8 *);
+extern "C" void FUN_0896ee90(Dat08bf03b8 *, int, int);
 
 extern "C" void FUN_088e66e8(void)
 {
@@ -57,7 +53,7 @@ extern "C" void FUN_088e66e8(void)
         case 0x43:
         case 0x45:
             FUN_0896ee90(DAT_08bf03b8, 1, id);
-            DAT_08bf03b8->f8c = 1;
+            DAT_08bf03b8->unk_8c = 1;
             break;
         default:
             return;

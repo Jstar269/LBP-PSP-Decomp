@@ -1,5 +1,6 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088cd494 end=0x088cd5d4 symbol=FUN_088cd494 lang=c++ cc=gcc404xs-Os */
 /* Reconstruction by an AI agent from the disassembly (lane ad1227-m03, Claude Code, Claude Sonnet 5.6); exact match verified; names and types await human review. */
+#include "lbp/screen_08beee0c.h"
 #include "lbp/guid_list_088cd494.h"
 extern "C" void *memset(void *p, int c, unsigned int n);
 struct __attribute__((aligned(4))) Name_088cd494 {
@@ -10,12 +11,10 @@ struct Event_088cd494 {
     bool flag;
 };
 struct Table_088cd494;
-struct Editor_088cd494;
-extern Editor_088cd494 *DAT_08beee0c;
 extern "C" bool FUN_08895bd8(Table_088cd494 *table, const char *name);
-extern "C" void FUN_088e666c(Editor_088cd494 *editor, int kind, Event_088cd494 *event);
+extern "C" void FUN_088e666c(Screen_088ebf44 *screen, int kind, Event_088cd494 *event);
 
-extern "C" unsigned int FUN_088cd494(GuidList_088cd494 *self, Table_088cd494 *table, unsigned int limit)
+extern "C" unsigned int FUN_088cd494(Profile_088e1b10 *self, Table_088cd494 *table, unsigned int limit)
 {
     unsigned int sent = 0;
     if (limit) {
