@@ -13,7 +13,7 @@
 
 <!-- lbpfigures:begin readme-badges -->
 
-[![Code matched: 38.3%, functions matched: 59.0%](docs/progress-badge.svg)](docs/COMPLETION.md)
+[![Code matched: 38.6%, functions matched: 59.2%](docs/progress-badge.svg)](docs/COMPLETION.md)
 [![CodeQL on main](https://github.com/Jstar269/lbp-psp-decomp/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Jstar269/lbp-psp-decomp/actions/workflows/codeql.yml?query=branch%3Amain)
 [![REUSE status](https://api.reuse.software/badge/github.com/Jstar269/lbp-psp-decomp)](https://api.reuse.software/info/github.com/Jstar269/lbp-psp-decomp)
 [![License: CC0-1.0 + GPL-3.0; third-party parts keep their own licences](docs/license-badge.svg)](#license)
@@ -43,8 +43,8 @@ the work of [Nakagawa Recomp](https://github.com/Jstar269/nakagawa-recomp), whic
 
 | | Progress | What it counts |
 |---|---|---|
-| **Code matched** (T1) | **38.3%** | 1,467,052 of the 3,827,976 code bytes of the game's executable (`EBOOT.BIN`), Sony SDK code included, are in functions whose C or C++ source compiles, function by function, to the game's exact bytes. |
-| **Functions matched** (T1) | **59.0%** | 9,200 of the 15,584 functions of the executable. |
+| **Code matched** (T1) | **38.6%** | 1,476,524 of the 3,827,976 code bytes of the game's executable (`EBOOT.BIN`), Sony SDK code included, are in functions whose C or C++ source compiles, function by function, to the game's exact bytes. |
+| **Functions matched** (T1) | **59.2%** | 9,232 of the 15,584 functions of the executable. |
 | **Built from source** (T2) | not measured | No whole-module build of the current accepted proofs yet (`python tools/lbpbuild.py`). |
 
 Code and functions matched are the figures to compare with other matching decompilations: objdiff's matched code and functions, exact matches only, over every function of the game's executable, including the Sony SDK code this repository does not publish ([how they compare](docs/COMPLETION.md#comparing-with-other-decompilations)). The project's strict finish line is in [`docs/COMPLETION.md`](docs/COMPLETION.md). Measured from the maintainer's private ledger of accepted proofs of 2026-12-30 by `tools/lbppublish.py`, which needs that ledger.
@@ -93,13 +93,13 @@ output of the game to web tools such as decomp.me, pastebins or public issues.
 
 <!-- lbpfigures:begin readme-progress -->
 
-**9,200 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-12-30 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the whole executable, Sony SDK code included:
+**9,232 functions** matched exactly in isolation (T1), measured from the maintainer's private ledger of accepted proofs of 2026-12-30 by `tools/lbppublish.py`, which needs that ledger and counted in code bytes of the whole executable, Sony SDK code included:
 
 | Module | Matched / functions | Matched / code bytes | Share of bytes |
 |---|---|---|---|
-| `EBOOT.BIN` | 9,200 / 15,584 | 1,467,052 / 3,827,976 | 38.324 % |
+| `EBOOT.BIN` | 9,232 / 15,584 | 1,476,524 / 3,827,976 | 38.572 % |
 
-`EBOOT.BIN` public scope (the game's own code and the open-source libraries it links, which this repository publishes; Sony SDK code, Sony's startup code and the code not attributed yet are left out of the total, so this share is not comparable with other projects' figures): 9,200 / 11,776 functions, 1,467,052 / 2,904,728 code bytes (50.506 %).
+`EBOOT.BIN` public scope (the game's own code and the open-source libraries it links, which this repository publishes; Sony SDK code, Sony's startup code and the code not attributed yet are left out of the total, so this share is not comparable with other projects' figures): 9,232 / 11,776 functions, 1,476,524 / 2,904,728 code bytes (50.832 %).
 
 `EBOOT.BIN` built from source (T2): not measured (no whole-module build report: python tools/lbpbuild.py).
 

@@ -13,16 +13,16 @@
   {
    "id": "game-code",
    "title": "Game code matched",
-   "progress": 50.506,
-   "detail": "1,467,052 of 2,904,728 code bytes of the public scope",
+   "progress": 50.832,
+   "detail": "1,476,524 of 2,904,728 code bytes of the public scope",
    "reached": null,
    "regressed": false
   },
   {
    "id": "all-code",
    "title": "All code matched",
-   "progress": 50.506,
-   "detail": "1,467,052 of 2,904,728 code bytes of the public scope (pspnet_ap_dialog_dummy.prx: Sony code kept out of this repository, not counted)",
+   "progress": 50.832,
+   "detail": "1,476,524 of 2,904,728 code bytes of the public scope (pspnet_ap_dialog_dummy.prx: Sony code kept out of this repository, not counted)",
    "reached": null,
    "regressed": false
   },

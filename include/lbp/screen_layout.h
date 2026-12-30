@@ -6,23 +6,7 @@
 
 struct ScreenBuilder;
 struct LayoutParent;
-struct LabelStyle;
-struct SlotResource;
-struct ScreenInfo_089c4b40;
-/* The pictures by their number. */
-struct IconTable {
-    SlotResource *items[164];
-    SlotResource *&operator[](int index) { return items[index]; }
-};
-struct LabelContext {
-    unsigned unk_00;
-    LabelStyle *caption_style;
-    LabelStyle *screen_style;
-    IconTable icons;                  /* +0x0c */
-    int language;                     /* +0x29c */
-    char unk_2a0[24];
-    struct ScreenInfo_089c4b40 *screen_info;  /* +0x2b8 */
-};
+#include "lbp/label_context.h"
 
 struct ScreenLabel : VObj {
     unsigned flags;                   /* +0x04: 8 while the text has to be laid out again */
@@ -52,7 +36,6 @@ struct LabelText {
     ~LabelText();
 };
 
-extern "C" LabelContext *DAT_08be85fc;
 extern "C" LayoutParent *FUN_089c46c0(ScreenBuilder *, int, int);
 extern "C" void *FUN_08a9e838(unsigned);
 extern "C" void FUN_089d2804(ScreenLabel *, LabelStyle *, int, int);

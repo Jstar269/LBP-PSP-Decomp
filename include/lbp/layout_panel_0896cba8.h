@@ -3,19 +3,13 @@
 /* Widgets of the screens and the panel that lays its children out in a row and a column. */
 #include "lbp/std_tree.h"
 #include "lbp/rd3b_list.h"
-struct WidgetPoint {
-    short x, y;
-};
+#include "lbp/widget_geometry.h"
 /* The same point, moved about as one word. */
 union PackedPoint {
     int word;
     struct {
         short x, y;
     };
-};
-struct WidgetRect {
-    short x, y, w, h;
-    WidgetRect() { x = 0; y = 0; w = 0; h = 0; }
 };
 struct Widget_0896b21c;
 struct WidgetBase_08bab5b8 {
@@ -24,7 +18,7 @@ struct WidgetBase_08bab5b8 {
     WidgetBase_08bab5b8() : flags(Active) {}
     virtual ~WidgetBase_08bab5b8() {}
     virtual void v2();
-    virtual void v3();
+    virtual bool handle(struct InputEvent_08974660 *);
     virtual void notify(unsigned flags);
     virtual void offset(PackedPoint *at);
     virtual void v6();

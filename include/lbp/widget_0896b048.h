@@ -3,8 +3,7 @@
 
 /* A widget: its flags (4: on), its parent and its rectangle. */
 struct Widget_0896b048;
-struct WidgetPoint { short x, y; };
-struct WidgetRect { short x, y, w, h; };
+#include "lbp/widget_geometry.h"
 struct WidgetVtable_0896b048 {
   void *unk_00[4];
   void (*childChanged)(struct Widget_0896b048 *, unsigned flags);

@@ -1,25 +1,9 @@
 /* LBPMATCH module=EBOOT.BIN start=0x0897a354 end=0x0897a37c symbol=FUN_0897a354 lang=c99 cc=gcc410-Os */
-/* Mechanical translation of Ghidra pseudocode (lbpgen.py tag g2); exact match verified; names and types await human review. */
-typedef unsigned char undefined;
-typedef unsigned char byte;
-typedef unsigned short ushort;
-typedef unsigned int uint;
-typedef unsigned long long ulonglong;
-typedef long long longlong;
-typedef unsigned char uchar;
-typedef unsigned char bool;
-typedef unsigned long long undefined8;
-typedef int code();
-#define true 1
-#define false 0
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-typedef unsigned char undefined1;
-typedef unsigned short undefined2;
-typedef float undefined4;
+/* Reconstruction by an AI agent from the disassembly (ad1229-prd2/join, Codex GPT-6), revising the accepted source at ed0b62a4; exact match verified; names and types await human review. */
+#include "lbp/display_effect_0897fc08.h"
+extern float DAT_08bdbc38;
 
-extern undefined4 DAT_08bdbc38;
-
-bool FUN_0897a354(int param_1)
+_Bool FUN_0897a354(struct Effect_0897fc08 *effect)
 {
-  return DAT_08bdbc38 <= *(float *)(param_1 + 0x28);
+    return DAT_08bdbc38 <= effect->elapsed;
 }

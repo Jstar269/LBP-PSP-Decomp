@@ -67,7 +67,7 @@ The tier ladder of the published figures, over the same strict scope (generated;
 
 | Tier | Bytes | Share of the strict scope (4,088,394 B) |
 |---|---|---|
-| T1: function matches (published sources) | 1,467,052 B | 35.883% |
+| T1: function matches (published sources) | 1,476,524 B | 36.115% |
 | T2: whole-module build | not measured | 0.000% |
 | T3: shifted build | not measured | 0.000% |
 | T4: strict (reviewed) | 0 B | 0.000% |

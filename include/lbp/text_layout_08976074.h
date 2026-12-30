@@ -16,7 +16,7 @@ struct TextLayout {
     TextSpan span;
     TextFont *font;
     GlyphPlace *glyphs;
-    short capacity;
+    unsigned short capacity;
     bool ownsGlyphs;
 };
 

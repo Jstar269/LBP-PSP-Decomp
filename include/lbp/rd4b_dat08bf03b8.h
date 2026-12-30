@@ -43,7 +43,15 @@ struct MessageHandle;
 /* The object the global DAT_08bf03b8 points to, as far as these sources see it. The flag bytes at the end: +0x88 is
    cleared by FUN_089eaae0, +0x8b is read by FUN_08841634 and +0x8c is set by FUN_08989e18. */
 struct Dat08bf03b8 {
+#ifdef __cplusplus
+  virtual void v0();
+  virtual void v1();
+  virtual void v2();
+  virtual void onInput(struct Obj_08962884 *input);
+  char pad_04[12];
+#else
   char unk_00[0x10];
+#endif
   struct Stack_08bf03b8 *stack;        /* +0x10 */
   struct MessageHandle *messages, *messages_end;
   int unk_1c[4];

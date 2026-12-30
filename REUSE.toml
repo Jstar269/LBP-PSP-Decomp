@@ -1556,6 +1556,9 @@ path = [
   "src/eboot/stream_write_field_0894bec8.cpp",
   "src/eboot/stream_write_node_0894b890.cpp",
   "src/eboot/stream_write_swapped_0894bc14.cpp",
+  "include/lbp/display_list_0897c1a4.h",
+  "src/eboot/add_display_0897bf9c.cpp",
+  "src/eboot/update_pages_0896b7b8.cpp",
 ]
 SPDX-FileCopyrightText = ["2026 Jstar269 and contributors", "Free Software Foundation, Inc."]
 SPDX-License-Identifier = "GPL-3.0-or-later"

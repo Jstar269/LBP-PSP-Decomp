@@ -3,6 +3,7 @@
 /* The list a stack of entries is collected in: std::list<Entry *> with nodes from the game heap. */
 #include "lbp/rd3b_list.h"
 
+struct Drawable_089df154;
 struct EntryMessage;
 struct StackEntry {
     virtual void slots0();
@@ -18,19 +19,23 @@ struct StackEntry {
     virtual void slots10();
     virtual void slots11();
     virtual void slots12();
-    virtual void slots13();
+    virtual void update(float);
     virtual void receive(const EntryMessage *);
     int unk_04[4];
-    int owner;
+    union { Drawable_089df154 *view; int owner; };
     int priority;
 };
 struct StackLevel {
-    char unk_00[16];
+    char unk_00[12];
+    int id;
     StackEntry *entry;
+    char unk_14[28];
+    int enterSound, exitSound;
 };
 struct EntryStack {
     StackLevel **levels;
     short last;
+    short capacity;
 
     short size() const { return last + 1; }
 };
@@ -48,7 +53,7 @@ extern "C" {
 inline void *operator new(unsigned, void *place) throw() { return place; }
 #endif
 
-struct EntryNode : ListLink {
+struct PageEntryNode : ListLink {
     StackEntry *entry;
 };
 
@@ -67,29 +72,29 @@ struct EntryIterator {
     }
     bool operator==(const EntryIterator &other) const { return link == other.link; }
     bool operator!=(const EntryIterator &other) const { return link != other.link; }
-    StackEntry *&operator*() const { return static_cast<EntryNode *>(link)->entry; }
+    StackEntry *&operator*() const { return static_cast<PageEntryNode *>(link)->entry; }
 };
 
-struct EntryList {
+struct PageEntryList {
     ListLink head;
 
-    EntryList()
+    PageEntryList()
     {
         head.next = &head;
         head.prev = &head;
     }
-    ~EntryList()
+    ~PageEntryList()
     {
         clear();
     }
     void clear()
     {
-        EntryNode *node = static_cast<EntryNode *>(head.next);
-        EntryNode *last = static_cast<EntryNode *>(&head);
+        PageEntryNode *node = static_cast<PageEntryNode *>(head.next);
+        PageEntryNode *last = static_cast<PageEntryNode *>(&head);
         while (node != last) {
-            EntryNode *used = node;
-            node = static_cast<EntryNode *>(node->next);
-            FUN_08adbc24(DAT_08be84a0, used, sizeof(EntryNode));
+            PageEntryNode *used = node;
+            node = static_cast<PageEntryNode *>(node->next);
+            FUN_08adbc24(DAT_08be84a0, used, sizeof(PageEntryNode));
         }
     }
     EntryIterator begin() { return EntryIterator(head.next); }
@@ -100,7 +105,7 @@ struct EntryList {
     void pop_front() { erase(begin()); }
     void insert(EntryIterator at, StackEntry *const &entry)
     {
-        EntryNode *node = static_cast<EntryNode *>(FUN_08adbb84(DAT_08be84a0, sizeof(EntryNode)));
+        PageEntryNode *node = static_cast<PageEntryNode *>(FUN_08adbb84(DAT_08be84a0, sizeof(PageEntryNode)));
         new (&node->entry) (StackEntry *)(entry);
         FUN_08b88fac(node, at.link);
     }
@@ -108,8 +113,9 @@ struct EntryList {
     {
         EntryIterator next(at.link->next);
         FUN_08b88fc8(at.link);
-        FUN_08adbc24(DAT_08be84a0, at.link, sizeof(EntryNode));
+        FUN_08adbc24(DAT_08be84a0, at.link, sizeof(PageEntryNode));
         return next;
     }
 };
+typedef PageEntryList EntryList;
 #endif

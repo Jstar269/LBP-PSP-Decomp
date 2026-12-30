@@ -4,5 +4,11 @@
 struct Clock_08888394 {
     unsigned low, high;
 };
-extern "C" int sceKernelGetSystemTime(Clock_08888394 *);
+#ifdef __cplusplus
+extern "C" {
+#endif
+int sceKernelGetSystemTime(struct Clock_08888394 *);
+#ifdef __cplusplus
+}
+#endif
 #endif

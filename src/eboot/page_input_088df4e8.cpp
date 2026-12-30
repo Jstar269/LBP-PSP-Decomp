@@ -1,19 +1,11 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088df4e8 end=0x088df7d4 symbol=FUN_088df4e8 lang=c++ lits=pool */
-/* Reconstruction by an AI agent from the disassembly (lane ad1229-p28, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1229-p28, Claude Code, claude-opus-5-6); revised in ad1229-prd2/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/selection_pages_088db88c.h"
 #include "lbp/locked_message_ref.h"
 #include "lbp/service_status_flags.h"
 #include "lbp/stream_manager_0895e9e8.h"
 
-struct Pad_089ea97c {
-    int unk_00;
-    unsigned buttons;
-    unsigned previous;
-    char unk_0c[76];
-    float stick_x;
-    char unk_5c[92];
-    int accept_button;
-};
+#include "lbp/input_pad_089ea97c.h"
 struct ListContext_088d77a4 {
     char unk_00[53];
     bool unk_35;

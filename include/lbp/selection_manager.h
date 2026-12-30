@@ -186,7 +186,10 @@ struct SelectionManager {
     int unk_04;
     int mode;                                     /* +0x8 */
     int unk_0c[4];
-    char unk_1c[0x38 - 0x1c];
+    struct SelectionControl_08960ad0 *animation;
+    void *unk_20;
+    struct SelectionControl_08960ad0 *controls[3];
+    char unk_30[8];
     struct SlotResource *unk_38;                  /* lbp/resource_slot.h */
     int unk_3c;
     struct SelectionIcons icons;                   /* +0x40 */

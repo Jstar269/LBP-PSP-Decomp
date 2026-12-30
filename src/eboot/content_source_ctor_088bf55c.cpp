@@ -1,11 +1,8 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088bf55c end=0x088bf5fc symbol=_ZN22ContentSource_088bf55cC1Ev lang=c++ */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-s03, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-s03, Claude Code, claude-opus-5-6); revised in ad1229-prd2/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/content_screen_088c2380.h"
 
-struct Column_0896cc58 {
-    Column_0896cc58();
-    char unk_00[104];
-};
+#include "lbp/widget_column_0896cc58.h"
 struct ContentSource_088bf55c : Base_088b2dd0 {
     ContentSource_088bf55c();
     virtual ~ContentSource_088bf55c();

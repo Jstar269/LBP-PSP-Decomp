@@ -1,10 +1,9 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ea97c end=0x089ea984 symbol=FUN_089ea97c lang=c99 cc=gcc402x-Os */
-/* Clone of src/eboot/FUN_08849cc0.c (lbpclone.py tag r-rd1a): addresses substituted; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (ad1229-prd2/join, Codex GPT-6), revising the accepted source at ed0b62a4; exact match verified; names and types await human review. */
+#include "lbp/input_pad_089ea97c.h"
+extern struct Pad_089ea97c *FUN_08a9f84c(void);
 
-/* Thin wrapper: calls FUN_08a9f84c with no arguments. */
-extern void FUN_08a9f84c(void);
-
-void FUN_089ea97c(void)
+struct Pad_089ea97c *FUN_089ea97c(void)
 {
-  FUN_08a9f84c();
+    return FUN_08a9f84c();
 }

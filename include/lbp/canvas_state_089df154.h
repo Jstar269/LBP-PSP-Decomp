@@ -24,8 +24,9 @@ struct StateStack_089df154 {
     }
 };
 
+#include "lbp/rd4a_gecmd.h"
 struct Canvas_089df154 {
-    char unk_00[64];
+    PrimEmitter emitter;
     StateStack_089df154<void *> positions;
     StateStack_089df154<unsigned> colours;
 };

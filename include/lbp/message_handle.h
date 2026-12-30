@@ -52,8 +52,5 @@ struct MessageSender {
     }
 };
 
-struct InputEvent_08974660 {
-    int unk_00;
-    unsigned flags;
-};
+#include "lbp/input_event.h"
 #endif
