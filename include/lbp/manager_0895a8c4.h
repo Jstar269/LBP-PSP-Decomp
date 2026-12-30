@@ -3,7 +3,8 @@
 
 /* The object at 0x08befbb0: a static local of the function that returns it. GCC's own code for that is written out here (the
    guard's first byte, __cxa_guard_acquire and _release, atexit), because the object and its guard have fixed addresses. */
-struct Manager_0895a8c4 { char unk_00[0x54]; int unk_54; };
+#include "lbp/movie_manager.h"
+
 extern long long DAT_08befb90;                      /* the guard */
 extern struct Manager_0895a8c4 DAT_08befbb0;
 extern int __cxa_guard_acquire(long long *guard);

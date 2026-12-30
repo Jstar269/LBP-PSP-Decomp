@@ -3,7 +3,7 @@
 
 /* The class whose destructors are 0x0894f7c0 (D1) and 0x0894f944 (the thunk at +4 and D0). Two polymorphic bases and two
    maps of counted references; the vtable is at 0x08bb7998, its second part at 0x08bb7a00.
-   src/eboot/destroy_maps_0894f7c0.cpp still has a flat model of the same class. */
+   The two destructors and adjustment thunks share units/map_owner_0894f7b4.h. */
 #include "lbp/three_map_owner.h"
 
 extern "C" void FUN_088bcb3c(RbTree *);
@@ -13,6 +13,7 @@ extern "C" void FUN_088bc8d4(RbTree *, RbNode *);
 struct RefMap_088bcb3c {
     RbTree tree;
 
+    RefMap_088bcb3c();
     ~RefMap_088bcb3c()
     {
         ThreeMapNode *node = static_cast<ThreeMapNode *>(tree.header.parent);
@@ -26,30 +27,21 @@ struct RefMap_088bcb3c {
     }
 };
 
-struct PA_08bb7a48 {
-    virtual ~PA_08bb7a48() {}
-    virtual void a1();
-    virtual void a2();
-    virtual void a3();
-    virtual void a4();
-    virtual void a5();
-    virtual void a6();
-    virtual void a7();
-    virtual void a8();
-    virtual void a9();
-};
+#include "lbp/stream_interface_0894f5bc.h"
 
 /* Destructor 0x0895094c. */
 struct PB_0895094c {
     char unk_04[40];
 
+    PB_0895094c();
     virtual ~PB_0895094c();
 };
 
-struct Owner_0894f944 : PA_08bb7a48, PB_0895094c {
+struct Owner_0894f944 : Interface_0894f5bc, PB_0895094c {
     ThreeMapTree first;
     RefMap_088bcb3c second;
 
+    Owner_0894f944();
     virtual ~Owner_0894f944()
     {
         FUN_088b83c8(&first.tree);

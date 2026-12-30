@@ -36,6 +36,7 @@ struct ThreeMapRefSlot {
 };
 
 struct ThreeMapTree {
+    ThreeMapTree();
     RbTree tree;
 
     ~ThreeMapTree()

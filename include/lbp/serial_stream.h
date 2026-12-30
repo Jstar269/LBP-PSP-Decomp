@@ -2,29 +2,13 @@
 #define LBP_SERIAL_STREAM_H
 
 /* The stream that objects are saved to. The cursor and the count of written bytes belong to a base class of their own. */
-extern "C" bool FUN_08954cc4(char *mode);   /* true: only count */
 
+#include "lbp/group_part_08955890.h"
 struct SerialCursor;
 extern "C" void FUN_08954e6c(SerialCursor *cursor, const void *data, int size, int count);
 extern "C" void FUN_08954ee0(SerialCursor *cursor, int size, int count);
 
-struct SerialBuffer {
-  char unk_00[4];
-  char *ptr;
-  char unk_08[12];
-  int count;
-
-  void advance(int n)
-  {
-    ptr += n;
-    count += n;
-  }
-};
-
-struct SerialCursor : SerialBuffer {
-  char unk_18[0x18];
-  char *mode;
-
+struct SerialCursor : SectionCursor<SerialPosition_08955890, char> {
   template <class T>
   void put(T v)
   {

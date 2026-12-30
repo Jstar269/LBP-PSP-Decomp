@@ -4,13 +4,20 @@
 /* The object behind DAT_08bedb1c, made at 0x089484e4: one savedata request at a time. Members without a known meaning are
    named by their offset. */
 #include "lbp/locked_delete_ref.h"
+#include "lbp/rd3b_list.h"
 #include "lbp/savedata_request_08947f10.h"
 
-struct SavedataManager_089484e4 {
+/* The queue dispatcher sees a typed PostedMessage pointer. The completion path
+   uses the generic deleting handle for the same intrusive reference. */
+template<class Handle>
+struct SavedataManagerLayout {
     SavedataDialog_08947f10 dialog;
     int state;                          /* +0x604 */
-    char unk_608[8];
-    DeleteRef request;                  /* +0x610 */
+    union {
+        char unk_608[8];  /* raw storage passed to the list constructor */
+        ListLink queue;
+    };
+    Handle request;                  /* +0x610 */
     char unk_614[0x6a8 - 0x614];
     int unk_6a8;
     int failed;                         /* +0x6ac */
@@ -22,4 +29,5 @@ struct SavedataManager_089484e4 {
     unsigned char unk_6f4;
 };
 
+typedef SavedataManagerLayout<DeleteRef> SavedataManager_089484e4;
 #endif

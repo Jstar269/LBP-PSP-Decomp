@@ -4,8 +4,9 @@
    has memory, which gives the size, and after it. */
 #include "lbp/outfit_store_08906050.h"
 
-struct RecordStream_0894a8d8 {
-    char unk_00[36];
+#include "lbp/event_queue_0894b.h"
+
+struct RecordStream_0894a8d8 : EventQueue_0894b {
 
     ~RecordStream_0894a8d8();
 };

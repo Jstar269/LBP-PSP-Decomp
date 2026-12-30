@@ -19,7 +19,7 @@ struct SubtitleText_0895d2c8 {
 struct SubtitlePlayer_0895d9b8 {
     unsigned unk_00[8];
     unsigned start_time;
-    int unk_24;
+    unsigned pause_time;   /* +0x24, added back into start_time on resume */
     int entry;
     unsigned line;
     bool started, shown, stopped, highlighted;

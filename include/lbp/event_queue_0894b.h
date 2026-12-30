@@ -7,8 +7,16 @@
 inline void *operator new(unsigned, void *p) throw() { return p; }
 #endif
 
+struct Buffer_08906050;
 struct Event_0894b {
-    void *vtable;
+#ifdef LBP_EVENT_VIRTUAL
+    virtual ~Event_0894b();
+    virtual void v2();
+    virtual void write(Buffer_08906050 *, int, int);
+    explicit Event_0894b(int type) : kind(type) {}
+#else
+    void *vtable;  /* flat constructors that install the address point directly */
+#endif
     int kind;
 
     int type() const { return kind; }
@@ -53,14 +61,14 @@ struct EventVector_0894b {
 
 struct EventQueue_0894b {
     int state;
-    int unk_04;
+    unsigned tag;
     int unk_08;
     EventVector_0894b events;
     int unk_18;
-    int unk_1c;
-    int unk_20;
+    unsigned offset;
+    unsigned size;
 
-    EventQueue_0894b() : state(0), unk_04(0), unk_08(0), events(), unk_18(1), unk_1c(0), unk_20(0) {}
+    EventQueue_0894b() : state(0), tag(0), unk_08(0), events(), unk_18(1), offset(0), size(0) {}
     static void *operator new(unsigned size) { return FUN_08a9e838(size); }
 };
 
