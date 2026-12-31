@@ -2,6 +2,7 @@
 #define LBP_TARGET_PAIR_08A9A45C_H
 /* Object with two optional targets; FUN_08a9a45c and FUN_08a9a4c0 look a value up by the z of the first and the second. */
 #include "lbp/vfpu.h"
+#include "lbp/resource_slot.h"
 
 struct PairTarget {
     char pad_00[128];
@@ -20,11 +21,16 @@ struct TargetPair {
 };
 
 struct TargetPairOwner {
-    char pad_00[400];
+    char pad_00[384];
+    ResourceSlot model_a, model_b;
+    char pad_188[8];
     TargetPair *pair;
     float unk_194;           /* +404: from a */
     float unk_198;           /* +408: from b */
-    char pad_19c[20];
+    unsigned id_a, id_b;
+    unsigned first_in_front : 1;
+    unsigned unk_1a4 : 31;
+    char pad_1a8[8];
     float unk_1b0;           /* +432: from a */
     char pad_1b4[8];
     float unk_1bc;           /* +444: from b */

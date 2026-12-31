@@ -25,7 +25,7 @@ struct MemstickPicture : PictureBase {
     MemstickPicture(int, const PictureOptions *options, int);
     virtual void v2();
 
-    int unk_260;
+    long unk_260;
     unsigned char unk_264;
     ResourceSlot picture;           /* +0x268 */
     int unk_26c, unk_270;

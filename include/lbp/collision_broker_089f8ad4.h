@@ -61,7 +61,9 @@ struct ShapeOwner_08a05258 {
 extern "C" void FUN_088105d0(Contact_089f8ad4 *self);
 /* What the collision functions of two shapes fill in. */
 struct Contact_089f8ad4 {
-    char unk_00[164];
+    char unk_00[64];
+    float depth;
+    char unk_44[96];
     Shape_08a05258 *first;
     Shape_08a05258 *second;
     int unk_ac;

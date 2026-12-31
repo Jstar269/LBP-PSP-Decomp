@@ -26,7 +26,9 @@ struct MatrixObject {
     virtual void v19();
     virtual void v20();
     virtual MatrixRows matrix();
-    char pad_04[124];
+    char pad_04[49];
+    bool unk_35;
+    char pad_36[74];
     V4 pos;                /* +128 */
 };
 

@@ -7,7 +7,7 @@ struct WidgetSetOwner;
 
 struct WidgetSet {
     int unk_00;
-    int unk_04;
+    float unk_04;
     unsigned char unk_08;
     struct WidgetSetOwner *owner;
     int unk_10;
@@ -20,7 +20,9 @@ struct WidgetSetOwner {
     unsigned char unk_24d;
     unsigned char unk_24e;
     unsigned char unk_24f;
-    char unk_250[48];
+    char unk_250[36];
+    float unk_274, unk_278;
+    char pad_27c[4];
     struct WidgetSet set;
     char unk_2a4[12];
     unsigned flags;

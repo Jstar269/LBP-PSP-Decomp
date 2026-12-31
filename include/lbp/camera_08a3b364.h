@@ -7,14 +7,16 @@ struct CameraTarget;
 
 struct Camera {
     const void *vt;
-    char unk_04[148];
+    char unk_04[76];
+    RowMatrix world;
+    char unk_90[8];
     CameraTarget *target;
     char unk_9c[4];
     V4 unk_a0;
     M4 view;
-    char unk_f0[64];
+    M4 viewProjection;
     M4 projection;
-    char unk_170[64];
+    M4 inverse;
     V4 unk_1b0, unk_1c0;
     float fieldOfView, nearPlane, farPlane;
     bool starting;

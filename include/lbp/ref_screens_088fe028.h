@@ -2,6 +2,7 @@
 #define LBP_REF_SCREENS_088FE028_H
 // Classes that hold reference-counted pointers over one common base (destructors 0x088fe028..0x0890074c).
 #include "lbp/path_hash.h"
+#include "lbp/vector_types.h"
 extern "C" void FUN_0891077c(void *self);
 
 struct Counted_088fe028 {
@@ -96,7 +97,13 @@ struct Screen_088ff684 : FigureState {
     Ref_088fe028 unk_1c[2];
     Ref_088fe028 unk_24[1];
     RefPair_088fe028 unk_28;
-    char unk_30[48];
+    bool active;
+    int unk_34, unk_38;
+    float weight;
+    V4 offset;
+    bool enabled;
+    int unk_54, unk_58;
+    char unk_5c[4];
 };
 
 struct Screen_089005f0 : FigureState {

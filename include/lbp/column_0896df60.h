@@ -6,7 +6,9 @@
 #include "lbp/widget_0896b048.h"
 
 struct Transform_0896df60 {
-    char unk_00[80];
+    float scale[4][4];
+    int anchor;
+    char unk_44[12];
 };
 struct LayoutItem_0896df60;
 extern "C" {

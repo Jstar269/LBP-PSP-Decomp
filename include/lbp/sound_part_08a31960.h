@@ -14,11 +14,11 @@ struct SoundPlayer {
     int unk_04;
     int unk_08;
     int unk_0c;
-    int unk_10;
+    union { int unk_10; unsigned short cue; };
     int unk_14;
     int unk_18;
     int unk_1c;
-    int unk_20;
+    union { int unk_20; struct { short unk_20_low, level; }; };
     int unk_24;
     int unk_28;
     int unk_2c;

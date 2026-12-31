@@ -13,7 +13,7 @@ inline void releaseOther(void **block, const int &key) { FUN_089e16ac(DAT_08bf03
 struct ListBuffer_089696b4 {
     int key;
     void *block;
-    void *unk_08;
+    union { void *unk_08; struct CmdList *commands; };
     int unk_0c;
 
     ~ListBuffer_089696b4()
@@ -26,7 +26,9 @@ struct ListBuffer_089696b4 {
 };
 struct MemoryBlock_089696b4 {
     void *data;
-    int unk_04[2];
+    short top, unk_06;
+    unsigned char dirty;
+    char pad_09[3];
     ~MemoryBlock_089696b4()
     {
         if (data)
@@ -35,9 +37,14 @@ struct MemoryBlock_089696b4 {
 };
 struct BufferOwner_089696b4 {
     void **vtable;
-    int unk_04;
+    bool alternate, reset;
+    char pad_06[2];
     ListBuffer_089696b4 buffers[2];
-    int unk_28[6];
+    int current;
+    struct CmdList *list;
+    int unk_30;
+    void *start, *cursor;
+    int unk_3c;
     MemoryBlock_089696b4 unk_40;
     MemoryBlock_089696b4 unk_4c;
     MemoryBlock_089696b4 unk_58;

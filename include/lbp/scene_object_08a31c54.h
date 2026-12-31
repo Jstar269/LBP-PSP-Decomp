@@ -31,23 +31,33 @@ struct PendingAttach {
 
 /* What slot v23 returns: a physics body with its shapes and the joints of its objects. */
 struct SceneBody {
-    char unk_00[64];
+    float transform[4][4];
     Body_08a0febc *body;            /* +0x40 */
-    char unk_44[12];
+    float unk_44, unk_48, unk_4c;
     float mass;                     /* +0x50 */
     ShapeList shapes;               /* +0x54 */
-    char unk_5c[44];
+    char pad_5c[4];
+    float bounds[2][4];
+    int capacity, used;
     unsigned adjacent_count;        /* +0x88 */
     SceneBody **adjacent;
-    int unk_90;
+    OneFramePointerHeap<CompoundObject *> *frameHeap;
     int group;                      /* +0x94: the group of connected bodies it is in (components_08a72aa8.h) */
     SceneObject *object;            /* +0x98: the object the body belongs to */
     unsigned flags;                 /* +0x9c */
     ItemVector<Joint> joints;       /* +0xa0 */
     List_088adcb8<PendingAttach> pending;   /* +0xac */
-    char unk_b4[4];
+    int unk_b4;
     int serial;                     /* +0xb8: a number given out by the world, the same for all that belongs together */
-    char unk_bc[164];
+    int unk_bc;
+    unsigned state;
+    int unk_c4;
+    char pad_c8[40];
+    float unk_f0[4];
+    int unk_100, unk_104;
+    char pad_108[8];
+    float unk_110[4];
+    float previous[4][4];
     void (*callback)();             /* +0x160: called for a contact, as 0x08a444f8 is */
 
     float updateMass();             /* 0x08a05b70 */

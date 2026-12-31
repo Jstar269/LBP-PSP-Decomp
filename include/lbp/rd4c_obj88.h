@@ -10,7 +10,9 @@ struct Rd4cObj88 {
   float unk_1c;
   char pad_20[12];
   int *unk_2c, *unk_30;
-  char pad_34[12];
+  char pad_34[4];
+  struct Picture_08966210 *picture;
+  char pad_3c[4];
   float unk_40;
   char pad_44[8];
   float unk_4c;

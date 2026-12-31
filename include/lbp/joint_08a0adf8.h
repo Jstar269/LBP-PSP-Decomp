@@ -28,7 +28,14 @@ struct PositionJoint : Joint {
 
 /* The joint between two points with the virtual table 0x08bc3230 (set by FUN_0890a1a0). */
 struct PointJoint : Joint {
-    char unk_68[88];
+    char unk_68[24];
+    float unk_80, unk_84, unk_88;
+    char pad_8c[8];
+    float unk_94, unk_98, unk_9c;
+    int unk_a0, unk_a4, unk_a8;
+    float unk_ac, unk_b0;
+    unsigned flags;
+    char pad_b8[8];
 };
 
 /* Writes a vector through its address. With plain assignments the compiler gathers all loads before the stores. */

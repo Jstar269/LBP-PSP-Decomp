@@ -54,7 +54,9 @@ struct MenuWidget {
 
 /* A list of widgets, 284 bytes. */
 struct MenuListWidget : MenuWidget {
-    int unk_04[70];
+    int unk_04[13];
+    int unk_38;
+    int unk_3c[56];
 
     MenuListWidget(int direction, short extent);
 };

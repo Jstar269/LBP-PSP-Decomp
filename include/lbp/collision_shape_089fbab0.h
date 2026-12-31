@@ -6,13 +6,15 @@
 struct Shape;
 
 struct ShapeVtable {
-    void *slots_00[10];
+    void *slots_00[3];
+    void (*set_transform)(Shape *, const M4 *);
+    void *slots_10[6];
     void (*update_bounds)(Shape *);
 };
 
 struct ShapeOwner {
-    char pad_00[64];
-    int unk_40;
+    RowMatrix transform __attribute__((packed, aligned(4)));
+    struct Body_08a0febc *body;
 };
 
 struct Shape {
@@ -27,7 +29,9 @@ struct Shape {
     unsigned char unk_b9;
     char pad_ba[18];
     ShapeOwner *owner;     /* +204 */
-    char pad_d0[40];
+    char pad_d0[16];
+    unsigned spaces;
+    struct ShapeProxy *proxies[5];
 };
 
 /* The kind with a radius. */
@@ -38,7 +42,7 @@ struct RoundShape : Shape {
 /* The kind with a list of corner points. */
 struct PolygonShape : Shape {
     unsigned int count;    /* +248 */
-    int unk_fc;
+    V4 *local_points;
     const V4 *points;      /* +256 */
 };
 
@@ -52,6 +56,7 @@ struct Contact {
     int unk_00;
     int owner_a;           /* +4 */
     int owner_b;           /* +8 */
+    unsigned int unk_0c : 1;
     V4 unk_10[3];          /* +16: two points and the normal */
     float depth;           /* +64 */
     int unk_44;

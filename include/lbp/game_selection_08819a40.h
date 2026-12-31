@@ -2,6 +2,8 @@
 #define LBP_GAME_SELECTION_08819A40_H
 /* The object that holds what is selected and being edited: maps of things by key, lists of them, and what is shown. */
 #include "lbp/game_heap.h"
+#include "lbp/vector_types.h"
+#include "lbp/resource_slot.h"
 #include "lbp/list_assign_088adcb8.h"
 #include "lbp/rbnode.h"
 
@@ -104,19 +106,37 @@ struct GameSelection {
     GameList<SelectionObject_08819a40 *> unk_88;
     KeyTree_08819a40 third;              /* +0x090 */
     GameList<int> unk_a8;
-    char unk_b0[240];
+    char unk_b0[192];
+    ResourceSlot slots[4];
+    int loadedKind;
+    char unk_184[24];
+    int unk_19c;
     int state;                  /* +0x1a0 */
     int unk_1a4;
     int mode;                   /* +0x1a8 */
     PlainKey mode_key;             /* +0x1ac */
     int unk_1b0;
     Level_08819a40 *level;          /* +0x1b4 */
-    char unk_1b8[184];
+    char unk_1b8[44];
+    int unk_1e4;
+    char unk_1e8[40];
+    ResourceSlot model;
+    char unk_214[12];
+    M4 transform;
+    int unk_260;
+    int previousKind, kind;
+    bool unk_26c, unk_26d;
+    char unk_26e[2];
     int unk_270;
     int unk_274;
     unsigned key_278;
-    char unk_27c[104];
-    int unk_2e4;
+    char unk_27c[40];
+    int unk_2a4;
+    bool unk_2a8;
+    char unk_2a9[3];
+    int unk_2ac, unk_2b0;
+    char unk_2b4[48];
+    void *unk_2e4;
     unsigned key_2e8;
     char unk_2ec[40];
     unsigned char unk_314;

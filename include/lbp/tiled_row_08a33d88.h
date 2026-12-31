@@ -10,13 +10,18 @@ struct TiledPicture {
 
 struct TiledSlot {
     TiledPicture *picture;
-    char pad_04[28];
+    char pad_04[12];
+    V4 offset;
     float width;
     char pad_24[12];
 };
 
 struct TiledRows {
-    char pad_00[160];
+    char pad_00[80];
+    M4 matrix;
+    int unk_90;
+    bool visible, hidden_unless_flagged, hidden;
+    char pad_97[9];
     TiledSlot slots[4];
 };
 

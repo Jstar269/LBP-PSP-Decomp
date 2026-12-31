@@ -60,7 +60,11 @@ struct Countdown {
     ~Countdown() { FUN_0890c37c(this); }
 };
 extern "C" void FUN_0890cb0c(Countdown *self);
-struct Part_08911ec8 { char unk_00[20]; ~Part_08911ec8() { FUN_08911ec8(this); } };
+struct Part_08911ec8 {
+    unsigned char unk_00;
+    char unk_01[19];
+    ~Part_08911ec8() { FUN_08911ec8(this); }
+};
 struct Part_0890dfe8 { char unk_00[108]; ~Part_0890dfe8() { FUN_0890dfe8(this); } };
 struct Entry_0890ac80 {
     int unk_00;
@@ -162,7 +166,23 @@ struct AnimSet_088fb9d0 {
         angle = 0;
     }
 };
-struct Part_08903114 { char unk_00[17008]; ~Part_08903114() { FUN_08903114(this); } };
+struct Part_08903114 {
+    // The selected contact is copied as a 72-byte record before applying an impulse.
+    struct __attribute__((packed, aligned(8))) Contact {
+        char unk_00[36];
+        Body_08a0febc *body;
+        char unk_28[8];
+        V4 point;
+        char unk_40[8];
+    };
+    int count;
+    char unk_04[12];
+    Contact first;
+    char unk_58[16760];
+    Contact fallback;
+    char unk_4218[88];
+    ~Part_08903114() { FUN_08903114(this); }
+};
 struct Part_089061bc { char unk_00[488]; int row, column; ~Part_089061bc() { FUN_089061bc(this); } };
 struct Part_08909aa8 { char unk_00[96]; ~Part_08909aa8() { FUN_08909aa8(this); } };
 struct Part_08a224bc { char unk_00[112]; ~Part_08a224bc() { FUN_08a224bc(this); } };
@@ -179,7 +199,7 @@ struct Queue_08a795e0 {
     char unk_5c[8];
     unsigned int unk_64 : 10;
     unsigned int closing : 1;
-    V4 unk_70;              /* 0x08a79a04 takes its length */
+    union { V4 unk_70; float components[4]; };              /* 0x08a79a04 takes its length */
 };
 
 struct Values_08a782a0 {
@@ -190,7 +210,11 @@ struct Values_08a782a0 {
 struct Base_08a98f04 : SceneObject {
     virtual void v0();
     virtual ~Base_08a98f04();
-    char unk_98[436];
+    char pad_98[248];
+    RowMatrix local;
+    char pad_1d0[16];
+    V4 scale;
+    char pad_1f0[92];
     Camera_088fb9d0 *camera;
     char unk_250[4];
     Values_08a782a0 *unk_254;
@@ -207,11 +231,15 @@ struct GameWorld : Base_08a98f04 {
     Part_0890dfe8 unk_394;
     Member_0890ac80 unk_400;
     ModeOwner_088fb9d0 *owner;
-    char unk_664[76];
+    char pad_664[32];
+    float yaw;
+    char pad_688[40];
     bool unk_6b0;
     bool unk_6b1;
     int unk_6b4;
-    char unk_6b8[40];
+    char unk_6b8[12];
+    float unk_6c4;
+    char unk_6c8[24];
     Part_08913270 unk_6e0;
     AnimSet_088fb9d0 anims;
     char unk_904[12];
@@ -219,14 +247,35 @@ struct GameWorld : Base_08a98f04 {
     Entry_08a795e0 entries[30];
     char unk_6020[120];
     Queue_08a795e0 *queue;
-    char unk_609c[72];
+    char unk_609c[8];
+    int unk_60a4, unk_60a8, unk_60ac;
+    bool unk_60b0;
+    char unk_60b1[35];
+    float unk_60d4;
+    int unk_60d8;
+    char unk_60dc[4];
+    float unk_60e0;
     float unk_60e4;         /* 0x08a79a04 adds 1/30 or sets it back to 0 */
-    char unk_60e8[248];
+    char unk_60e8;
+    bool unk_60e9;
+    int unk_60ec;
+    char unk_60f0[16];
+    int unk_6100;
+    char unk_6104[220];
     float unk_61e0;
     unsigned char flags;
-    char unk_61e5[23];
+    char unk_61e5[2];
+    bool unk_61e7;
+    int unk_61e8;
+    char unk_61ec[8];
+    float unk_61f4, unk_61f8;
     float left, right;
-    char unk_6204[652];
+    char pad_6204[524];
+    struct Hold {
+        CollisionShape *target;
+        V4 position;
+        char pad_20[32];
+    } holds[2];
     int unk_6490;
     V4 unk_64a0;
     Part_089061bc lanes;
@@ -252,7 +301,8 @@ struct LaneTween {
     float from, to, at;
     int lane, next_lane;
     float unk_24[3];
-    int unk_30, unk_34;
+    int unk_30;
+    void (*on_complete)();
     bool reversed;
     char unk_39[3];
     float weight;

@@ -10,7 +10,7 @@ struct PulseCurve {
 
 /* The first 44 bytes of a pulse, as a caller hands them to the constructor 0x08a0d1c4. */
 struct JointSettings {
-    int unk_00;
+    union { int unk_00; float limit; };
     float onTime;             /* +0x04 */
     float offTime;            /* +0x08 */
     float phase;              /* +0x0c */
@@ -39,7 +39,7 @@ struct JointPulseFlags {
 };
 
 struct JointPulse : JointSettings {
-    int unk_2c[2];
+    union { int unk_2c[2]; struct { float minimum, maximum; }; };
     float unk_34, unk_38;
     float strength;           /* +0x3c */
     float timeShift;          /* +0x40 */

@@ -8,12 +8,19 @@ struct Settings_08a8cdf4 {
     unsigned unk_14;
 };
 
+#include "lbp/joint_motor.h"
+/* Keep the four-byte layout of the existing record while naming its vector fields. */
+#pragma pack(4)
 struct Link_08a8cdf4 {
-    char pad_00[128];
+    Joint joint;
+    char pad_70[16];
     float unk_80, unk_84;
-    char pad_88[64];
+    char pad_88[12];
+    float unk_94;
+    char pad_98[48];
     Settings_08a8cdf4 *settings;
 };
+#pragma pack()
 
 struct Linked_08a8cdf4;
 struct Callbacks_08a8cdf4 {
@@ -26,7 +33,9 @@ struct Linked_08a8cdf4 {
     Callbacks_08a8cdf4 *vtable;
     char pad_04[396];
     Link_08a8cdf4 *link;
-    char pad_194[72];
+    char pad_194[20];
+    float first_x, first_y, unk_1b0, second_x, second_y;
+    char pad_1bc[32];
     float unk_1dc;
 
     void changed() {

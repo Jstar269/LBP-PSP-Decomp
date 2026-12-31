@@ -16,9 +16,13 @@ struct Rd4dGlobals {
 #else
   void *screens;
 #endif
-  char unk_0a0[0x17c - 0xa0];
+  char unk_0a0[0x148 - 0xa0];
+  struct AudioManager *audio;
+  char unk_14c[0x17c - 0x14c];
   int frame;               /* +0x17c, counted up by FUN_089ea9d0 */
-  char unk_180[0x195 - 0x180];
+  char unk_180[16];
+  int unk_190;
+  char unk_194;
   unsigned char unk_195;   /* 0x088f2774 starts no task while it is set */
   unsigned char unk_196;
   unsigned char unk_197;

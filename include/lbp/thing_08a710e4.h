@@ -14,7 +14,9 @@ extern "C" {
 /* Shape data: count entries at data. An object shares the record of its description or has a copy. */
 struct ShapeRecord {
     int unk_00, unk_04;
-    char unk_08[24];
+    char unk_08[12];
+    int unk_14;
+    float unk_18, unk_1c;
     unsigned short count;
     unsigned short unk_22;
     void *data;

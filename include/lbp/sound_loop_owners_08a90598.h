@@ -19,7 +19,12 @@ struct LoopBuffer {
 struct LoopBase_08a9a0b8 {
     virtual ~LoopBase_08a9a0b8();
     virtual void v2();
-    char unk_04[480];
+    char unk_04[396];
+    struct LoopPart_08a917bc *part;
+    char unk_194[20];
+    float x1, y1, unk_1b0, x2, y2;
+    char unk_1bc[32];
+    float values[2];
 };
 
 /* Virtual table 0x08bc9df8. */

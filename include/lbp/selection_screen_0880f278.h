@@ -5,11 +5,24 @@
 
 struct App;
 struct SelectionScreen {
-    char unk_00[108];
+    char pad_00[32];
+    V4 origin;
+    char pad_30[8];
+    int cellX, cellY;
+    float x, y;
+    char pad_48[36];
     bool unk_6c;
-    char unk_6d[555];
+    char pad_6d[540-109];
+    int mode, option, unk_224;
+    float depth;
+    bool changed;
+    char pad_22d[664-557];
     bool unk_298;
-    char unk_299[30];
+    char pad_299[23];
+    struct CameraControls_088181f4 *camera;
+    char unk_2b4;
+    bool focused;
+    char unk_2b6;
     bool unk_2b7;
     char unk_2b8[232];
 

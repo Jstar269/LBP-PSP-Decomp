@@ -98,7 +98,8 @@ struct RangeGrid {
     SystemList<TbPlacement> entries;
     short unk_ac, cell_height, unk_b0, row_gap, unk_b4;
     short perRow;                       /* +0xb6 */
-    char unk_b8[12];
+    int unk_b8;
+    TbPlacement *fallback, *spare;
     TbPlacement *currentEntry, *selectedEntry;  /* +0xc4 */
     RangeIterator currentRange, selectedRange;
     char unk_d4[32];

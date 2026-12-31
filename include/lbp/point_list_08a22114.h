@@ -9,7 +9,9 @@ struct Point_08a22114 {
 
 struct PointList_08a22114 {
     Point_08a22114 *points;
-    char pad_04[36];
+    char pad_04[12];
+    V4 length __attribute__((packed, aligned(4)));   /* first lane used by 0x08a22b74 */
+    char pad_20[8];
     int count;     /* +40 */
 };
 

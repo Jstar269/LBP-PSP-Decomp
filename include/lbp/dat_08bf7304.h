@@ -47,8 +47,28 @@ struct SceneHold {
     void *target;
     char unk_04[60];
 };
+#ifdef __cplusplus
+#include "lbp/vector_types.h"
+struct SoundVariant_0891a6cc;
+struct Body_08a0febc;
+struct Dat08bf7304;
+struct FigureOps_088fe88c {
+    void *unk_00[18];
+    V4 (*direction)(Dat08bf7304 *);
+    void *unk_4c[18];
+    Body_08a0febc *(*body)(Dat08bf7304 *);
+};
+#endif
+
 struct Dat08bf7304 {
+#ifdef __cplusplus
+    const FigureOps_088fe88c *ops;
+    char unk_04[0x50 - 4];
+    RowMatrix matrix;
+    char unk_90[6];
+#else
     char unk_00[0x96];
+#endif
     unsigned char unk_96;
     char unk_97[0x24c - 0x97];
     void *unk_24c;
@@ -56,21 +76,51 @@ struct Dat08bf7304 {
     unsigned char unk_354;
     char unk_355[0x380 - 0x355];
     int unk_380;                /* its address is passed to FUN_08911e0c */
+#ifdef __cplusplus
+    char unk_384[16];
+    struct DirectionSettings {
+        char unk_00[28];
+        unsigned char unk_1c;
+        bool alternate;
+        char unk_1e[0x6c - 0x1e];
+    } settings;
+#else
     char unk_384[0x3b0 - 0x384];
     unsigned char unk_3b0;
     char unk_3b1[0x400 - 0x3b1];
+#endif
     struct SceneGrip grip;      /* +0x400 */
     char unk_5e8[0x604 - 0x5e8];
     int unk_604;                /* an id, valid while unk_641 is set */
     char unk_608[0x641 - 0x608];
     unsigned char unk_641;
+#ifdef __cplusplus
+    char unk_642[0x660 - 0x642];
+    struct State_08910574 *modes;
+    char unk_664[0x6b1 - 0x664];
+    bool unk_6b1;
+#else
     char unk_642[0x6b1 - 0x642];
     unsigned char unk_6b1;
+#endif
     char unk_6b2[2];
     int unk_6b4;
+#ifdef __cplusplus
+    char unk_6b8[0x720 - 0x6b8];
+    V4 motion;
+    char unk_730[16];
+    V4 directionInput;
+#else
     char unk_6b8[0x750 - 0x6b8];
+#endif
     struct Animator_088fa4b4 animator;  /* +0x750 */
+#ifdef __cplusplus
+    char unk_8f8[0x4b70 - 0x8f8];
+    struct SoundVariant_0891a6cc *source;
+    char unk_4b74[0x6410 - 0x4b74];
+#else
     char unk_8f8[0x6410 - 0x8f8];
+#endif
     struct SceneHold holds[2];  /* +0x6410 */
 
 #ifdef __cplusplus

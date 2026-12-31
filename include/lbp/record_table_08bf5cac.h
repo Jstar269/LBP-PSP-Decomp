@@ -4,11 +4,14 @@
    what the records describe is not known. */
 
 struct Record_08bf5cac {
-    char pad_00[28];
+    float cutoff;
+    union { unsigned ambient; int enabled; };
+    unsigned ambientColour, diffuseColour, specularColour;
+    int type, components;
     float unk_1c[3];
     float unk_28[3];
     float unk_34[3];
-    char pad_40[4];
+    float exponent;
 };
 
 #ifdef __cplusplus

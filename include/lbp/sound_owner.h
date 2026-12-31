@@ -17,7 +17,7 @@ struct SoundOwner {
     unsigned char unk_265;
     float unk_268;
     unsigned short cue;
-    int unk_270;
+    short unk_270, unk_272;
     int mode;
     SoundName name;
     unsigned char unk_2c8;

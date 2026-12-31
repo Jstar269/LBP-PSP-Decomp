@@ -12,10 +12,13 @@ struct SoundSource {
 };
 
 struct SoundEvent {
-    char unk_00[32];
+    int id;
+    char unk_04[28];
     bool started;
     bool unk_21;
-    char unk_22[10];
+    char unk_22[2];
+    int mode;
+    int unk_28;
     SoundSource *source;
     int frames_left;
     int unk_34;

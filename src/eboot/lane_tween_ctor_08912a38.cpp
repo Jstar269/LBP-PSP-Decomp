@@ -14,7 +14,7 @@ extern "C" void FUN_08912a38(LaneTween *self)
     self->lane = 5;
     self->next_lane = 5;
     self->unk_30 = 0;
-    self->unk_34 = 0;
+    self->on_complete = 0;
     for (int i = 0; i < 3; ++i)
         self->unk_24[i] = DAT_08bdc450[i];
 }

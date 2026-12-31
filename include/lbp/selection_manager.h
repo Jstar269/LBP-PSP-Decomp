@@ -4,6 +4,7 @@
 /* The object behind DAT_08beed14: a table of slots with the index of the selected one, and the records of the pages.
    Members without a known meaning are named by their offset. */
 #include "lbp/shared_bool.h"
+#include "lbp/vector_types.h"
 #include "lbp/guid_list_088cd494.h"
 #include "lbp/item_entry_088d7e8c.h"
 #include "lbp/rd3b_list.h"
@@ -130,12 +131,20 @@ struct SelectionItem {
 #endif
 };
 
+struct SlotPosition_088df29c { float x, y, z; };
+
 struct SelectionSlot {
     unsigned unk_00;            /* the low half is an index into SelectionManager.targets */
     struct Profile_088e1b10 *unk_04;
     struct SelectionItem *item;
     struct SelectionView *view; /* the object that shows the item: lbp/selection_view_088dd200.h */
-    unsigned unk_10[4];
+    union {
+        unsigned unk_10[4];
+        struct {
+            struct SlotPosition_088df29c position;
+            float scale;
+        };
+    };
     int shape_names[2];          /* the two shape hashes used by 0x08a59ae0 */
 #ifdef __cplusplus
     bool isFree() const { return !unk_04 && !item; }
@@ -220,7 +229,8 @@ struct SelectionManager {
     int unk_14c;
     struct SelectionSlot *slots;                  /* +0x150 */
     int slot_count;
-    int unk_158[2];
+    void *connections;
+    int connection_count;
     struct Entry_088d7e8c *entries;               /* +0x160: one for each page */
     int entry_count;
     int group_sizes[4];                           /* +0x168 */
@@ -247,7 +257,9 @@ struct SelectionManager {
     struct ListLink refs;
 #endif
     struct SelectionLists lists;                  /* +0x1dc */
-    char unk_200[0x254 - 0x200];
+    char unk_200[0x20];
+    V4 origin, eye;
+    float fieldOfView, unk_244, unk_248, farPlane, nearPlane;
     unsigned short index;                         /* +0x254: the selected slot, 0xffff for none */
     unsigned char unk_256, unk_257, unk_258;
     int unk_25c;

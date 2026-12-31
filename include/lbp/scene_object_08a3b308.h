@@ -47,7 +47,9 @@ struct SceneObject {
     virtual void v26();
     virtual void v27();                       /* +108 */
 
-    char pad_04[76];
+    char pad_04[51];
+    bool unk_37;
+    char pad_38[24];
     Matrix unk_50;                            /* +80 */
     char pad_90[248];
 };

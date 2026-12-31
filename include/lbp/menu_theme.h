@@ -9,7 +9,8 @@ struct ThemeValues {
     int inner_gap, gap;
     int unk_08;                       /* +0x08: passed to 0x0896e1e8 */
     int unk_0c;                       /* +0x0c: passed to 0x0896e114 */
-    unsigned char unk_10[0x20 - 0x10];
+    short height;
+    unsigned char unk_12[0x20 - 0x12];
     ThemeColor color_20;
     ThemeColor color_30;
 

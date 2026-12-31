@@ -2,6 +2,7 @@
 #define LBP_AUDIO_MANAGER_0891382C_H
 /* The audio manager (FUN_08914a7c), the list of loaded banks and a cue that plays the first bank of its list. */
 #include "lbp/resource_slot.h"
+#include "lbp/vector_types.h"
 #include "lbp/game_list_nodes.h"
 
 struct MusicTrack_0891382c {
@@ -17,7 +18,10 @@ struct MusicList_0891382c {
     ~MusicList_0891382c();
 };
 struct AudioSettings_0891382c {
-    char unk_00[64];
+    int unk_00;
+    float unk_04, unk_08, unk_0c, unk_10, unk_14, unk_18;
+    float unk_1c;
+    char unk_20[32];
     int volume;
 };
 struct TrackChannel {
@@ -39,9 +43,10 @@ struct TrackPlayer {
 struct AudioManager {
     int unk_00;
     ListLink banks;
-    char unk_0c[8];
+    ListLink voices;
     int next_bank;
-    char unk_18[24];
+    char unk_18[8];
+    V4 listener;
     TrackPlayer *player;
     int state;
     int unk_38;

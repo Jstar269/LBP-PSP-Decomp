@@ -16,7 +16,8 @@ struct KernPair_0897641c {
 };
 struct FontData_0897641c {
     int unk_00, unk_04, count;
-    char pad_0c[12];
+    unsigned height;
+    char pad_10[8];
     const unsigned short *characters;
     const GlyphMetric_0897641c *metrics;
     const KernPair_0897641c *pairs;

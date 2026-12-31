@@ -6,7 +6,10 @@
 struct Contact_08a0218c {
     char pad_00[16];
     V4 on_a, on_b, normal;
-    char pad_40[112];
+    float depth;
+    int unk_44;
+    int feature;
+    char pad_4c[100];
 
     void swap()
     {

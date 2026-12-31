@@ -15,7 +15,9 @@ struct ListedTarget {
     virtual void slot3(int, float);
     virtual void slot4();
     virtual bool slot5();
-    char unk_04[56];
+    char unk_04[49];
+    bool unk_35;
+    char unk_36[6];
     int id;                 /* of the object that drives it, -1: none */
 
     void attach(const PA_08a6ae78 *driver)
@@ -89,7 +91,7 @@ struct PA_08a35074 : Base_08bc3f90 {
     virtual void v15();
     virtual void v16();
     virtual void v17();
-    virtual void v18();
+    virtual V4 v18();
     virtual void v19();
     virtual void v20();
     virtual SceneMatrix v21();

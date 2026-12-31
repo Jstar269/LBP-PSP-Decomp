@@ -1,5 +1,6 @@
 #ifndef LBP_STREAM_MANAGER_0895E9E8_H
 #define LBP_STREAM_MANAGER_0895E9E8_H
+#include "lbp/vector_types.h"
 /* The object behind DAT_08bee6a8: two streams with their buffers, one voice and two voice tables, and the state of the
    transition between two pages. */
 extern "C" void FUN_08a2ef7c(void *);
@@ -25,11 +26,16 @@ struct Voice_0895e9e8 {
 };
 struct StreamManager_0895e9e8 {
     void **vtable;
-    char unk_04[2];
+    bool pending, tracking;
     unsigned char idle;             /* +6: no transition is running */
     char unk_07[2];
     bool unk_09;
-    char unk_0a[0x78 - 0xa];
+    char unk_0a[6];
+    unsigned short badge;
+    char unk_12[0x60 - 0x12];
+    V4 position __attribute__((packed, aligned(4)));   /* preserve the word alignment of the enclosing record */
+    int state;
+    int unk_74;
     Stream_0895e9e8 *streams[2];
     void *buffers[2];
     VoiceObj_0895e9e8 *extra;
