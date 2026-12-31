@@ -26,11 +26,11 @@ struct PixelBytes {
     }
 };
 
+struct ImageTarget;
 struct ImageBase {
-    virtual void slot0();
-    virtual void slot1();
+    virtual ~ImageBase();
     virtual void slot2();
-    virtual void slot3();
+    virtual ImageColor pixel(int x, int y) const;
     virtual void slot4();
     virtual void slot5();
     virtual void slot6();
@@ -39,9 +39,9 @@ struct ImageBase {
     virtual void slot9();
     virtual void slot10();
     virtual void slot11();
-    virtual void slot12();
+    virtual void copyTo(ImageBase *dest, int x, int y);
     virtual void slot13();
-    virtual void slot14();
+    virtual ImageTarget *target();
     virtual void slot15();
     virtual void slot16();
     virtual void slot17();
@@ -52,6 +52,9 @@ struct ImageBase {
 };
 struct ImageTarget {
     virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual unsigned char *data();
     int width, height, stride, format;
 
     ImageTarget(int w, int h, int f) : width(w), height(h), stride(w), format(f) {}
@@ -61,16 +64,16 @@ struct ClutImage8 : ImageBase, ImageTarget {
     ClutImage8(int w, int h, bool video);
     virtual void slot0();
 
-    unsigned *colors;               /* +0x20 */
+    ImageColor *colors;               /* +0x20 */
     PixelBytes bytes;               /* +0x24 */
     unsigned char storage;          /* +0x34: 1 heap, 3 video memory */
 
     int nearest(const ImageColor &color) const
     {
         int best = 0;
-        unsigned smallest = FUN_08aa2c44(&color, colors[0]);
+        unsigned smallest = FUN_08aa2c44(&color, colors[0].value);
         for (int i = 1; i != 256; ++i) {
-            unsigned distance = FUN_08aa2c44(&color, colors[i]);
+            unsigned distance = FUN_08aa2c44(&color, colors[i].value);
             if (distance < smallest) {
                 smallest = distance;
                 best = i;

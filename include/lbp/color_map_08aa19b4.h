@@ -13,27 +13,27 @@ extern "C" {
 }
 
 struct ColorMap {
-    int unk_00, unk_04;
+    float learning, radius;
     int cell_count;
     int pixel_count;
     int columns, rows;
-    float unk_18, unk_1c;
+    float initialLearning, initialRadius;
     float alpha_mode;               /* 0: colours without alpha, 1: alpha alone */
-    int *cells;
+    ImageColor *cells;
 
     ColorMap(int pixels, int across, int down, float mode)
     {
         alpha_mode = mode;
-        unk_18 = 0.6f;
-        unk_1c = 0.6f;
+        initialLearning = 0.6f;
+        initialRadius = 0.6f;
         cell_count = across * down;
         columns = across;
         rows = down;
         pixel_count = pixels;
-        cells = static_cast<int *>(FUN_08a9e4a4(cell_count * sizeof(int), 0, 0));
-        memset(cells, 0, cell_count * sizeof(int));
-        unk_00 = 0;
-        unk_04 = 0;
+        cells = static_cast<ImageColor *>(FUN_08a9e4a4(cell_count * sizeof(ImageColor), 0, 0));
+        memset(cells, 0, cell_count * sizeof(ImageColor));
+        learning = 0;
+        radius = 0;
     }
     ~ColorMap() { FUN_08a9df6c(cells); }
 

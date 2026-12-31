@@ -1559,6 +1559,12 @@ path = [
   "include/lbp/display_list_0897c1a4.h",
   "src/eboot/add_display_0897bf9c.cpp",
   "src/eboot/update_pages_0896b7b8.cpp",
+  "include/lbp/initial_vector.h",
+  "include/lbp/units/system_manager_08aa0e8c.h",
+  "src/eboot/create_pad_node_08a9f3fc.cpp",
+  "src/eboot/system_manager_ctor_08aa0f4c.cpp",
+  "src/eboot/system_manager_delete_08aa0e8c.cpp",
+  "src/eboot/system_manager_dtor_08aa1038.cpp",
 ]
 SPDX-FileCopyrightText = ["2026 Jstar269 and contributors", "Free Software Foundation, Inc."]
 SPDX-License-Identifier = "GPL-3.0-or-later"

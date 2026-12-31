@@ -1,0 +1,24 @@
+/* LBPMATCH module=EBOOT.BIN start=0x08a9f058 end=0x08a9f1dc symbol=FUN_08a9f058 lang=c++ cc=gcc404xs-Os lits=pool */
+/* Reconstruction by an AI agent from the disassembly (lane ad1229-p16, Codex, gpt-6.3-astra; revised in ad1229-prd3/join by Codex GPT-6); exact match verified; names and types await human review. */
+#include "lbp/heap_manager_08a9ecb8.h"
+
+extern "C" void *FUN_08a9f058(unsigned size, unsigned alignment, const char *file, int line)
+{
+    void *block = 0;
+    if (size) {
+        SystemMemory &manager = DAT_08bf85f8;
+        sceKernelLockMutex(manager.mutex, 1, 0);
+        int kind = manager.category();
+        unsigned tag = 0xe0000000u + (kind << 16);
+        unsigned power = (31 - __builtin_clz(alignment)) & 31;
+        block = manager.volatile_heap->allocate(size, power | tag | manager.flags[2], file, line);
+        if (block) {
+            manager.record(manager.volatile_heap, block, 2, kind);
+        } else {
+            FUN_089f7f74("Out of Volatile memory error", 0xf0fff, 0);
+            FUN_089f7f74("Out of Volatile memory error", 0xf0fff, 1);
+        }
+        sceKernelUnlockMutex(manager.mutex, 1);
+    }
+    return block;
+}

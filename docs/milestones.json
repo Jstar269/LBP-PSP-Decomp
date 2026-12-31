@@ -1,6 +1,6 @@
 {
  "schema": "lbp-decomp.milestone-record.v1",
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "milestones": [
   {
    "id": "inventory",
@@ -13,16 +13,16 @@
   {
    "id": "game-code",
    "title": "Game code matched",
-   "progress": 50.832,
-   "detail": "1,476,524 of 2,904,728 code bytes of the public scope",
+   "progress": 51.172,
+   "detail": "1,486,396 of 2,904,728 code bytes of the public scope",
    "reached": null,
    "regressed": false
   },
   {
    "id": "all-code",
    "title": "All code matched",
-   "progress": 50.832,
-   "detail": "1,476,524 of 2,904,728 code bytes of the public scope (pspnet_ap_dialog_dummy.prx: Sony code kept out of this repository, not counted)",
+   "progress": 51.172,
+   "detail": "1,486,396 of 2,904,728 code bytes of the public scope (pspnet_ap_dialog_dummy.prx: Sony code kept out of this repository, not counted)",
    "reached": null,
    "regressed": false
   },

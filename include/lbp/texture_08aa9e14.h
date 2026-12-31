@@ -3,6 +3,7 @@
 
 /* A texture with a palette and mip levels; the resource that holds one. */
 #include "lbp/path_hash.h"
+#include "lbp/clut_image_08aa280c.h"
 
 struct PaletteColor {
     unsigned char color[3], alpha;
@@ -10,7 +11,7 @@ struct PaletteColor {
 
 /* The header of the texture. In a file, and in a copy made for one, the pointers are offsets from the header. */
 struct IndexedTexture {
-    union { PaletteColor *palette; unsigned paletteOffset; };
+    union { ImageColor *colors; PaletteColor *palette; unsigned paletteOffset; };
     int width, height;
     unsigned char bits, unk_0d, levels, flags;
     union { unsigned char *pixels[6]; unsigned offsets[6]; };
@@ -47,7 +48,9 @@ struct TextureResource {
     /* 0x08aa9cd8: with own set, keeps *data as the texture and clears it; otherwise hands data to unk_14. */
     virtual bool take(const TextView &key, IndexedTexture **data, unsigned size, bool own);
 
-    char unk_04[0xa4];
+    char pad_04[0x0c];
+    bool ownsTexture;
+    char pad_11[0x97];
     IndexedTexture *texture;
     unsigned overhead;
 };
