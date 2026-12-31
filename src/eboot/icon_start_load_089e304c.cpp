@@ -1,11 +1,11 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089e304c end=0x089e3140 symbol=FUN_089e304c lang=c++ cc=gcc404xs-Os */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m18, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m18, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/icon_cache_089e2d94.h"
 
-extern "C" IconLoad *FUN_089e304c(IconCache *cache, Icon *icon)
+extern "C" IconJob *FUN_089e304c(IconCacheManager *cache, Icon *icon)
 {
-    IconLoad *load = cache->loads.take();
+    IconJob *load = cache->jobs.take();
     load->icon = icon;
-    load->position = cache->loading.insert(cache->loading.end(), load);
+    load->node = cache->loading.insert(cache->loading.end(), load).link;
     return load;
 }

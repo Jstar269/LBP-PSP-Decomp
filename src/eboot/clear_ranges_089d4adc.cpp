@@ -1,8 +1,7 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d4adc end=0x089d4c58 symbol=FUN_089d4adc lang=c++ cc=gcc404xs-Os */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m11, Claude Code, claude-opus-5-6); MATCH-PENDING matching idiom: the range iterator holds a void * (the end of the loop keeps its registers); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m11, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; MATCH-PENDING matching idiom: the range iterator holds a void * (the end of the loop keeps its registers); exact match verified; names and types await human review. */
 #include "lbp/grid_range.h"
 
-extern "C" void FUN_08b88fc8(void *);
 
 /* Position in the grid's list of ranges. */
 struct RangeIterator_089d4adc {
@@ -27,14 +26,14 @@ extern "C" void FUN_089d4adc(RangeGrid *grid)
             SystemHeapNodes().release(anchor, sizeof(TbCell));
         }
     }
-    GridItemList *entries = &grid->entries;
-    ListLink *const entriesEnd = &entries->head;
+    SystemList<TbPlacement> *entries = &grid->entries;
+    ListLink *const entriesEnd = &entries->impl.head;
     for (ListLink *entry = entriesEnd->next; entry != entriesEnd; entry = entry->next) {
-        TbChild *child = static_cast<TbCell *>(entry)->placement.child;
+        TbChild *child = static_cast<SystemList<TbPlacement>::Node *>(entry)->value.child;
         if (child->hasFlags(0x2000))
             destroyChild(child);
     }
-    entries->clearAndReset();
+    entries->clear();
     ListLink *it = rangesEnd->next;
     while (it != rangesEnd) {
         ListLink *next = it->next;

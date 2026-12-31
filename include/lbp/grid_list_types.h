@@ -4,13 +4,22 @@
 #include "lbp/rd3b_list.h"
 #include "lbp/sys_heap.h"
 struct TbGrid;
+struct Icon;
+struct InputEvent_08974660;
 struct TbTransform;
 struct TbBounds { short x, y, width, height; };
 /* A widget of a grid. */
 #ifdef __cplusplus
 struct TbChild {
-    virtual void v0();
-    virtual void destroy();
+    virtual ~TbChild();
+    virtual void v2();
+    virtual int handleInput(const InputEvent_08974660 *);
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void act();
+    enum { OWNED = 0x2000 };
 #else
 struct TbChild;
 struct TbChildMethods {
@@ -24,6 +33,8 @@ struct TbChild {
     struct TbGrid *parent;
     struct TbBounds bounds;
     struct TbTransform *transform;
+    char unk_18[8];
+    struct Icon *icon;
 #ifdef __cplusplus
     bool hasFlags(unsigned mask) const { return (flags & mask) != 0; }
 #endif
@@ -63,9 +74,10 @@ struct TbScroll {
 };
 struct TbPlacement {
     struct TbChild *child;
-    short x, y, endX, endY;
+    short x, y, range, index;
 #ifdef __cplusplus
-    TbPlacement(TbChild *c, short col, short row) : child(c), x(col), y(row), endX(-1), endY(-1) {}
+    TbPlacement() : child(0), x(0), y(0), range(-1), index(-1) {}
+    TbPlacement(TbChild *c, short col, short row) : child(c), x(col), y(row), range(-1), index(-1) {}
 #endif
 };
 #ifdef __cplusplus
@@ -102,8 +114,12 @@ struct TbGridImage {
     TbGridImage(BoundResource *const *resource);
 #endif
 };
+struct TbGridOps {
+    void *unk_00[15];
+    void (*refresh)(void *);
+};
 struct TbGrid {
-    const void *vt;
+    const struct TbGridOps *vt;
     unsigned flags;
     void *parent;
     struct TbBounds bounds;
@@ -142,7 +158,7 @@ extern struct SysHeap *DAT_08be84ac;
 extern void FUN_08ad3088(void *);
 extern void FUN_08ad2810(void *);
 extern void FUN_08adbc24(void *, void *, unsigned);
-extern const char DAT_08bc1800[];
+extern const struct TbGridOps DAT_08bc1800[];
 extern void FUN_0896cda0(void *);
 extern void FUN_08a9e0cc(void *);
 #ifdef __cplusplus

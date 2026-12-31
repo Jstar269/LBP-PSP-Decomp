@@ -21,6 +21,7 @@ struct AsyncTask {
   char unk_08[0x30];
   void (*callback)();       /* +0x38 */
   void *owner;              /* +0x3c */
+  void setPath(const TextView &path);
 };
 
 /* Second kind of task (made by FUN_0883b1bc): the same count and release, with a flag word and the settings
@@ -51,8 +52,9 @@ struct FileTask {
   int buffer;              /* +0x6c: the address of the data, without flag 1 */
   int unk_70[2];
   int buffer_size;         /* +0x78 */
-  char unk_7c[0x10];
-  int priority;            /* +0x8c */
+  char unk_7c[8];
+  int priorities[3];       /* +0x84 through +0x8c */
+  void setPath(const TextView &path);
 };
 
 /* The record the owner points at (+0x1e4): words read when a FileTask is set up. */
@@ -87,8 +89,7 @@ template <class T>
 struct Counted {
   T *p;
   Counted() {}
-  explicit Counted(T *t) {
-    p = t;
+  explicit Counted(T *t) : p(t) {
     if (t) {
       FUN_08ad3088(&DAT_08bef8f4);
       t->refs++;
@@ -103,6 +104,23 @@ struct Counted {
       t->refs++;
       FUN_08ad2810(&DAT_08bef8f4);
     }
+  }
+  Counted &operator=(const Counted &o) {
+    T *t = o.p;
+    if (t) {
+      FUN_08ad3088(&DAT_08bef8f4);
+      t->refs++;
+      FUN_08ad2810(&DAT_08bef8f4);
+    }
+    T *old = p;
+    p = t;
+    if (old) {
+      FUN_08ad3088(&DAT_08bef8f4);
+      int r = --old->refs;
+      FUN_08ad2810(&DAT_08bef8f4);
+      if (r == 0) old->destroy();
+    }
+    return *this;
   }
   ~Counted() {
     T *t = p;
@@ -123,5 +141,7 @@ extern "C" void FUN_0892edf4(void *mgr, const TaskRef &task, int priority, int f
 extern "C" void FUN_0883b1bc(FileTaskRef *out);                 /* makes a task */
 extern "C" void FUN_089211a8(FileTask *task, const TextView &path);
 extern "C" void FUN_0893773c(FileTaskRef *task);                /* submits it */
+inline void AsyncTask::setPath(const TextView &path) { FUN_08942958(this, path); }
+inline void FileTask::setPath(const TextView &path) { FUN_089211a8(this, path); }
 
 #endif

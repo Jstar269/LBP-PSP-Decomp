@@ -6,10 +6,15 @@
 
 struct MusicTrack_0891382c {
     unsigned long long ends[5];
-    char name[1];
+    char name[80];
 };
 struct MusicList_0891382c {
     MusicTrack_0891382c *track;
+    char unk_04[80];
+    int unk_54;
+
+    MusicList_0891382c();
+    ~MusicList_0891382c();
 };
 struct AudioSettings_0891382c {
     char unk_00[64];

@@ -7,6 +7,7 @@
 #ifdef __cplusplus
 #include "lbp/message_handle.h"
 #include "lbp/rd4b_dat08bf03b8.h"
+inline PageTarget_088f7950 *SelectionManager::target(int i) { return &targets[i & 0xffff]; }
 extern "C" int FUN_088e76b4(Screen_088ebf44 *, void (*)());
 extern "C" const unsigned short *FUN_088d3344(void *, int);
 extern "C" void FUN_088d3670(void *, int, const unsigned short *);

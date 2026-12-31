@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e2af8 end=0x088e301c symbol=FUN_088e2af8 lang=c++ rodata=0x08bb479c */
-/* Reconstruction by an AI agent from the disassembly (lane ad1229-p28, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1229-p28, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/selection_pages_088db88c.h"
 #include "lbp/screen_layout.h"
 #include "lbp/search_state_088e3540.h"
@@ -37,7 +37,7 @@ inline void showPageCount(SearchPage *page)
         showNumbers(page, 0);
         return;
     }
-    unsigned count = linkCount(page->items);
+    unsigned count = linkCount(page->items.head);
     int pages = count / page->per_page;
     if (pages == 0 || count % page->per_page)
         pages++;

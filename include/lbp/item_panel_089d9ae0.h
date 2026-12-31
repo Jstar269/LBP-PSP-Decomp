@@ -4,7 +4,7 @@
    from the object that FUN_089df9d4 builds. */
 #include "lbp/grid_list_types.h"
 struct ItemPanel {
-    const void *vt;
+    const struct TbGridOps *vt;
     unsigned flags;
     void *parent;
     struct TbBounds bounds;

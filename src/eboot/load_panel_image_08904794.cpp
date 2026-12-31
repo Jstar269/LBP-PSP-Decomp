@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08904794 end=0x08904a04 symbol=FUN_08904794 lang=c++ cc=gcc404xs-Os */
-/* Reconstruction by an AI agent from the disassembly (lane ad1229-p27, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1229-p27, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/audio_manager_0891382c.h"
 #include "lbp/image_loader_08904794.h"
 
@@ -43,7 +43,7 @@ extern "C" int FUN_08904794(Panel_08906eac *panel)
     FileTaskRef task;
     FUN_0883b1bc(&task);
     FUN_089211a8(task.p, TextView(path));
-    task.p->priority = 19;
+    task.p->priorities[2] = 19;
     task.p->onData = FUN_08904168;
     task.p->onFinish = FUN_0890417c;
     task.p->callback = FUN_08904a04;

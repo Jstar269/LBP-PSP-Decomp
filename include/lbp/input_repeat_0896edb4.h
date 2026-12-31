@@ -3,6 +3,9 @@
 /* Button masks and the timers used to repeat a held input. */
 #include "lbp/shared_bool.h"
 struct Obj_08962884 {
+#ifdef __cplusplus
+    Obj_08962884(float, float, float, float);
+#endif
     unsigned current, pressed, unk_08;
     SharedBool repeat;
     float time;

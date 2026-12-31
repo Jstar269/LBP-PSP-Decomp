@@ -37,6 +37,23 @@ struct StatusService {
         FUN_08ad2810(&lock);
         return value;
     }
+    void request(unsigned index) {
+        FUN_08ad3088(&lock);
+        flags[index] |= 4;
+        FUN_08ad2810(&lock);
+    }
+    bool isMissing(unsigned index) {
+        FUN_08ad3088(&lock);
+        unsigned char value = flags[index];
+        FUN_08ad2810(&lock);
+        return (~value & 1) != 0;
+    }
+    bool hasFailed(unsigned index) {
+        FUN_08ad3088(&lock);
+        unsigned char value = flags[index];
+        FUN_08ad2810(&lock);
+        return (value & 2) != 0;
+    }
     bool read(unsigned index) {
         FUN_08ad3088(&lock);
         unsigned char value = flags[index];

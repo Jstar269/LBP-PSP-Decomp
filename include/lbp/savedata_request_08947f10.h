@@ -19,7 +19,14 @@ struct DialogCommon_08947f10 {
     int result;
     int reserved[4];
 };
-/* One of the picture and sound files that go with a save. */
+/* What the savedata's parameter file shows to the user. */
+struct SavedataSfo_08947f10 {
+    char title[128];
+    char savedataTitle[128];
+    char detail[1024];
+    unsigned char parentalLevel;
+    char pad_501[3];
+};
 struct SavedataFile_08947f10 {
     int buf;
     int bufSize;
@@ -39,7 +46,7 @@ struct SavedataParam_08947f10 {
     int dataBuf;
     int dataBufSize;
     int dataSize;
-    char unk_80[0x584 - 0x80];
+    SavedataSfo_08947f10 sfo;
     SavedataFile_08947f10 icon0;
     SavedataFile_08947f10 icon1;
     SavedataFile_08947f10 pic1;

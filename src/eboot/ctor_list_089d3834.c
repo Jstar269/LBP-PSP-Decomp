@@ -4,19 +4,18 @@
 extern char DAT_08bc16f0[];
 struct Ref { char pad[6]; unsigned short count; };
 struct Pair { int key; struct Ref *ref; };
-struct Link { struct Link *next; struct Link *prev; };
-struct Self { const void *vt; char pad[52]; struct Link list; };
-extern void FUN_089d831c(struct Self *, int, int);
-extern void FUN_089d3558(struct Link *, struct Pair *);
+#include "lbp/message_widget_089d831c.h"
+extern void FUN_089d831c(struct MessageListWidget *, int, int);
+extern void FUN_089d3558(struct ListLink *, struct Pair *);
 extern void FUN_08970b6c(struct Ref *);
-void FUN_089d3834(struct Self *self, int a1, int key, struct Ref **rp, int t0)
+void FUN_089d3834(struct MessageListWidget *self, int a1, int key, struct Ref **rp, int t0)
 {
   struct Ref *r;
   struct Pair p;
   FUN_089d831c(self, a1, t0);
   r = *rp;
-  self->vt = DAT_08bc16f0;
-  struct Link *l = &self->list;
+  self->base.vt = DAT_08bc16f0;
+  struct ListLink *l = &self->list;
   self->list.next = l;
   l->prev = l;
   if (r != 0) r->count++;

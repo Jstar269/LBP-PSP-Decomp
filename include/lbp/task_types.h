@@ -11,7 +11,8 @@ struct TbTask {
 #endif
     char unk_08[32];
     unsigned priority;
-    int unk_2c[2], state, unk_38;
+    void *unk_2c;
+    int unk_30, state, unk_38;
     unsigned short flags;
     char unk_3e[22];
     void (*callbacks[3])(struct TbTask **, void **, int);

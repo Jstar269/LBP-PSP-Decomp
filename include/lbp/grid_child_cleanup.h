@@ -6,7 +6,7 @@
 #include "lbp/map_tree.h"
 #include "lbp/rd3b_list.h"
 
-inline void destroyChild(TbChild *child) { if (child) child->destroy(); }
+inline void destroyChild(TbChild *child) { delete child; }
 
 /* std::list<TbPlacement> on the system heap. */
 struct GridItemList {
@@ -45,8 +45,8 @@ struct ChildGrid {
     void cleanup()
     {
         vtable = DAT_08bc1b50;
-        if (second) second->destroy();
-        if (first) first->destroy();
+        delete second;
+        delete first;
         ListLink *end = &items.head;
         for (ListLink *link = items.head.next; link != end; link = link->next) {
             TbChild *child = static_cast<GridItemList::Node *>(link)->placement.child;
@@ -54,7 +54,7 @@ struct ChildGrid {
                 destroyChild(child);
         }
         for (int i = 0; i < 4; i++)
-            if (extras[i]) extras[i]->destroy();
+            delete extras[i];
         items.clear();
         FUN_0896b250(this);
     }

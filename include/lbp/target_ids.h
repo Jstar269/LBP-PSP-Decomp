@@ -12,9 +12,23 @@ struct ListedTarget {
     virtual void slot0();
     virtual void stop();
     virtual void set(float, int);
-    virtual void slot3(float, int);
+    virtual void slot3(int, float);
+    virtual void slot4();
+    virtual bool slot5();
     char unk_04[56];
-    int id;
+    int id;                 /* of the object that drives it, -1: none */
+
+    void attach(const PA_08a6ae78 *driver)
+    {
+        if (!driver) {
+            FUN_08a9d390(-1);
+            FUN_08a9d390(-1);
+            id = -1;
+        } else {
+            FUN_08a9d390(driver->id);
+            id = driver->id;
+        }
+    }
 };
 
 extern const float DAT_08bab59c;       /* 1.0f */
@@ -26,9 +40,9 @@ extern "C" {
 
 /* The second base (virtual table 0x08bc4450): nine pure slots, then the destructors. */
 struct PB_08bc4450 {
-    virtual void v36() = 0;     /* the name it has in the first base too */
-    virtual void w1() = 0;
-    virtual void w2() = 0;
+    virtual void drive_targets() = 0;
+    virtual bool add_target(int) = 0;
+    virtual void remove_target(int, bool) = 0;
     virtual void w3() = 0;
     virtual void w4() = 0;
     virtual int getMode() = 0;
@@ -93,14 +107,14 @@ struct PA_08a35074 : Base_08bc3f90 {
     virtual void v33(int);
     virtual void v34();
     virtual int v35(SceneHit *hit, V4 from, V4 to);
-    virtual void v36();
+    virtual void drive_targets();
     virtual Body_08a0febc *v37();
     virtual void v38();
     virtual void v39();
     virtual void v40();
     virtual void v41(float);
     virtual void v42(int);
-    virtual void v43();
+    virtual bool v43();
     virtual bool v44();
     virtual bool v45();
     virtual int v46();      /* 0 here; an object that answers otherwise has the slot v62 */
@@ -138,13 +152,13 @@ struct PA_08a35074 : Base_08bc3f90 {
 
 struct Obj_08a36760 : PA_08a6ae78, PB_08bc4450 {
     virtual void v2();
-    virtual void v76();
-    virtual void v77();
-    virtual void v78();
-    virtual void v79();
-    virtual void v80();
-    virtual void v81();
-    virtual void v82();
+    virtual void drive_targets();
+    virtual bool add_target(int id);
+    virtual void remove_target(int id, bool keep_running);
+    virtual int getMode();
+    virtual void setMode(int mode);
+    virtual void w7();
+    virtual void w8();
     ClearableBlock unk_250;
     int mode;               /* +0x2c4 */
     int reversed;
@@ -156,6 +170,16 @@ struct Obj_08a36760 : PA_08a6ae78, PB_08bc4450 {
     int unk_2e8;            /* an object id */
     char unk_2ec[4];
     int unk_2f0;
+
+    int find(int id)
+    {
+        const int length = count;
+        for (int i = 0; i < length; ++i) {
+            if (ids[i] == id)
+                return i;
+        }
+        return -1;
+    }
 
     Obj_08a36760(int first, int second, int third);
     ~Obj_08a36760()
@@ -181,9 +205,9 @@ struct Obj_08a36760 : PA_08a6ae78, PB_08bc4450 {
 
 struct Obj_08a37e78 : PA_08a35074, PB_08bc4450 {
     virtual void v2();
-    virtual void v36();
-    virtual void w1();
-    virtual void w2();
+    virtual void drive_targets();
+    virtual bool add_target(int);
+    virtual void remove_target(int, bool);
     virtual void w3();
     virtual void w4();
     virtual int getMode();

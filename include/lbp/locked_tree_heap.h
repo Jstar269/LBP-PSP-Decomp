@@ -6,8 +6,11 @@
 #include "lbp/sys_heap.h"
 
 extern SysHeap *DAT_08be84ac;
-extern "C" void FUN_08ad3088(void *);
-extern "C" void FUN_08ad2810(void *);
+#ifndef LBP_LOCK_RESULT
+#define LBP_LOCK_RESULT void   /* a source may define it as int: the lock functions return a status */
+#endif
+extern "C" LBP_LOCK_RESULT FUN_08ad3088(void *);
+extern "C" LBP_LOCK_RESULT FUN_08ad2810(void *);
 extern "C" void FUN_08adbc24(SysHeap *, void *, unsigned);
 
 inline void freeTreeNode(void *node, unsigned size)

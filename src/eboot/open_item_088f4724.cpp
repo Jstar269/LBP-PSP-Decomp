@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088f4724 end=0x088f489c symbol=FUN_088f4724 lang=c++ cc=gcc404xs-Os */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m16, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m16, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/current_selection.h"
 #include "lbp/resource_slot.h"
 #include "lbp/screen_message_088f421c.h"
@@ -24,11 +24,11 @@ extern "C" void FUN_088f4724(Screen_088ebf44 *editor, SelectionItem *item)
         Text path;
         FUN_088d3430(item, &path);
         message.item.path = path.start;
-        ResourceSlot picture(item->resource);
+        ResourceSlot picture(item->resource.ptr);
         if (picture.ptr)
             message.item.picture = &picture.ptr;
         else
-            message.item.picture = &DAT_08beed14->unk_38;
+            message.item.picture = &DAT_08beed14->unk_38.ptr;
         editor->unk_c0 = item;
         editor->unk_48 = 1;
         FUN_08881018(editor->messages, 1, &message, 0);

@@ -49,6 +49,21 @@ enum ScreenState {
     SCREEN_STATE_5, SCREEN_STATE_6, SCREEN_STATE_7, SCREEN_STATE_8
 };
 
+/* Three pointers of an array that grows, or none. */
+struct PointerArray_088ebf44 {
+    void **begin;
+    void **end;
+    void **limit;
+#ifdef __cplusplus
+    void init()
+    {
+        begin = 0;
+        end = 0;
+        limit = 0;
+    }
+#endif
+};
+
 struct Screen_088ebf44 {
     void *vtable;
     char unk_04[16];
@@ -60,10 +75,11 @@ struct Screen_088ebf44 {
     int mode;                               /* +0x44 */
     int unk_48;
     enum ScreenState unk_4c;                /* what the screen waits for */
-    char unk_50[8];
+    int unk_50, unk_54;
     int unk_58;                             /* the position 0x088e720c goes on from */
     struct SelectionItem *unk_5c;           /* lbp/selection_manager.h */
-    char unk_60[12];
+    int unk_60, unk_64;
+    unsigned unk_68;
     unsigned int next;                      /* +0x6c: next entry of queue */
     int delay;                              /* +0x70 */
     int list;                               /* +0x74: the list that loads: index into lists */
@@ -102,7 +118,8 @@ struct Screen_088ebf44 {
             SharedBool unk_d0_23 : 1;
             SharedBool unk_d0_24 : 1;
             SharedBool unk_d0_25 : 1;
-            unsigned int unk_d0_26 : 2;
+            SharedBool unk_d0_26 : 1;
+            SharedBool unk_d0_27 : 1;
             SharedBool pending : 1;                 /* bit 28 */
             SharedBool queued : 1;                  /* bit 29 */
             unsigned int unk_d0_30 : 2;
@@ -118,8 +135,7 @@ struct Screen_088ebf44 {
     int queue[81];                          /* +0x140 */
     unsigned int queue_count;               /* +0x284 */
     int unk_288;
-    void *unk_28c;
-    char unk_290[8];
+    struct PointerArray_088ebf44 unk_28c;
     int adhoc_menu;                         /* +0x298 */
     struct SelectionItem *unk_29c;
     SharedBool unk_2a0;
@@ -130,8 +146,10 @@ struct Screen_088ebf44 {
     SharedBool unk_2b4;
     struct Ref_088ebf44 *unk_2b8;
     struct Ref_088ebf44 *unk_2bc;
+    int memory_block;
 
 #ifdef __cplusplus
+    bool busy() const { return unk_d0_1 || unk_d0_2 || unk_d0_3; }
     PageStack *pageStack() { return &pages; }
     /* The page on top of the stack, or none. */
     Page_088f7950 *topPage() { return pages.top(); }

@@ -30,6 +30,13 @@ struct Page_088f7950 {
     virtual void v8();
     virtual void v9();
     virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
 #else
     void *vtable;
 #endif

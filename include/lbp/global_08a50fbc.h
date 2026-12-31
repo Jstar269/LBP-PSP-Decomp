@@ -10,28 +10,10 @@
 template <class T> struct List_088adcb8;
 struct PA_08a35074;         /* target_ids.h: the objects the world finds by an id */
 
-/* The objects by id: a std::map<unsigned, PA_08a35074 *>. */
-struct ThingMapNode : RbNode {
-    unsigned id;
-    PA_08a35074 *thing;
-};
+#include "lbp/world_index_08a51dec.h"
 
-extern "C" RbNode *FUN_08b898a0(RbNode *node);      /* std::_Rb_tree_increment */
-
-struct ThingMapIterator {
-    RbNode *node;
-
-    explicit ThingMapIterator(RbNode *at) : node(at) {}
-    ThingMapNode &operator*() const { return *static_cast<ThingMapNode *>(node); }
-    ThingMapNode *operator->() const { return static_cast<ThingMapNode *>(node); }
-    ThingMapIterator &operator++() { node = FUN_08b898a0(node); return *this; }
-    bool operator!=(const ThingMapIterator &other) const { return node != other.node; }
-};
-
-struct ThingMap : RbTree {
-    ThingMapIterator begin() { return ThingMapIterator(header.left); }
-    ThingMapIterator end() { return ThingMapIterator(&header); }
-};
+typedef IdNode_08a51dec<PA_08a35074> ThingMapNode;
+typedef IdMap_08a51dec<PA_08a35074> ThingMap;
 
 /* All objects by id, and once more in one map for each type. */
 struct ThingTables {
@@ -56,8 +38,8 @@ struct Global_08a50fbc {
     char unk_c24[16];
     bool unk_c34;
     ItemVector<PA_08a35074> active;         /* +0xc38 */
-    ThingMap map_c44;
-    ThingMap map_c5c;
+    IdMap_08a51dec<Template_08a51dec> templates;
+    IdMap_08a51dec<Template_08a51dec> staged_templates;
 };
 
 extern "C" Global_08a50fbc *FUN_08a50fbc();

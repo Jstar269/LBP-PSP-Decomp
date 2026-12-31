@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d4c58 end=0x089d4d80 symbol=FUN_089d4c58 lang=c++ */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m17, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m17, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/grid_range.h"
 
 extern "C" void FUN_089d4adc(RangeGrid *);
@@ -18,8 +18,8 @@ extern "C" void FUN_089d4c58(RangeGrid *self)
         }
         ListLink *none = &self->cells.head;
         span->begin = span->end = span->anchor = none;
-        span->y = 0;
-        span->x = 0;
+        span->count = 0;
+        span->filled = 0;
     }
     self->cells.clearAndReset();
     FUN_089d4adc(self);

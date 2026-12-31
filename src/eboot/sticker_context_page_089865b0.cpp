@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089865b0 end=0x08986704 symbol=FUN_089865b0 lang=c++ lits=pool */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m17, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m17, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/popit_items_0898617c.h"
 
 struct PopitPage_089865b0;
@@ -17,8 +17,8 @@ extern "C" PopitPage_089865b0 *FUN_089865b0(Popit_089865b0 *self)
     PopitList *list = FUN_0898117c(~FUN_08adbd60("sticker_context"));
     const PopitItem items[] = { PopitItem("func_flip", 4015), PopitItem() };
     unsigned hash = ~FUN_08adbd60("functions");
-    PopitGroup group(hash, 210);
-    PopitItems source(hash, items);
-    FUN_089839e0(list, &group, &source);
+    PopitGroupRow group[2] = { PopitGroupRow(hash, 210), PopitGroupRow() };
+    PopitItemsRow source[2] = { PopitItemsRow(hash, items), PopitItemsRow() };
+    FUN_089839e0(list, group, source);
     return FUN_08983c80(self, FUN_08982774(self, 253, list, 1, 0));
 }

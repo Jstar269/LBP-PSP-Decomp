@@ -17,7 +17,9 @@ struct SubtitleText_0895d2c8 {
 };
 
 struct SubtitlePlayer_0895d9b8 {
-    unsigned unk_00[8];
+    virtual void v0();
+    virtual void destroy();
+    unsigned unk_04[7];
     unsigned start_time;
     unsigned pause_time;   /* +0x24, added back into start_time on resume */
     int entry;

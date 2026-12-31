@@ -29,13 +29,7 @@ struct RefMap_088bcb3c {
 
 #include "lbp/stream_interface_0894f5bc.h"
 
-/* Destructor 0x0895094c. */
-struct PB_0895094c {
-    char unk_04[40];
-
-    PB_0895094c();
-    virtual ~PB_0895094c();
-};
+#include "lbp/stream_state_0895094c.h"
 
 struct Owner_0894f944 : Interface_0894f5bc, PB_0895094c {
     ThreeMapTree first;

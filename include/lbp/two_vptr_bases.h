@@ -7,16 +7,7 @@
 #include "lbp/global_08a50fbc.h"
 #include "lbp/rd3b_list.h"
 
-/* A counted reference, released through 0x088050b8. */
-extern "C" void FUN_088050b8(void *);
-
-struct Ref_088050b8 {
-    void *p;
-    ~Ref_088050b8() {
-        if (p)
-            FUN_088050b8(p);
-    }
-};
+#include "lbp/ref_088050b8.h"
 
 struct PA_08bab530 {
     virtual ~PA_08bab530() {}
@@ -239,7 +230,7 @@ struct PA_08a6ae78 {
     virtual void v71();
     virtual void v72();
     virtual void v73(int);
-    virtual void v74();
+    virtual void v74(int *kind, float *value);
     virtual void v75();
     int id;                     /* this and the next named fields up to parent_id as in PA_08a35074 (target_ids.h) */
     char unk_08[46];

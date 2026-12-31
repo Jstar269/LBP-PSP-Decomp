@@ -6,6 +6,7 @@
 
 struct FileRequest : AsyncTask {
     int error;
+    bool failed() const { return error != 0; }
     int unk_44;
     TextView key;
     const char *name;
@@ -30,6 +31,7 @@ struct SizeRequest : FileRequest {
 struct ReadRequest : FileRequest {
     void *buffer;
     unsigned long long length, offset;
+    unsigned partSize() const { return length; }
 };
 typedef Counted<FileRequest> FileRequestRef;
 typedef Counted<SizeRequest> SizeRequestRef;

@@ -27,13 +27,27 @@ extern "C" {
     VObj *FUN_089c49cc(int, const CaptionSlot &);
     void FUN_089d9260(ListWidget *, VObj *);
     void FUN_089d856c(ListWidget *, int);
-    void FUN_0896a644(VObj *, ScreenLabel *, LayoutParent *, int, int, int, int);
+    void FUN_0896a644(VObj *, VObj *, LayoutParent *, int, int, int, int);
 }
 
 
-struct ChoiceItem : VObj {
-    char unk_04[32];
-    unsigned flags;
+/* What every widget starts with. */
+struct WidgetBase : VObj {
+    unsigned state;                   /* +0x04 */
+    void addState(unsigned bits) { state |= bits; }
+};
+
+struct Widget : WidgetBase {
+    char unk_08[4];
+    short x, y;                       /* +0x0c */
+    short width, height;              /* +0x10 */
+    void *effect;                     /* +0x14: see 0x089c51d8 */
+    void setKept() { state |= 0x800; }    /* set on an item that a slot table of the page keeps */
+};
+
+struct ChoiceItem : Widget {
+    char unk_18[12];
+    unsigned flags;                   /* +0x24 */
 };
 extern "C" CaptionSlot FUN_089c25c8(int, const int &);
 extern "C" void *FUN_08a9e824(unsigned);

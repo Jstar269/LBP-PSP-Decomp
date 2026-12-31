@@ -91,7 +91,7 @@ struct ItemRequest {
 };
 
 /* Gives an item its picture. */
-inline void setPicture(SelectionItem *item, const ResourceSlot &picture) { assignResource(&item->resource, picture.ptr); }
+inline void setPicture(SelectionItem *item, const ResourceSlot &picture) { assignResource(&item->resource.ptr, picture.ptr); }
 
 extern "C" {
     bool FUN_088d32ec(SelectionItem *item);

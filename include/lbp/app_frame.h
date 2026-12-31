@@ -16,7 +16,7 @@ inline AppHeap *&sys_heap() { static AppHeap *heap; return heap; }
 extern "C" int FUN_08ad3088(void *lock);   /* lock: returns a status no caller here reads */
 extern "C" int FUN_08ad2810(void *lock);   /* unlock: returns a status no caller here reads */
 extern "C" void FUN_08adbc24(AppHeap *heap, void *p, unsigned int size);
-extern "C" void FUN_088050b8(RefCounted *obj);
+extern "C" void FUN_088050b8(void *obj);
 
 struct AppNodeBase {
   int color;
@@ -107,7 +107,7 @@ struct AppViewport {
   AppViewport(int x, int y, const AppDisplayMode &m) { FUN_08a22ce8(this, x, y, m.width, m.height); }
 };
 
-struct PathTarget;
+struct UndoHistory;
 
 struct App {
   unsigned char unk_00;         /* +0x000 */
@@ -137,7 +137,7 @@ struct App {
   unsigned char unk_199;
   char unk_19a[2];
   AppMap map;                   /* +0x19c: tree header at +0x1a0, root +0x1a4, count +0x1b0 */
-  struct PathTarget *unk_1b4;   /* +0x1b4: takes three paths (0x0883f838) */
+  struct UndoHistory *unk_1b4;   /* +0x1b4: takes three paths (0x0883f838) */
   int region;                   /* +0x1b8 */
   App();
   ~App() { map.Clear(); }

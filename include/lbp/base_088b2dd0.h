@@ -2,7 +2,7 @@
 #define LBP_BASE_088B2DD0_H
 /* The base class that 0x088b2dd0 constructs (vtable 0x08bb3250, destructor 0x088b2df4), and the map of resources that
    several of its classes hold. */
-#include "lbp/map_tree.h"
+#include "lbp/resource_map_value_0883c080.h"
 
 struct Base_088b2dd0 {
     Base_088b2dd0(int priority, int kind);
@@ -17,11 +17,6 @@ struct Base_088b2dd0 {
     virtual void v9() = 0;
     virtual void v10() = 0;
     char unk_04[16];
-};
-
-struct Value_0883c080 {
-    unsigned key;
-    ObjRef ref;
 };
 
 typedef OwningMap<Value_0883c080, SystemHeapNodes> ResourceMap_0883c080;

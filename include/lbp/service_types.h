@@ -3,6 +3,21 @@
 /* Locked service registry and callback dispatch. */
 #include "lbp/locked_message_ref.h"
 #include "lbp/service_registry_089377f0.h"
+struct PendingRequest;
+struct CompletionQueue { void *next, *prev; };
+struct QueuedRequest : CompletionQueue { PendingRequest *request; };
+struct CompletionRegistry : TbRegistry {
+    char unk_124[32];
+    RbTree lists;
+    char unk_15c[8];
+    CompletionQueue file_tasks;     /* +0x164 */
+    char unk_16c[8];
+    CompletionQueue immediate;
+    CompletionQueue ready[7];
+    RbTree pending[8];
+    CompletionQueue success, failure;
+};
+
 struct TbService {
     virtual void slot0();
     virtual void slot1();

@@ -43,7 +43,13 @@ static inline void sendTargets(Obj_08a36760 *self, int kind, float value)
     for (int i = 0; i < self->count; i++) {
         ListedTarget *target = FUN_08a52b38(FUN_08a50fbc(), getId(self, i));
         if (target)
-            target->slot3(value, kind);
+            target->slot3(kind, value);
     }
+}
+/* Both steps on copies of the kind and the value. */
+static inline void convertAndSend(Obj_08a36760 *self, int kind, float value)
+{
+    convertSwitch(self, kind, value);
+    sendTargets(self, kind, value);
 }
 #endif

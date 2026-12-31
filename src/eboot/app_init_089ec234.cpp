@@ -1,15 +1,12 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ec234 end=0x089ec60c symbol=FUN_089ec234 lang=c++ cc=gcc404xs-O2 lits=pool */
-/* Reconstruction by an AI agent from the disassembly (lane ad1229-p20, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1229-p20, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/app_frame.h"
 #include "lbp/screen_ref.h"
 #include "lbp/file_requests_08874ed4.h"
 #include "lbp/literal_view_089e9e20.h"
 
-extern "C" void *FUN_0883c468(PathTarget *self);
-struct PathTarget {
-    char unk_00[272];
-    PathTarget() { FUN_0883c468(this); }
-};
+extern "C" void *FUN_0883c468(UndoHistory *self);
+#include "lbp/path_target.h"
 
 extern "C" {
 extern unsigned char DAT_08bf325c[512];
@@ -28,7 +25,7 @@ void FUN_0889b3dc(void);
 void FUN_08922e58(void);
 void FUN_08948580(void);
 void FUN_0892400c(void);
-void FUN_0883fb18(PathTarget *self, unsigned char force);
+void FUN_0883fb18(UndoHistory *self, unsigned char force);
 void FUN_08934e10(void);
 void FUN_08928a04(void);
 int FUN_089f7e6c(void);
@@ -101,7 +98,7 @@ extern "C" void FUN_089ec234(App *app)
     FUN_08922e58();
     FUN_08948580();
     FUN_0892400c();
-    PathTarget *target = new PathTarget;
+    UndoHistory *target = new UndoHistory;
     app->unk_1b4 = target;
     FUN_0883fb18(target, 0);
     FUN_089f1a64(9);

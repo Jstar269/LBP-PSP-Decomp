@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089eb8ec end=0x089eba28 symbol=FUN_089eb8ec lang=c++ cc=gcc404xs-O2 */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m11, Claude Code, claude-opus-5-6); MATCH-PENDING matching idiom: get() is declared weak and left undefined (retail inlines a weak get(), 0x08804f34, whose address the safe-bool test keeps); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m11, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; MATCH-PENDING matching idiom: get() is declared weak and left undefined (retail inlines a weak get(), 0x08804f34, whose address the safe-bool test keeps); exact match verified; names and types await human review. */
 #include "lbp/screen_post_088b2010.h"
 #include "lbp/screen_layout.h"
 
@@ -39,7 +39,7 @@ extern "C" {
 }
 
 /* The count may change through the reference to the temporary. */
-inline void post(const Ref_08804f3c &ref) { FUN_088b2aa4(const_cast<Ref_08804f3c *>(&ref)); }
+inline void post(const Ref_08804f3c &ref) { FUN_088b2aa4(ref); }
 
 extern "C" void FUN_089eb8ec(App_089eb8ec *app)
 {

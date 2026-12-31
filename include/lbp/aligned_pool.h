@@ -4,8 +4,22 @@
    of plain functions. Resize is instantiated for each element type in src/eboot/aligned_pool_resize_*.cpp. */
 extern "C" void FUN_0894a258(void *pool);   /* does nothing */
 
+#include "lbp/locked_message_ref.h"
+struct PoolBase_089e4698;
+extern "C" void FUN_0894a260(PoolBase_089e4698 *pool);
+
+/* Holds the global lock. */
+struct GlobalLock {
+    GlobalLock() { FUN_08ad3088(&DAT_08bef8f4); }
+    ~GlobalLock() { FUN_08ad2810(&DAT_08bef8f4); }
+};
+
+struct PoolBase_089e4698 {
+    ~PoolBase_089e4698() { FUN_0894a260(this); }
+};
+
 template <class T>
-struct AlignedPool {
+struct AlignedPool : PoolBase_089e4698 {
     typedef void *(*Allocate)(unsigned size, int alignment, const char *label, int line);
     typedef void (*Release)(void *block);
 
@@ -36,6 +50,36 @@ struct AlignedPool {
         slots = 0;
     }
     void Resize(int count, int align);
+
+    int available() const
+    {
+        GlobalLock lock;
+        return capacity - used;
+    }
+
+    T *take()
+    {
+        FUN_08ad3088(&DAT_08bef8f4);
+        T *item = slots[used++];
+        if (item)
+            new (item) T;
+        FUN_08ad2810(&DAT_08bef8f4);
+        return item;
+    }
+
+    void put(T *object)
+    {
+        GlobalLock lock;
+        slots[--used] = object;
+        object->~T();
+    }
+
+    ~AlignedPool()
+    {
+        GlobalLock lock;
+        if (base)
+            release(base);
+    }
 };
 
 #endif

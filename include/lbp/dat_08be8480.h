@@ -12,7 +12,7 @@ struct Dat08be8480 {
   unsigned char unk_05, unk_06;
   float unk_08, unk_0c, unk_10, unk_14;
   unsigned char unk_18, unk_19;
-  int unk_1c, unk_20, unk_24;
+  int start_count, unk_20, unk_24;   /* 0x08a578ec raises the count to the start number plus one */
   V4 unk_30, unk_40;
 };
 

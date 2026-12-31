@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08aa919c end=0x08aa9770 symbol=FUN_08aa919c lang=c++ cc=gcc404xs-Os */
-/* Reconstruction by an AI agent from the disassembly (lane ad1229-p16, Codex, gpt-6.3-astra; revised in ad1229-prd3/join by Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1229-p16, Codex, gpt-6.3-astra; revised in ad1229-prd4/join by Codex GPT-6; revised in ad1229-prd3/join by Codex GPT-6); exact match verified; names and types await human review. */
 #include "lbp/clut_image_08aa280c.h"
 #include "lbp/image_convert_08aa47d4.h"
 
@@ -39,7 +39,7 @@ struct TgaOutput_08aa919c {
 
 extern "C" void FUN_08aa919c(TgaOutput_08aa919c *out, ImageBase *image)
 {
-    ImageTarget *target = image->target();
+    ImageTarget *target = image->Buffer();
     TgaHeader_08aa919c header;
     switch (target->format & 0xc0) {
     case 0x40: {
@@ -111,7 +111,7 @@ extern "C" void FUN_08aa919c(TgaOutput_08aa919c *out, ImageBase *image)
         /* TGA stores each palette entry in BGR order. */
         Rgb palette[256];
         for (int i = 0; i != 256; ++i) {
-            const ImageColor &color = indexed->colors[i];
+            const ImageColor &color = indexed->palette[i];
             unsigned char blue = color.b;
             unsigned char red = color.r;
             unsigned char green = color.g;
@@ -123,12 +123,12 @@ extern "C" void FUN_08aa919c(TgaOutput_08aa919c *out, ImageBase *image)
         out->write(palette, sizeof(palette));
         int width = indexed->ImageTarget::width;
         for (int y = image->height - 1; y >= 0; --y)
-            out->write(indexed->bytes.row(y), width);
+            out->write(indexed->indices.row(y), width);
         break;
     }
     default: {
         ImageBase *converted = FUN_08aa8dc8(image->width, image->height, 32, 1);
-        image->copyTo(converted, 0, 0);
+        image->CopyAll(converted, 0, 0);
         FUN_08aa919c(out, converted);
         delete converted;
     }

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089ecc80 end=0x089ece1c symbol=FUN_089ecc80 lang=c++ cc=gcc404xs-O2 */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-b09, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-b09, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/app_frame.h"
 
 struct Sim;
@@ -20,7 +20,7 @@ extern "C" {
     void FUN_08adb8a4(void *);
     void FUN_08a22038(void);
     void FUN_08883d54(void);
-    void FUN_0883c270(PathTarget *);
+    void FUN_0883c270(UndoHistory *);
     void FUN_08914e44(int);
     void FUN_0892ae54(void);
     void FUN_08936e20(void);
@@ -46,9 +46,7 @@ extern "C" {
     void FUN_0894a4e4(AppSub4 *);
 }
 
-struct PathTarget {
-    ~PathTarget() { FUN_0883c270(this); }
-};
+#include "lbp/path_target.h"
 
 /* Takes the whole app down, one part after another. */
 extern "C" void FUN_089ecc80(App *app)

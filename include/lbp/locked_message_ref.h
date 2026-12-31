@@ -3,15 +3,14 @@
 
 /* Message references use a global lock and type-specific virtual destruction. */
 extern unsigned DAT_08bef8f4;
-extern "C" void FUN_08ad3088(void *);
-extern "C" void FUN_08ad2810(void *);
+/* What the lock call is declared to return: a unit whose schedule shows a result defines this as int before the include. */
+#ifndef LBP_LOCK_RESULT
+#define LBP_LOCK_RESULT void
+#endif
+extern "C" LBP_LOCK_RESULT FUN_08ad3088(void *);
+extern "C" LBP_LOCK_RESULT FUN_08ad2810(void *);
 
-struct LockedRef {
-    virtual void v0();
-    virtual void v1();
-    virtual void destroy();
-    int refs;
-};
+#include "lbp/locked_ref_base.h"
 
 template<class T> inline void retainMessage(T *p)
 {

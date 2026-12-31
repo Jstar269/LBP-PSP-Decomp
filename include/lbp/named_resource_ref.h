@@ -21,6 +21,9 @@ struct ResourceService {
     virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4();
     virtual void s5(); virtual void s6();
     virtual void bind(void (*callback)(), void *owner, int, int);
+    virtual void s8();
+    virtual void s9();
+    virtual void start(void (*)(), int, int, int, void (*)(), void (*)());
 };
 
 struct NamedResource {
@@ -31,11 +34,29 @@ struct NamedResource {
     unsigned lock;
     char unk_18[144];
     ResourceService *service;
+    ResourceService *payload() const { return service; }
 
     void retain() {
         FUN_08ad3088(&lock);
         ++refs;
         FUN_08ad2810(&lock);
+    }
+};
+
+/* An owning reference: a copy retains, an overwritten value is released. */
+struct NamedResourceRef {
+    NamedResource *value;
+
+    NamedResourceRef() : value(0) {}
+    NamedResourceRef &operator=(const NamedResourceRef &other) {
+        NamedResource *added = other.value;
+        if (added)
+            added->retain();
+        NamedResource *old = value;
+        value = added;
+        if (old)
+            FUN_088050b8(old);
+        return *this;
     }
 };
 

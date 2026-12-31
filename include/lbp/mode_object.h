@@ -5,7 +5,12 @@ struct ModeObject {
   void *vt;
   char pad4[0x98];
   int mode;
-  char pad_a0[0x1c];
+  int unk_a0;
+  float unk_a4;
+  char pad_a8[4];
+  int unk_ac;
+  int unk_b0;
+  char pad_b4[8];
   void *p188;
   void *p192;
   char pad_c4[0x90];

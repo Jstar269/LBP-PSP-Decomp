@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e3540 end=0x088e3bac symbol=FUN_088e3540 lang=c++ rodata=0x08bb484c */
-/* Reconstruction by an AI agent from the disassembly (lane ad1229-p28, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1229-p28, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/search_state_088e3540.h"
 #include "lbp/screen_layout.h"
 #include "lbp/selection_items_088d2940.h"
@@ -60,7 +60,7 @@ inline bool needsSort(unsigned char sorted, const ListLink *list) { return sorte
 /* Collects the stored items that the page asks for. */
 extern "C" bool FUN_088e3540(Dat08beed8c *self, SearchPage *page, unsigned char sorted)
 {
-    ListLink *items = &page->items;
+    ListLink *items = &page->items.head;
     if (listEmpty(items)) {
         page->count = 0;
         ElementUse<StoredItem> *list = &DAT_08beed14->stored;

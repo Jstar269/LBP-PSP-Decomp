@@ -1,6 +1,7 @@
 #ifndef LBP_WIDGET_RESOURCE_CLEANUP_H
 #define LBP_WIDGET_RESOURCE_CLEANUP_H
 /* Widgets with an owned resource and a common base destructor. */
+#include "lbp/message_widget_089d831c.h"
 struct WidgetResource {
     virtual void slot0();
     virtual void release();
@@ -22,5 +23,14 @@ struct ResourceWidget {
         }
         FUN_089d33d4(this);
     }
+};
+/* 08bc1aa8, the variant which first constructs a list of keyed messages. */
+template<>
+struct ResourceWidget<68> {
+    MessageListWidget base;
+    int unk_40;
+    WidgetResource *resource;
+    int unk_48;
+    unsigned char unk_4c, unk_4d;
 };
 #endif

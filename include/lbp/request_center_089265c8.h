@@ -65,7 +65,7 @@ struct Wakeup_089265c8 {
     }
 };
 struct RequestCenter_089265c8 : StorageManager {
-    char unk_174[464];
+    char unk_180[452];
     Wakeup_089265c8 wakeup;
     ListLink posted;
     char unk_598[8];

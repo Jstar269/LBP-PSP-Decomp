@@ -132,8 +132,8 @@ static inline void destroy_screen(struct Screen_088ebf44 *self)
     DAT_08beee0c = 0;
     release_msg(self->unk_2bc);
     release_msg(self->unk_2b8);
-    if (self->unk_28c)
-        _ZdlPv(self->unk_28c);
+    if (self->unk_28c.begin)
+        _ZdlPv(self->unk_28c.begin);
     destroy_list(&self->list_138, 28);
     destroy_list(&self->list_130, 16);
     FUN_088e7e94(&self->transfers);

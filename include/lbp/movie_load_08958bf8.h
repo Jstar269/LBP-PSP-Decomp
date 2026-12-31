@@ -4,7 +4,7 @@
 #include "lbp/resource_slot.h"
 
 struct MovieLoad_08958bf8 {
-    int unk_00;
+    int *frames;
     const char *path;
     ResourceSlot resource;
     unsigned char unk_0c, unk_0d;

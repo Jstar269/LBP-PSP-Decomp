@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089d75a0 end=0x089d7658 symbol=FUN_089d75a0 lang=c99 */
-/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/FUN_0898117c.c; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22vc, GPT-6.3 Astra), after src/eboot/FUN_0898117c.c; revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/grid_range.h"
 struct Owner_089d75a0 { char pad[144]; struct ListLink ranges; };
 extern void FUN_089d71ac(void *, struct GridRange *, struct TbCell *);
@@ -12,7 +12,7 @@ void FUN_089d75a0(struct Owner_089d75a0 *grid)
     struct ListLink *head = &grid->ranges;
     struct GridRange *range = (struct GridRange *)head->prev;
     __typeof__(range->span) *span = &range->span;
-    if (span->y) {
+    if (span->count) {
         struct TbCell *it = span->begin;
         while (it != span->end) {
             struct ListLink *next = it->link.next;

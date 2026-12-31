@@ -59,11 +59,13 @@ struct LabelContext {
     };
     IconTable icons;
     int language;
-    bool unk_2a0;
+    bool boxes_changed;
     char pad_2a1[3];
     Ref_08971de4 unk_2a4;
     Ref_08971de4 unk_2a8;
-    void *unk_2ac, *unk_2b0, *unk_2b4;
+    struct ThemeHandle *theme;
+    void *unk_2b0;
+    struct ItemMetricsHandle *item_metrics;
     struct ScreenInfo_089c4b40 *screen_info;
     unsigned char flags;
 

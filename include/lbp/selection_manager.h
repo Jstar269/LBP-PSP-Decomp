@@ -56,8 +56,12 @@ struct SelectionItem {
     int id;                     /* +0x38: 0 and 0xffff stand for none */
     struct TextKey20 owner;     /* +0x3c */
     char unk_50[20];
+#ifdef __cplusplus
+    SelectionResource resource, other;
+#else
     struct SlotResource *resource;      /* +0x64: counted (lbp/resource_slot.h) */
     struct SlotResource *other;         /* +0x68: a second counted one, loaded by 0x088f21ec */
+#endif
     int unk_6c;
     int unk_70;
     int unk_74;
@@ -73,9 +77,15 @@ struct SelectionItem {
 
 #ifdef __cplusplus
     SelectionItem() {}
+    ~SelectionItem()
+    {
+        resource.clear();
+        other.clear();
+    }
+    SelectionItem(const SelectionItem &other);
     bool isLive() const { return kind == 3 || kind == 5; }
     /* The kinds that are built into the game; the others are stored items. */
-    bool hasLiveData() const { return isLive() || kind == 4; }
+    bool hasLiveData() const { return kind == 3 || kind == 5 || kind == 4; }
     bool hasId() const { return id != 0xffff && id != 0; }
     bool isShown() const { return (flags & 2) != 0; }
     bool hasFlag20() const { return (flags & 0x20) != 0; }
@@ -125,7 +135,8 @@ struct SelectionSlot {
     struct Profile_088e1b10 *unk_04;
     struct SelectionItem *item;
     struct SelectionView *view; /* the object that shows the item: lbp/selection_view_088dd200.h */
-    unsigned unk_10[6];
+    unsigned unk_10[4];
+    int shape_names[2];          /* the two shape hashes used by 0x08a59ae0 */
 #ifdef __cplusplus
     bool isFree() const { return !unk_04 && !item; }
 #endif
@@ -160,10 +171,14 @@ struct SelectionGroupStart { unsigned short first, unk_02; };
 
 /* The icons by number, count of them valid; a number out of range stands for the first. */
 struct SelectionIcons {
+#ifdef __cplusplus
+    SelectionResource items[64];
+#else
     struct SlotResource *items[64];
+#endif
     unsigned count;
 #ifdef __cplusplus
-    SlotResource *const &at(unsigned i) const { return items[i < count ? i : 0]; }
+    SlotResource *const &at(unsigned i) const { return items[i < count ? i : 0].ptr; }
 #endif
 };
 
@@ -179,19 +194,26 @@ struct SelectionLists {
     struct ListLink unk_08, unk_10;
     char unk_18[8];
     struct SelectionListFlags flags;
+#ifdef __cplusplus
+    ~SelectionLists();
+#endif
 };
 
 struct SelectionManager {
     void (**actions)(void);                       /* 84 callbacks, called by number */
-    int unk_04;
+    void (**page_actions)(void);                /* 5 optional callbacks, 0x088e1614 */
     int mode;                                     /* +0x8 */
     int unk_0c[4];
     struct SelectionControl_08960ad0 *animation;
     void *unk_20;
     struct SelectionControl_08960ad0 *controls[3];
-    char unk_30[8];
+#ifdef __cplusplus
+    SelectionResource unk_30, unk_34, unk_38, unk_3c;
+#else
+    struct SlotResource *unk_30, *unk_34;
     struct SlotResource *unk_38;                  /* lbp/resource_slot.h */
-    int unk_3c;
+    struct SlotResource *unk_3c;
+#endif
     struct SelectionIcons icons;                   /* +0x40 */
     int unk_144;
     struct PageTarget_088f7950 *targets;          /* +0x148: lbp/page_088f7950.h */
@@ -210,7 +232,7 @@ struct SelectionManager {
     void *stored[5];
     void *profiles[5];
 #endif
-    char unk_1b0[0x1bc - 0x1b0];
+    char *unk_1b0[3];
     struct LiveItem *items;                       /* +0x1bc */
     unsigned unk_1c0;                             /* how many items there are */
     struct Profile_088e1b10 *unk_1c4;
@@ -219,7 +241,11 @@ struct SelectionManager {
     SharedBool unk_1ce;
     unsigned char unk_1cf;
     int unk_1d0;
-    char unk_1d4[8];
+#ifdef __cplusplus
+    SelectionRefList refs;
+#else
+    struct ListLink refs;
+#endif
     struct SelectionLists lists;                  /* +0x1dc */
     char unk_200[0x254 - 0x200];
     unsigned short index;                         /* +0x254: the selected slot, 0xffff for none */
@@ -228,6 +254,19 @@ struct SelectionManager {
 
 #ifdef __cplusplus
     SelectionManager();
+    ~SelectionManager();
+    void clearRange(int range, bool release);
+    int lastShapeSlot() const { return group_starts[0].first + group_sizes[0] - 1; }
+    bool runAction(unsigned i)
+    {
+        if (i < 5 && page_actions[i]) {
+            page_actions[i]();
+            return true;
+        }
+        return false;
+    }
+    SelectionItem *itemAt(int i) { return i == 0xffff ? 0 : slots[i & 0xffff].item; }
+    PageTarget_088f7950 *target(int i);
     void run(unsigned action)
     {
         if (action < 84)

@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089eb068 end=0x089eb1c4 symbol=FUN_089eb068 lang=c++ cc=gcc404xs-O2 lits=pool */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m18, Claude Code, claude-opus-5-6); exact match verified; MATCH-PENDING matching idiom: the flag at +3 is written through a volatile reference, as the App flags in app_step_089eb478.cpp; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m18, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; MATCH-PENDING matching idiom: the flag at +3 is written through a volatile reference, as the App flags in app_step_089eb478.cpp; names and types await human review. */
 #include "lbp/app_frame.h"
 #include "lbp/rd4b_dat08bf03b8.h"
 #include "lbp/rd4d_obj_a96c.h"
@@ -21,7 +21,7 @@ extern "C" {
     Input_089eb068 *FUN_089ea97c();
     int sceKernelPowerTick(int);
     void FUN_0896f694(float, Dat08bf03b8 *);
-    void FUN_088400cc(PathTarget *, float);
+    void FUN_088400cc(UndoHistory *, float);
 }
 
 extern "C" void FUN_089eb068(App *app)

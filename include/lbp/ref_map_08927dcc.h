@@ -8,13 +8,17 @@ struct TimedItem_0892c57c;
 
 /* A message that names the item it is about. */
 struct TimedMessage_0892c57c : LockedRef {
-    char unk_08[8];
+    char unk_08[4];
+    int kind;
     TimedItem_0892c57c *item;
+    unsigned char flags;
+    bool has(unsigned mask) const { return (flags & mask) != 0; }
 };
 struct TimedMessageRef_0892c57c {
     TimedMessage_0892c57c *p;
-    TimedMessageRef_0892c57c(const TimedMessageRef_0892c57c &other) : p(other.p) { retainMessage(other.p); }
+    TimedMessageRef_0892c57c(const TimedMessageRef_0892c57c &other) : p(other.p) { retainMessage(p); }
     ~TimedMessageRef_0892c57c() { releaseMessage(p); }
+    TimedMessage_0892c57c *operator->() const { return p; }
 };
 struct MessageEntry_08927dcc {
     unsigned key;
@@ -27,13 +31,5 @@ struct MessageMap_08927dcc {
     RbTree tree;
     InsertResult insert(const MessageEntry_08927dcc &entry) { return Insert(&tree, entry); }
 };
-
 extern "C" InsertResult FUN_08927ce4(RbTree *tree, const MessageEntry_08927dcc &entry);
-
-struct TimedQueue_0892c57c;
-struct TimedSender_0892c57c {
-    char unk_00[0x14];
-    TimedQueue_0892c57c *queues[20];
-    MessageMap_08927dcc<FUN_08927ce4> maps[2];      /* +0x64: by queue; two fit before the list at +0x94 of the storage manager */
-};
 #endif

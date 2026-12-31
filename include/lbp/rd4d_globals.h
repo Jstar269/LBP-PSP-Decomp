@@ -4,10 +4,14 @@
 #include "lbp/screen_owner_088b340c.h"
 #endif
 
+struct UndoHistory;
+
 /* Object returned by FUN_089ecaa8(); only the members the callers touch are named. */
 struct Rd4dGlobals {
-  char unk_000[0x9c];
+  unsigned char unk_000;
+  char unk_001[0x9c - 1];
 #ifdef __cplusplus
+  ScreenOwner_088b340c &stack() { return screens; }
   ScreenOwner_088b340c screens;   /* +0x9c */
 #else
   void *screens;
@@ -21,7 +25,7 @@ struct Rd4dGlobals {
   unsigned char unk_198;
   unsigned char unk_199;
   char unk_19a[0x1b4 - 0x19a];
-  int *unk_1b4;
+  struct UndoHistory *unk_1b4;
   int region;              /* +0x1b8, 0 to 3: FUN_089eaa7c turns it into a rating code */
 };
 

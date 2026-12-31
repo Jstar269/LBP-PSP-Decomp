@@ -19,7 +19,9 @@ struct SlotNames : PA_08a35074, PB_08bc4450 {
     Text first_paths[3], first_names[3];
     Text second_paths[3], second_names[3];
     Text third_paths[3], third_names[3];
-    char unk_268[44];
+    int firstKeys[3], secondKeys[3], thirdKeys[3];
+    int unk_28c;
+    unsigned flags;
     NamesMembers members;           /* +0x294 */
     NamesState state;               /* +0x2b0 */
     int selected;                   /* +0x32c */
@@ -27,7 +29,6 @@ struct SlotNames : PA_08a35074, PB_08bc4450 {
 };
 
 extern "C" {
-    void FUN_08a9c5b0(Text *to, const Text &from);          /* assignment */
     void FUN_0898f7d8(const char *name, Text *path);
 }
 

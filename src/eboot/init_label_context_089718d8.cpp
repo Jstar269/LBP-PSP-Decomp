@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089718d8 end=0x08971a00 symbol=FUN_089718d8 lang=c++ cc=gcc404xs-Os rodata=0x08bbd184 */
-/* Reconstruction by an AI agent from the disassembly (lane ad1229-p40, Codex, gpt-6.3-astra; reviewed in ad1229-prd2/join, Codex GPT-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1229-p40, Codex, gpt-6.3-astra; revised in ad1229-prd4/join by Codex GPT-6; reviewed in ad1229-prd2/join, Codex GPT-6); exact match verified; names and types await human review. */
 #include "lbp/label_context.h"
 #include "lbp/rd4d_globals.h"
 
@@ -39,12 +39,12 @@ inline LabelContext::LabelContext()
         ++icon;
     } while (--remaining != -1);
     language = systemLanguage();
-    unk_2a0 = true;
+    boxes_changed = true;
     unk_2a4.ptr = 0;
     unk_2a8.ptr = 0;
-    unk_2ac = 0;
+    theme = 0;
     unk_2b0 = 0;
-    unk_2b4 = 0;
+    item_metrics = 0;
     screen_info = 0;
     flags = 0;
     for (int i = 0; i < 2; ++i)

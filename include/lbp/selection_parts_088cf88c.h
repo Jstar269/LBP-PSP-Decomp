@@ -4,6 +4,25 @@
 #ifdef __cplusplus
 #include "lbp/object_pool.h"
 
+#include "lbp/rd3b_list.h"
+struct SlotResource;
+extern "C" void FUN_088050b8(void *);
+struct SelectionResource {
+    SlotResource *ptr;
+    ~SelectionResource() { if (ptr) FUN_088050b8(ptr); }
+    void clear()
+    {
+        SlotResource *old = ptr;
+        ptr = 0;
+        if (old)
+            FUN_088050b8(old);
+    }
+};
+struct SelectionRefList {
+    ListLink head;
+    ~SelectionRefList();
+};
+
 struct StoredItem;          /* lbp/selection_items_088d2940.h */
 
 extern "C" void *FUN_08adb810(unsigned size, int alignment, int, int);
@@ -20,6 +39,7 @@ inline StoredItem *construct(void *at)
 /* The objects taken from a pool, up to a limit, and the list of those in use. */
 template <class T>
 struct ElementUse {
+    ~ElementUse();
     ObjectPool<T> *pool;
     T **items;
     unsigned capacity;

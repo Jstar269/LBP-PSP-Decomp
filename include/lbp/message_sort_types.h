@@ -7,6 +7,7 @@
 struct MessageRefPtr {
     LockedRef *p;
 
+    MessageRefPtr() : p(0) {}
     MessageRefPtr(const MessageRefPtr &other) : p(other.p)
     {
         retainMessage(p);

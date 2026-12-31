@@ -32,7 +32,7 @@ extern "C" {
     void FUN_08a9c014(Text *made);
     void FUN_08a9c0b4(Text *made, const Text &from);
     void FUN_08a9c164(Text *made, const char *from);
-    void FUN_08a9c5b0(Text *text, const Text &from);
+    Text &FUN_08a9c5b0(Text *text, const Text &from);
     void FUN_08a9c53c(Text *made, const char *from, int size);
     void FUN_08a9c304(Text *made, const TextView &from);
     void FUN_08a9c9b0(Text *made, const TextView &a, const TextView &b);

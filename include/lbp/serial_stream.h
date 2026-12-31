@@ -29,6 +29,16 @@ struct SerialStream {
       __builtin_memcpy(c->ptr, &v, 4);
     c->advance(4);
   }
+
+  /* The same with the pointer and the count moved on one by one, for any value of four bytes. */
+  template <class T> void write(T v)
+  {
+    SerialCursor *c = cursor;
+    if (!FUN_08954cc4(c->mode))
+      __builtin_memcpy(c->ptr, &v, 4);
+    c->ptr += 4;
+    c->count += 4;
+  }
 };
 
 #endif

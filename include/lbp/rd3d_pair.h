@@ -4,7 +4,8 @@
 /* An object holding two element pointers (+4, +8) whose float at +0x18 is summed, plus a cached reciprocal
    of that sum at +0xf0. */
 struct Rd3dPairElem {
-  char unk_00[0x18];
+  unsigned int flags;
+  char unk_04[0x14];
   float value_18;
 };
 

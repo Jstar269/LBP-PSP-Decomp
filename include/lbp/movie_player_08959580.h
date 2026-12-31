@@ -45,7 +45,7 @@ extern MovieStream *DAT_08befb88;
 extern unsigned DAT_08bdb808;
 extern "C" {
     bool FUN_08959738(ListLink *, const TextView &);
-    void FUN_0895b95c(MoviePlayer_08959580 *, int, int);
+    void FUN_0895b95c(MoviePlayer_08959580 *, bool, bool);
     void FUN_0895d1c4(SubtitlePlayer_0895d9b8 *, unsigned char);
     void FUN_08afbe68(MovieStream *, int);
     void FUN_08afcf4c(MovieStream *);

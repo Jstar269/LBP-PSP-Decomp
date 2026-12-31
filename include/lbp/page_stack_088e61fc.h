@@ -51,6 +51,12 @@ struct PageStack {
     virtual void push(Page_088f7950 *page);
     virtual void pop();
     virtual void v14();
+    void closeAll()
+    {
+        while (!open.empty())
+            v14();
+        deleteClosed();
+    }
     virtual void v15(Page_088f7950 *page);
     unsigned capacity;
     PageVector open;

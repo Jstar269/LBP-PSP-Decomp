@@ -40,7 +40,7 @@ struct MessageListener {
 
 /* The head of a chain of listeners; a listener that answers 0 ends the round. */
 struct MessageSender {
-    int unk_00;
+    const void *vt;
     int flags;
     MessageListener *first;
 

@@ -6,6 +6,8 @@
 struct HandleAllocator {};
 struct MessageHandle;
 extern "C" MessageHandle FUN_08974408(int, const HandleAllocator &);   /* makes a message */
-extern "C" void *FUN_089c7cf4(void *, int, const MessageHandle &);
+struct LayoutParent;
+struct ScreenBuilder;
+extern "C" LayoutParent *FUN_089c7cf4(ScreenBuilder *, int, const MessageHandle &);
 extern "C" void FUN_08970b6c(RefCounted *);
 #endif

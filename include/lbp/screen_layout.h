@@ -31,6 +31,8 @@ struct LabelText {
         unsigned *references;
     } storage;
 
+    LabelText() {}
+    LabelText(const LabelText &from);
     explicit LabelText(const unsigned short *s);
     explicit LabelText(const Storage &owner);     /* shares a counted text */
     ~LabelText();
@@ -41,7 +43,8 @@ extern "C" void *FUN_08a9e838(unsigned);
 extern "C" void FUN_089d2804(ScreenLabel *, LabelStyle *, int, int);
 extern "C" const unsigned short *FUN_08970dbc(LabelContext *, int);
 extern "C" void FUN_0897633c(LabelText *, const unsigned short *);
-extern "C" void FUN_089762a0(LabelText *, const LabelText::Storage &);
+extern "C" void FUN_089762a0(LabelText *, const void *);
+inline LabelText::LabelText(const LabelText &from) { FUN_089762a0(this, &from); }
 extern "C" void FUN_089d1dfc(ScreenLabel *, const LabelText &, unsigned char);
 extern "C" void FUN_088cc71c(LabelText::Storage *);
 extern "C" void FUN_089d299c(ScreenLabel *, short, unsigned char, unsigned char);
@@ -54,7 +57,7 @@ inline LabelText::LabelText(const unsigned short *s)
 
 inline LabelText::LabelText(const Storage &owner)
 {
-    FUN_089762a0(this, owner);
+    FUN_089762a0(this, &owner);
 }
 
 inline LabelText::~LabelText()

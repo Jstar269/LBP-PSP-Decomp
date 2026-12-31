@@ -28,6 +28,11 @@ struct Iterator_088adcb8 {
         link = link->next;
         return *this;
     }
+    Iterator_088adcb8 operator++(int) {
+        Iterator_088adcb8 old = *this;
+        link = link->next;
+        return old;
+    }
     bool operator==(const Iterator_088adcb8 &other) const { return link == other.link; }
     bool operator!=(const Iterator_088adcb8 &other) const { return link != other.link; }
     Value &operator*() const { return static_cast<Node *>(link)->value; }

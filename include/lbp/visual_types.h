@@ -3,12 +3,15 @@
 /* Visual resource handles, colour channels and style parameters. */
 #include "lbp/bound_resource.h"
 struct VisualParams {
-    char unk_00[16];
+    int unk_00;
+    char unk_04[12];
     unsigned red, green, blue, alpha;
     int unk_20;
     short size;
     char unk_26[18];
     short extent;
+    char unk_3a[2];
+    short unk_3c;
 };
 struct VisualData { int unk_00[2]; float *values; struct VisualParams *params; };
 struct VisualHandle { int unk_00; struct VisualData *data; };

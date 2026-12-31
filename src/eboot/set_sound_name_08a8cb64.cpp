@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x08a8cb64 end=0x08a8cc4c symbol=FUN_08a8cb64 lang=c++ cc=gcc404xs-O2 */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-m20, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-m20, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/rd4d_globals.h"
 #include "lbp/text_concat.h"
 
@@ -12,7 +12,6 @@ struct Object_08a8cb64 {
 };
 extern "C" {
     void FUN_08a322a4(Object_08a8cb64 *self, int sound);
-    void FUN_08a9c5b0(Text *to, const Text &from);
     void FUN_08a8c964(Object_08a8cb64 *self);
     Rd4dGlobals *FUN_089ecaa8();
 }

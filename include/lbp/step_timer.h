@@ -9,6 +9,30 @@ struct Timer {
     SharedBool active;
 
 #ifdef __cplusplus
+    Timer();
+
+    void start()
+    {
+        active = true;
+        progress = 0.0f;
+    }
+
+    bool isActive() const { return active; }
+
+    /* Moves the clock on; true when it reached the end in this step. */
+    bool step(float dt)
+    {
+        if (active) {
+            progress += duration == 0.0f ? 2.0f : dt / duration;
+            if (progress >= 1.0f) {
+                progress = 1.0f;
+                active = false;
+                return true;
+            }
+        }
+        return false;
+    }
+
     Timer(float seconds)
     {
         progress = 1.0f;

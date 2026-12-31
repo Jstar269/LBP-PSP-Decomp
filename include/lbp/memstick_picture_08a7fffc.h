@@ -39,7 +39,6 @@ struct MemstickPicture : PictureBase {
 
 extern "C" {
     void FUN_08a9c3ac(Text *to, const TextView &from);      /* assignment from a view */
-    void FUN_08a9c5b0(Text *to, const Text &from);          /* assignment */
 }
 
 #endif

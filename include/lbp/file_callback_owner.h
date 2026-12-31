@@ -15,7 +15,7 @@ struct FileCallbackResult {
     unsigned unk_38;
     unsigned short flags;
 };
-/* The 20-byte digest object of the pool at 0x08be8418. */
+/* The 32-byte digest object of the pool at 0x08be8418. */
 struct PathDigest {
     virtual void v0();
     virtual void v1();
@@ -45,8 +45,14 @@ struct PathTaskOwner {
     virtual void v2();
     virtual void v3();
     virtual void fail();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
     int refs, pending;
-    char data[36];
+    int unk_0c;
+    char data[32];
     int unk_30, unk_34, unk_38, unk_3c;
     PathDigest *digest;
     char unk_44[8];

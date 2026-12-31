@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088e451c end=0x088e4624 symbol=FUN_088e451c lang=c++ */
-/* Reconstruction by an AI agent from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/FUN_088d16b4_088d16b4.cpp; MATCH-PENDING matching idiom: two unused words in the message temporary; exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane lbp22va, GPT-6.3 Astra), after src/eboot/FUN_088d16b4_088d16b4.cpp; revised in ad1229-prd4/join by Codex GPT-6; MATCH-PENDING matching idiom: two unused words in the message temporary; exact match verified; names and types await human review. */
 #include "lbp/dat_08beed8c.h"
 #include "lbp/selection_lookup.h"
 /* The message about the selected item, with the two words the caller's frame keeps for it. */
@@ -14,10 +14,10 @@ extern "C" void FUN_088e1c24(SearchPage *, int);
 extern "C" void FUN_088e451c(Dat08beed8c *self)
 {
     self->unk_55 = true;
-    if ((self->search.kind == 11 || self->search.kind == 12) && self->search.items.next != &self->search.items) {
-        FUN_088e2738(&self->search.items, self->search.kind);
+    if ((self->search.kind == 11 || self->search.kind == 12) && self->search.items.head.next != &self->search.items.head) {
+        FUN_088e2738(&self->search.items.head, self->search.kind);
         unsigned count = 0;
-        for (ListLink *p = self->search.items.next; p != &self->search.items; p = p->next) ++count;
+        for (ListLink *p = self->search.items.head.next; p != &self->search.items.head; p = p->next) ++count;
         self->search.count = count;
     }
     FUN_088e1c24(&self->search, 0);

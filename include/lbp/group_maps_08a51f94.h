@@ -11,7 +11,7 @@ struct GroupNode_08a51f94 : RbNode {
 
 extern "C" {
     extern int DAT_08bc5f04[59];
-    RbNode *FUN_08b898a0(RbNode *node);   /* std::_Rb_tree_increment for const nodes */
+    RbNode *FUN_08b898a0(const RbNode *node);   /* std::_Rb_tree_increment for const nodes */
 }
 
 struct GroupIterator_08a51f94 {

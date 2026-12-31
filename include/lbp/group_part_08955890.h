@@ -43,7 +43,7 @@ struct Group_08955890 {
 /* The original serialization writers describe the position as a base
    and the mode as opaque (see the pending note on 0x08a55f00). */
 struct SerialPosition_08955890 {
-    char unk_00[4];
+    char *start;
     char *ptr;
     char unk_08[12];
     int count;
@@ -66,11 +66,11 @@ struct GroupPosition_08955890 {
     }
 };
 
-template<class Position, class Mode> struct SectionCursor : Position {
+template<class Position, class Mode, class Table = Fixups_08955890> struct SectionCursor : Position {
     unsigned alignment;
     unsigned capacity;
     bool unk_20;
-    Fixups_08955890 fixups;
+    Table fixups;
     Mode *mode;
 };
 

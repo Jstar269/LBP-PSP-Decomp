@@ -1,5 +1,5 @@
 /* LBPMATCH module=EBOOT.BIN start=0x088ef8a0 end=0x088efa98 symbol=FUN_088ef8a0 lang=c++ cc=gcc404xs-Os */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-b16, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-b16, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/item_file_tasks_088efd48.h"
 #include "lbp/selection_view_088dd200.h"
 
@@ -23,7 +23,7 @@ extern "C" void FUN_088ef8a0(FileTaskRef *task, SelectionItem *item)
     eraseTask(&DAT_08beedc4, key);
     void *data = reinterpret_cast<void *>(task->p->unk_2c);
 
-    ResourceSlot picture(item->resource);
+    ResourceSlot picture(item->resource.ptr);
     if (task->p->error == 0) {
         loadResource(picture.ptr, task->p, &data, 1);
         unsigned id = item->slot;
@@ -37,7 +37,7 @@ extern "C" void FUN_088ef8a0(FileTaskRef *task, SelectionItem *item)
         }
     } else {
         loadResource(picture.ptr, task->p, &data, 0);
-        assignResource(&item->resource, 0);
+        assignResource(&item->resource.ptr, 0);
     }
     FUN_088d3104(item, 0x10000, false);
 }

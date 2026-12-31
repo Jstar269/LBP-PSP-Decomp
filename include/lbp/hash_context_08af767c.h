@@ -4,7 +4,7 @@
 /* The 20-byte hash: start, add data, finish. */
 struct HashContext_08af767c {
     unsigned long long length;
-    unsigned words[24];
+    unsigned words[22];
 };
 
 #ifdef __cplusplus

@@ -17,13 +17,28 @@ struct QueuedEvent : LockedDeleteRef {
     unsigned code_10;
 };
 
+/* A finished request: its event, with how far it got and what it holds. */
+struct FinishedRequest : QueuedEvent {
+    char unk_14[40];
+    struct Result {
+        char unk_00[16];
+        int unk_10;
+        char unk_14[4];
+        unsigned unk_18;
+        char unk_1c[8];
+        int unk_24;
+    } result;
+};
+
 struct QueuedEventRef {
     QueuedEvent *ptr;
-    QueuedEventRef(const QueuedEventRef &o) : ptr(o.ptr)
+    QueuedEventRef(const QueuedEventRef &o)
     {
-        if (ptr) {
+        QueuedEvent *event = o.ptr;
+        ptr = event;
+        if (event) {
             FUN_08ad3088(&DAT_08bef8f4);
-            ++ptr->refs;
+            ++event->refs;
             FUN_08ad2810(&DAT_08bef8f4);
         }
     }
@@ -58,9 +73,11 @@ struct EventQueueOwner {
     QueuedEventList list_84;
     unsigned flags_8c;
     int requests[6];                    /* a tree that 0x088bcb3c clears */
-    char pad_a8[0x0c];
+    char pad_a8[8];
+    int unk_b0;
     int index;                          /* +0xb4: of the current list */
-    char pad_b8[0x1c];
+    char pad_b8[24];
+    unsigned unk_d0;
     bool unk_d4;
 };
 

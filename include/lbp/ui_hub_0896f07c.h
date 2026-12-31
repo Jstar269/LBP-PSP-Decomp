@@ -22,18 +22,19 @@ inline StackItem_08bf03b8 *lastItem(const Stack_08bf03b8 *stack)
 {
     return itemCount(stack) ? stack->items[stack->last] : 0;
 }
+typedef FixedStack<Entry_08bf03b8 *> EntryStack_08bf03b8;
 inline Entry_08bf03b8 *lastEntry(const EntryStack_08bf03b8 &stack)
 {
-    return stack.current == -1 ? 0 : stack.entries[stack.current];
+    return stack.top == -1 ? 0 : stack.items[stack.top];
 }
 inline void pushEntry(EntryStack_08bf03b8 &stack, Entry_08bf03b8 *entry)
 {
-    stack.entries[++stack.current] = entry;
+    stack.items[++stack.top] = entry;
     stack.changed = true;
 }
 inline void popEntry(EntryStack_08bf03b8 &stack)
 {
-    --stack.current;
+    --stack.top;
     stack.changed = true;
 }
 #endif

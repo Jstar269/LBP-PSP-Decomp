@@ -1,9 +1,9 @@
 /* LBPMATCH module=EBOOT.BIN start=0x089da068 end=0x089da110 symbol=FUN_089da068 lang=c++ lits=pool */
-/* Reconstruction by an AI agent from the disassembly (lane ad1227-s08, Claude Code, claude-opus-5-6); exact match verified; names and types await human review. */
+/* Reconstruction by an AI agent from the disassembly (lane ad1227-s08, Claude Code, claude-opus-5-6); revised in ad1229-prd4/join by Codex GPT-6; exact match verified; names and types await human review. */
 #include "lbp/item_panel_089d9ae0.h"
 
 extern "C" {
-    extern const char DAT_08bc18e0[];
+    extern const TbGridOps DAT_08bc18e0[];
     void FUN_08966c20();
     void FUN_089df9d4(ItemPanel *);
     void *FUN_08a9e838(unsigned);
